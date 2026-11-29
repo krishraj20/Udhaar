@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: vendorloan-tracker-api
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node index.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: DB_PATH
+        value: ./data/vendorloan.db
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SMS_PROVIDER
+        value: mock
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: 587
+      - key: SMTP_FROM
+        value: '"VendorLoan Tracker" <reminders@vendorloantracker.com>'
+
