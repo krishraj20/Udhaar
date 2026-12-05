@@ -1,15 +1,17 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import PageHeader from '../components/PageHeader';
-import StampCard from '../components/StampCard';
-import StampBadge from '../components/StampBadge';
+import Card from '../components/Card';
+import StatCard from '../components/StatCard';
+import Badge from '../components/Badge';
 import Button from '../components/Button';
 import InfoChip from '../components/InfoChip';
-import RecordPaymentModal from '../components/RecordPaymentModal';
-import PaidStampToast from '../components/PaidStampToast';
+import Tabs from '../components/Tabs';
 import ConfirmModal from '../components/ConfirmModal';
+import EmptyState from '../components/EmptyState';
 import LoadingSkeleton from '../components/LoadingSkeleton';
+import AddLoanModal from '../components/AddLoanModal';
+import PaymentsHistoryPanel from '../components/PaymentsHistoryPanel';
 
 export default function LoanDetail() {
   const { id } = useParams();
@@ -17,19 +19,18 @@ export default function LoanDetail() {
   const navigate = useNavigate();
 
   const [loanData, setLoanData] = useState(null);
-  const [loanPayments, setLoanPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [actionError, setActionError] = useState('');
   const [deleting, setDeleting] = useState(false);
 
-  // Record Payment Modal & Toast
-  const [showPayModal, setShowPayModal] = useState(false);
-  const [paymentToast, setPaymentToast] = useState(null);
+  const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
-  const fetchLoan = async () => {
+  const fetchLoan = useCallback(async () => {
+    if (!token || !id) return;
     try {
-      setLoading(true);
+      setError('');
       const res = await fetch(`/api/loans/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -41,52 +42,45 @@ export default function LoanDetail() {
 
       const data = await res.json();
       setLoanData(data);
-
-      // Also fetch payments for this specific loan
-      const payRes = await fetch(`/api/payments?loan_id=${id}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      const payData = await payRes.json();
-      setLoanPayments(payData.payments || []);
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
-  };
+  }, [id, token]);
 
   useEffect(() => {
-    if (token && id) {
-      fetchLoan();
-    }
-  }, [id, token]);
+    setLoading(true);
+    fetchLoan();
+    const onUpdated = () => fetchLoan();
+    window.addEventListener('vlt:data-updated', onUpdated);
+    return () => window.removeEventListener('vlt:data-updated', onUpdated);
+  }, [fetchLoan]);
 
   const confirmDelete = async () => {
     setDeleting(true);
+    setActionError('');
     try {
       const res = await fetch(`/api/loans/${id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
-
-      if (!res.ok) {
-        throw new Error('Failed to delete loan');
-      }
-
+      if (!res.ok) throw new Error('Failed to delete loan');
       setShowDeleteModal(false);
       navigate('/loans');
     } catch (err) {
-      alert(err.message || 'Error deleting loan.');
+      setActionError(err.message || 'Error deleting loan.');
+      setShowDeleteModal(false);
       setDeleting(false);
     }
   };
 
-  if (loading) {
+  if (loading && !loanData) {
     return (
       <div className="space-y-6">
         <LoadingSkeleton variant="banner" />
-        <LoadingSkeleton variant="card" count={2} />
-        <LoadingSkeleton variant="table" count={5} />
+        <LoadingSkeleton variant="stat" count={4} />
+        <LoadingSkeleton variant="table" count={1} />
       </div>
     );
   }
@@ -94,22 +88,20 @@ export default function LoanDetail() {
   if (error || !loanData) {
     return (
       <div className="py-12 max-w-lg mx-auto text-center">
-        <StampCard>
-          <p className="text-danger font-heading font-bold mb-3">⚠️ Error Loading Loan</p>
-          <p className="text-sm text-ink/70 mb-4">{error || 'Loan record could not be found.'}</p>
+        <Card>
+          <p className="text-red font-semibold mb-2">Error Loading Loan</p>
+          <p className="text-sm text-muted mb-5">{error || 'Loan record could not be found.'}</p>
           <Link to="/loans">
             <Button variant="secondary" size="sm">
               ← Back to All Loans
             </Button>
           </Link>
-        </StampCard>
+        </Card>
       </div>
     );
   }
 
   const { loan, schedule, totals } = loanData;
-
-  // Detect overdue installments and highest late days
   const overdueItems = schedule.filter((i) => i.status === 'overdue');
   const maxLateDays = overdueItems.reduce((max, i) => Math.max(max, i.late_days || 0), 0);
   const isOverdue = overdueItems.length > 0;
@@ -123,62 +115,232 @@ export default function LoanDetail() {
     other: 'Other Credit',
   };
 
+  const overviewTab = (
+    <div className="space-y-6">
+      {isOverdue && (
+        <div className="p-4 sm:p-5 bg-red/8 border border-red/20 rounded-card flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-semibold text-red">
+              Payment Overdue by {maxLateDays} {maxLateDays === 1 ? 'day' : 'days'}
+            </h3>
+            <p className="text-sm text-navy mt-0.5">
+              You have {overdueItems.length} past-due {overdueItems.length === 1 ? 'installment' : 'installments'}. Open the Payments tab or "+ New" menu to clear dues.
+            </p>
+          </div>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard
+          label="Principal Sum"
+          value={`₹${(totals.principal || 0).toLocaleString('en-IN')}`}
+          sub="Base borrowed"
+        />
+        <StatCard
+          label="Total Interest"
+          value={`₹${(totals.total_interest || 0).toLocaleString('en-IN')}`}
+          sub={`${loan.interest_rate}% ${loan.interest_type}`}
+        />
+        <StatCard
+          label="Total Payable"
+          value={`₹${(totals.total_payable || 0).toLocaleString('en-IN')}`}
+          sub={`${totals.installment_count} installments`}
+        />
+        <StatCard
+          label="Remaining Balance"
+          value={`₹${(totals.balance || 0).toLocaleString('en-IN')}`}
+          sub={`${totals.remaining_installments_count} left to pay`}
+        />
+      </div>
+
+      <Card>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div className="flex items-center gap-2.5">
+            <span className="text-sm font-semibold text-navy">Repayment Progress</span>
+            <InfoChip color="indigo">{totals.progress_percent}% Repaid</InfoChip>
+          </div>
+          <span className="text-xs text-muted tabular-nums">
+            ₹{totals.total_paid?.toLocaleString('en-IN')} paid of ₹{totals.total_payable?.toLocaleString('en-IN')}
+          </span>
+        </div>
+
+        <div className="w-full h-2.5 bg-surface rounded-full border border-border overflow-hidden">
+          <div
+            className="h-full bg-indigo rounded-full transition-all duration-500"
+            style={{ width: `${totals.progress_percent}%` }}
+          />
+        </div>
+
+        {totals.next_due_date && totals.balance > 0 && (
+          <div className="mt-3 pt-3 border-t border-border flex flex-wrap items-center justify-between text-xs text-muted">
+            <span>
+              Next Installment Due:{' '}
+              <strong className="text-navy tabular-nums">{totals.next_due_date}</strong>
+            </span>
+            <span>
+              Installment Amount:{' '}
+              <strong className="text-navy tabular-nums">
+                ₹{totals.next_due_amount?.toLocaleString('en-IN')}
+              </strong>
+            </span>
+          </div>
+        )}
+      </Card>
+
+      {loan.notes && (
+        <Card className="bg-surface">
+          <strong className="text-xs font-semibold uppercase tracking-wider text-muted block mb-1">
+            Lender Notes & Terms
+          </strong>
+          <p className="text-sm text-navy">{loan.notes}</p>
+        </Card>
+      )}
+    </div>
+  );
+
+  const scheduleTab = (
+    <Card className="!p-0 overflow-hidden">
+      <div className="p-5 border-b border-border flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-section-title text-navy">Repayment Installment Schedule</h2>
+          <p className="text-xs text-muted mt-0.5">
+            Generated based on {loan.frequency} terms and {loan.interest_type} interest.
+          </p>
+        </div>
+        <InfoChip color="muted">{schedule.length} Installments</InfoChip>
+      </div>
+
+      {schedule.length === 0 ? (
+        <div className="p-6">
+          <EmptyState
+            title="No installments generated"
+            message="Edit the loan terms to regenerate a repayment schedule."
+            actionLabel="Edit loan"
+            onAction={() => setShowEditModal(true)}
+          />
+        </div>
+      ) : (
+        <div className="overflow-x-auto max-h-[540px]">
+          <table className="w-full text-sm border-collapse">
+            <thead className="bg-surface border-b border-border sticky top-0 z-10">
+              <tr>
+                <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">#</th>
+                <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">Due Date</th>
+                <th className="py-3 px-4 text-right text-xs font-semibold text-muted uppercase tracking-wider">Amount Due</th>
+                <th className="py-3 px-4 text-right text-xs font-semibold text-muted uppercase tracking-wider">Principal</th>
+                <th className="py-3 px-4 text-right text-xs font-semibold text-muted uppercase tracking-wider">Interest</th>
+                <th className="py-3 px-4 text-right text-xs font-semibold text-muted uppercase tracking-wider">Paid</th>
+                <th className="py-3 px-4 text-center text-xs font-semibold text-muted uppercase tracking-wider">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {schedule.map((item) => (
+                <tr
+                  key={item.id || item.installment_no}
+                  className={`hover:bg-surface transition-colors ${
+                    item.status === 'overdue' ? 'bg-red/5' : ''
+                  }`}
+                >
+                  <td className="py-3 px-4 font-medium text-navy tabular-nums">#{item.installment_no}</td>
+                  <td className="py-3 px-4 text-navy tabular-nums">{item.due_date}</td>
+                  <td className="py-3 px-4 text-right font-semibold text-navy tabular-nums">
+                    ₹{item.amount_due?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                  </td>
+                  <td className="py-3 px-4 text-right text-muted tabular-nums">
+                    ₹{item.principal_part?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                  </td>
+                  <td className="py-3 px-4 text-right text-amber font-medium tabular-nums">
+                    ₹{item.interest_part?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                  </td>
+                  <td className="py-3 px-4 text-right text-navy font-medium tabular-nums">
+                    ₹{(item.amount_paid || 0)?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                  </td>
+                  <td className="py-3 px-4 text-center">
+                    <Badge status={item.status} lateDays={item.late_days} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr className="border-t border-border bg-surface text-xs font-semibold text-navy">
+                <td className="py-3.5 px-4" colSpan={2}>TOTALS</td>
+                <td className="py-3.5 px-4 text-right tabular-nums">
+                  ₹{totals.total_payable?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                </td>
+                <td className="py-3.5 px-4 text-right tabular-nums">
+                  ₹{totals.principal?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                </td>
+                <td className="py-3.5 px-4 text-right text-amber tabular-nums">
+                  ₹{totals.total_interest?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                </td>
+                <td className="py-3.5 px-4 text-right tabular-nums">
+                  ₹{totals.total_paid?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                </td>
+                <td className="py-3.5 px-4 text-center">
+                  {totals.remaining_installments_count === 0
+                    ? 'Fully Paid'
+                    : `${totals.remaining_installments_count} Left`}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      )}
+    </Card>
+  );
+
+  const paymentsTab = (
+    <PaymentsHistoryPanel
+      loanId={loan.id}
+      loanClosed={loan.status === 'closed'}
+      onPaymentsChanged={fetchLoan}
+    />
+  );
+
+  const tabs = [
+    { label: 'Overview', content: overviewTab },
+    { label: `Schedule (${schedule.length})`, content: scheduleTab },
+    { label: 'Payments', content: paymentsTab },
+  ];
+
   return (
-    <div className="space-y-8">
-      {/* ── Top Navigation & Title ─────────────────────────── */}
+    <div className="space-y-6 pb-8 animate-fade-in">
+      {/* Header */}
       <div>
         <Link
           to="/loans"
-          className="inline-flex items-center gap-1.5 text-xs font-heading font-bold uppercase tracking-wider text-ink/60 hover:text-ink mb-4 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-navy mb-3 transition-colors"
         >
           ← Back to Loans
         </Link>
 
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="flex flex-wrap items-center gap-3 mb-2">
-              <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-ink tracking-tight">
-                {loan.lender_name}
-              </h1>
-
-              {/* Status Badge: OVERDUE with late days or normal status */}
+            <div className="flex flex-wrap items-center gap-3 mb-1.5">
+              <h1 className="text-page-title text-navy tracking-tight">{loan.lender_name}</h1>
               {isOverdue ? (
-                <StampBadge
-                  status="overdue"
-                  lateDays={maxLateDays}
-                  className="!text-xs animate-pulse"
-                />
+                <Badge status="overdue" lateDays={maxLateDays} />
               ) : (
-                <StampBadge status={loan.status} />
+                <Badge status={loan.status} />
               )}
-
-              <InfoChip color="sage">
+              <InfoChip color="indigo">
                 {lenderTypeNames[loan.lender_type] || loan.lender_type}
               </InfoChip>
             </div>
-            <p className="text-xs sm:text-sm text-ink/60 font-body">
-              Started {new Date(loan.start_date).toLocaleDateString()} • {loan.tenure_count} {loan.frequency} installments • {loan.interest_rate}% {loan.interest_type} interest
+            <p className="text-sm text-muted">
+              Started {new Date(loan.start_date).toLocaleDateString()} · {loan.tenure_count} {loan.frequency} installments · {loan.interest_rate}% {loan.interest_type} interest
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            {loan.status !== 'closed' && (
-              <Button
-                variant="primary"
-                size="md"
-                onClick={() => setShowPayModal(true)}
-                className="!text-xs"
-              >
-                + Record Payment
-              </Button>
-            )}
-
+          <div className="flex items-center gap-2.5">
+            <Button variant="secondary" size="sm" onClick={() => setShowEditModal(true)}>
+              Edit loan
+            </Button>
             <Button
               variant="danger"
               size="sm"
               onClick={() => setShowDeleteModal(true)}
               disabled={deleting}
-              className="!text-xs"
             >
               {deleting ? 'Deleting…' : 'Delete'}
             </Button>
@@ -186,281 +348,23 @@ export default function LoanDetail() {
         </div>
       </div>
 
-      {/* ── Overdue Warning Banner (if overdue) ─────────────── */}
-      {isOverdue && (
-        <div className="p-4 bg-danger/10 border-2 border-danger rounded-2xl flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="text-2xl">⚠️</span>
-            <div>
-              <h3 className="font-heading text-sm font-bold text-danger">
-                Payment Overdue by {maxLateDays} {maxLateDays === 1 ? 'day' : 'days'}
-              </h3>
-              <p className="text-xs text-ink/70">
-                You have {overdueItems.length} past-due {overdueItems.length === 1 ? 'installment' : 'installments'}. Clear dues to avoid penalty interest and protect your vendor trust score.
-              </p>
-            </div>
-          </div>
-          <Button
-            variant="danger"
-            size="sm"
-            onClick={() => setShowPayModal(true)}
-            className="!text-xs shrink-0"
-          >
-            Pay Overdue Now →
-          </Button>
+      {actionError && (
+        <div className="p-3.5 rounded-btn bg-red/8 border border-red/25 text-red text-sm font-medium" role="alert">
+          {actionError}
         </div>
       )}
 
-      {/* ── Financial Summary Cards (No rotation for tables/data) */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <StampCard className="!p-4">
-          <span className="text-[10px] font-heading font-bold uppercase tracking-wider text-ink/50 block mb-1">
-            Principal Sum
-          </span>
-          <span className="font-heading text-xl sm:text-2xl font-black text-ink">
-            ₹{totals.principal?.toLocaleString('en-IN')}
-          </span>
-          <span className="text-[11px] text-ink/50 block mt-1">Base borrowed</span>
-        </StampCard>
+      {/* Tabs: Overview, Schedule, Payments */}
+      <Tabs tabs={tabs} />
 
-        <StampCard className="!p-4">
-          <span className="text-[10px] font-heading font-bold uppercase tracking-wider text-ink/50 block mb-1">
-            Total Interest
-          </span>
-          <span className="font-heading text-xl sm:text-2xl font-black text-mustard">
-            ₹{totals.total_interest?.toLocaleString('en-IN')}
-          </span>
-          <span className="text-[11px] text-ink/50 block mt-1">
-            {loan.interest_rate}% {loan.interest_type}
-          </span>
-        </StampCard>
-
-        <StampCard className="!p-4">
-          <span className="text-[10px] font-heading font-bold uppercase tracking-wider text-ink/50 block mb-1">
-            Total Payable
-          </span>
-          <span className="font-heading text-xl sm:text-2xl font-black text-ink">
-            ₹{totals.total_payable?.toLocaleString('en-IN')}
-          </span>
-          <span className="text-[11px] text-ink/50 block mt-1">
-            {totals.installment_count} installments
-          </span>
-        </StampCard>
-
-        <StampCard className="!p-4">
-          <span className="text-[10px] font-heading font-bold uppercase tracking-wider text-ink/50 block mb-1">
-            Remaining Balance
-          </span>
-          <span className={`font-heading text-xl sm:text-2xl font-black ${totals.balance > 0 ? 'text-danger' : 'text-sage'}`}>
-            ₹{totals.balance?.toLocaleString('en-IN')}
-          </span>
-          <span className="text-[11px] text-ink/50 block mt-1">
-            {totals.remaining_installments_count} left to pay
-          </span>
-        </StampCard>
-      </div>
-
-      {/* ── Percentage-Repaid Progress Bar & Next Due ───────── */}
-      <div className="p-5 bg-white rounded-2xl border-2 border-ink shadow-card">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-          <div className="flex items-center gap-2">
-            <span className="font-heading text-xs font-bold uppercase tracking-wider text-ink">
-              Repayment Progress
-            </span>
-            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sage-soft text-ink border border-ink/20">
-              {totals.progress_percent}% Repaid
-            </span>
-          </div>
-          <span className="text-xs text-ink/60 font-body">
-            ₹{totals.total_paid?.toLocaleString('en-IN')} paid of ₹{totals.total_payable?.toLocaleString('en-IN')}
-          </span>
-        </div>
-
-        {/* Bar */}
-        <div className="w-full h-3.5 bg-bg rounded-full border border-ink/20 overflow-hidden p-0.5">
-          <div
-            className="h-full bg-sage rounded-full transition-all duration-500"
-            style={{ width: `${totals.progress_percent}%` }}
-          />
-        </div>
-
-        {totals.next_due_date && totals.balance > 0 && (
-          <div className="mt-3 pt-3 border-t border-ink/10 flex flex-wrap items-center justify-between text-xs text-ink/70">
-            <span>
-              Next Installment Due:{' '}
-              <strong className="text-ink font-heading">{totals.next_due_date}</strong>
-            </span>
-            <span>
-              Installment Amount:{' '}
-              <strong className="text-ink font-heading">₹{totals.next_due_amount?.toLocaleString('en-IN')}</strong>
-            </span>
-          </div>
-        )}
-      </div>
-
-      {/* ── Notes ───────────────────────────────────────────── */}
-      {loan.notes && (
-        <div className="p-4 bg-sage-soft/40 rounded-xl border border-ink/15 text-xs text-ink/80 font-body">
-          <strong className="font-heading uppercase tracking-wider text-[11px] text-ink block mb-0.5">
-            Lender Notes & Terms
-          </strong>
-          {loan.notes}
-        </div>
-      )}
-
-      {/* ── Repayment Schedule Table (Strictly un-rotated) ───── */}
-      <div className="bg-white rounded-2xl border-2 border-ink shadow-card overflow-hidden">
-        <div className="p-5 border-b border-ink/20 bg-bg/50 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="font-heading text-lg font-bold text-ink">
-              Repayment Installment Schedule
-            </h2>
-            <p className="text-xs text-ink/60 font-body">
-              Exact schedule generated based on {loan.frequency} terms and {loan.interest_type} interest.
-            </p>
-          </div>
-          <InfoChip color="ink">
-            {schedule.length} Installments
-          </InfoChip>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs font-body border-collapse">
-            <thead>
-              <tr className="border-b border-ink/20 bg-sage-soft/30 font-heading text-[11px] uppercase tracking-wider text-ink">
-                <th className="py-3.5 px-4 font-bold">#</th>
-                <th className="py-3.5 px-4 font-bold">Due Date</th>
-                <th className="py-3.5 px-4 font-bold">Amount Due</th>
-                <th className="py-3.5 px-4 font-bold">Principal</th>
-                <th className="py-3.5 px-4 font-bold">Interest</th>
-                <th className="py-3.5 px-4 font-bold">Paid</th>
-                <th className="py-3.5 px-4 font-bold text-center">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-ink/10">
-              {schedule.map((item) => (
-                <tr
-                  key={item.id || item.installment_no}
-                  className={`hover:bg-sage-soft/20 transition-colors ${
-                    item.status === 'paid' ? 'bg-sage-soft/10' : ''
-                  } ${item.status === 'overdue' ? 'bg-danger/5' : ''}`}
-                >
-                  <td className="py-3 px-4 font-heading font-semibold text-ink">
-                    #{item.installment_no}
-                  </td>
-                  <td className="py-3 px-4 font-mono font-medium text-ink">
-                    {item.due_date}
-                  </td>
-                  <td className="py-3 px-4 font-heading font-bold text-ink">
-                    ₹{item.amount_due?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                  </td>
-                  <td className="py-3 px-4 text-ink/70">
-                    ₹{item.principal_part?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                  </td>
-                  <td className="py-3 px-4 text-mustard font-medium">
-                    ₹{item.interest_part?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                  </td>
-                  <td className="py-3 px-4 text-ink font-semibold">
-                    ₹{(item.amount_paid || 0)?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                  </td>
-                  <td className="py-3 px-4 text-center">
-                    <StampBadge
-                      status={item.status}
-                      lateDays={item.late_days}
-                      className="!text-[10px] !px-2 !py-0.5"
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr className="border-t-2 border-ink bg-bg font-heading text-xs font-bold text-ink">
-                <td className="py-3.5 px-4" colSpan={2}>
-                  TOTALS
-                </td>
-                <td className="py-3.5 px-4">
-                  ₹{totals.total_payable?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                </td>
-                <td className="py-3.5 px-4">
-                  ₹{totals.principal?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                </td>
-                <td className="py-3.5 px-4 text-mustard">
-                  ₹{totals.total_interest?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                </td>
-                <td className="py-3.5 px-4">
-                  ₹{totals.total_paid?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                </td>
-                <td className="py-3.5 px-4 text-center">
-                  {totals.remaining_installments_count === 0 ? 'Fully Paid' : `${totals.remaining_installments_count} Left`}
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-      </div>
-
-      {/* ── Payments Recorded for this Loan ─────────────────── */}
-      {loanPayments.length > 0 && (
-        <div className="bg-white rounded-2xl border-2 border-ink shadow-card overflow-hidden">
-          <div className="p-4 border-b border-ink/20 bg-bg/50 flex items-center justify-between">
-            <h3 className="font-heading text-sm font-bold text-ink">
-              Recorded Payment Receipts ({loanPayments.length})
-            </h3>
-            <span className="text-xs text-ink/60">
-              Total ₹{totals.total_paid?.toLocaleString('en-IN')}
-            </span>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-body">
-              <thead>
-                <tr className="border-b border-ink/15 bg-sage-soft/20 text-ink/60 text-[10px] uppercase tracking-wider font-heading">
-                  <th className="py-2.5 px-4">Payment Date</th>
-                  <th className="py-2.5 px-4">Amount</th>
-                  <th className="py-2.5 px-4">Mode</th>
-                  <th className="py-2.5 px-4">Reference #</th>
-                  <th className="py-2.5 px-4">Notes</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-ink/10">
-                {loanPayments.map((p) => (
-                  <tr key={p.id} className="hover:bg-sage-soft/10">
-                    <td className="py-2.5 px-4 font-mono">{p.payment_date}</td>
-                    <td className="py-2.5 px-4 font-heading font-bold text-ink">
-                      ₹{p.amount?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                    </td>
-                    <td className="py-2.5 px-4 uppercase font-semibold text-[11px]">
-                      {p.mode}
-                    </td>
-                    <td className="py-2.5 px-4 font-mono text-ink/60">{p.reference_no || '—'}</td>
-                    <td className="py-2.5 px-4 text-ink/60">{p.note || '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {/* ── Record Payment Modal ─────────────────────────────── */}
-      <RecordPaymentModal
-        isOpen={showPayModal}
-        preselectedLoanId={loan.id}
-        onClose={() => setShowPayModal(false)}
-        onPaymentSuccess={(data) => {
-          setPaymentToast(data);
-          fetchLoan();
-        }}
+      <AddLoanModal
+        isOpen={showEditModal}
+        onClose={() => setShowEditModal(false)}
+        initialLoan={loan}
+        totalPaid={totals.total_paid || 0}
+        onUpdated={fetchLoan}
       />
 
-      {/* ── PAID Stamp Confirmation Toast ───────────────────── */}
-      {paymentToast && (
-        <PaidStampToast
-          payment={paymentToast}
-          onClose={() => setPaymentToast(null)}
-        />
-      )}
-
-      {/* ── Delete Confirmation Dialog ────────────────────────── */}
       <ConfirmModal
         isOpen={showDeleteModal}
         title="Delete Loan & Schedule?"

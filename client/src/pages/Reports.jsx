@@ -2,8 +2,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import PageHeader from '../components/PageHeader';
-import StampCard from '../components/StampCard';
-import StampBadge from '../components/StampBadge';
+import Card from '../components/Card';
+import Badge from '../components/Badge';
 import Button from '../components/Button';
 import InfoChip from '../components/InfoChip';
 import LoadingSkeleton from '../components/LoadingSkeleton';
@@ -12,14 +12,11 @@ export default function Reports() {
   const { token, user } = useAuth();
   const { t } = useTranslation();
 
-  // Active Report Type: 'loan' | 'sales' | 'proof'
   const [reportType, setReportType] = useState('loan');
-
-  // Loans list for selector
+  const [format, setFormat] = useState('pdf');
   const [loans, setLoans] = useState([]);
   const [selectedLoanId, setSelectedLoanId] = useState('');
 
-  // Date range for sales report
   const now = new Date();
   const todayStr = now.toISOString().split('T')[0];
   const thirtyDaysAgo = new Date(now);
@@ -29,13 +26,11 @@ export default function Reports() {
   const [startDate, setStartDate] = useState(thirtyDaysAgoStr);
   const [endDate, setEndDate] = useState(todayStr);
 
-  // Preview & Download States
   const [previewData, setPreviewData] = useState(null);
   const [loadingPreview, setLoadingPreview] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState('');
 
-  // Fetch loans for dropdown
   useEffect(() => {
     async function loadLoans() {
       if (!token) return;
@@ -46,9 +41,7 @@ export default function Reports() {
         const data = await res.json();
         const list = data.loans || [];
         setLoans(list);
-        if (list.length > 0) {
-          setSelectedLoanId(String(list[0].id));
-        }
+        if (list.length > 0) setSelectedLoanId(String(list[0].id));
       } catch (err) {
         console.error('Failed to load loans:', err);
       }
@@ -56,7 +49,13 @@ export default function Reports() {
     loadLoans();
   }, [token]);
 
-  // Fetch live preview when parameters change
+  // Proof certificate supports PDF only
+  useEffect(() => {
+    if (reportType === 'proof' && format !== 'pdf') {
+      setFormat('pdf');
+    }
+  }, [reportType, format]);
+
   const fetchPreview = useCallback(async () => {
     if (!token) return;
     setLoadingPreview(true);
@@ -73,9 +72,7 @@ export default function Reports() {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to generate report preview.');
-      }
+      if (!res.ok) throw new Error(data.error || 'Failed to generate report preview.');
       setPreviewData(data);
     } catch (err) {
       console.error('Preview error:', err);
@@ -87,23 +84,27 @@ export default function Reports() {
 
   useEffect(() => {
     fetchPreview();
+    const onUpdated = () => fetchPreview();
+    window.addEventListener('vlt:data-updated', onUpdated);
+    return () => window.removeEventListener('vlt:data-updated', onUpdated);
   }, [fetchPreview]);
 
-  // Trigger file download (PDF or Excel)
-  const handleDownload = async (format) => {
+  const handleDownload = async (e) => {
+    e?.preventDefault?.();
     if (!token) return;
     setDownloading(true);
     setError('');
     try {
+      const targetFormat = reportType === 'proof' ? 'pdf' : format;
       let endpoint = '';
       let defaultFilename = '';
 
       if (reportType === 'loan') {
-        endpoint = `/api/reports/loan-statement/${selectedLoanId}?format=${format}`;
-        defaultFilename = `Loan_Statement_${selectedLoanId}.${format === 'excel' ? 'xlsx' : 'pdf'}`;
+        endpoint = `/api/reports/loan-statement/${selectedLoanId}?format=${targetFormat}`;
+        defaultFilename = `Loan_Statement_${selectedLoanId}.${targetFormat === 'excel' ? 'xlsx' : 'pdf'}`;
       } else if (reportType === 'sales') {
-        endpoint = `/api/reports/sales-profit?start_date=${startDate}&end_date=${endDate}&format=${format}`;
-        defaultFilename = `Sales_Profit_${startDate}_to_${endDate}.${format === 'excel' ? 'xlsx' : 'pdf'}`;
+        endpoint = `/api/reports/sales-profit?start_date=${startDate}&end_date=${endDate}&format=${targetFormat}`;
+        defaultFilename = `Sales_Profit_${startDate}_to_${endDate}.${targetFormat === 'excel' ? 'xlsx' : 'pdf'}`;
       } else if (reportType === 'proof') {
         endpoint = `/api/reports/income-proof?format=pdf`;
         defaultFilename = `Income_Repayment_Proof_${(user?.name || 'Vendor').replace(/\s+/g, '_')}.pdf`;
@@ -112,7 +113,6 @@ export default function Reports() {
       const res = await fetch(endpoint, {
         headers: { Authorization: `Bearer ${token}` },
       });
-
       if (!res.ok) {
         const errJson = await res.json();
         throw new Error(errJson.error || 'Download failed');
@@ -135,283 +135,213 @@ export default function Reports() {
     }
   };
 
-  // Helper date preset buttons
-  const setDatePreset = (preset) => {
-    const today = new Date();
-    const endStr = today.toISOString().split('T')[0];
-    let startD = new Date(today);
-
-    if (preset === '7d') {
-      startD.setDate(startD.getDate() - 7);
-    } else if (preset === '30d') {
-      startD.setDate(startD.getDate() - 30);
-    } else if (preset === 'month') {
-      startD = new Date(today.getFullYear(), today.getMonth(), 1);
-    }
-
-    setStartDate(startD.toISOString().split('T')[0]);
-    setEndDate(endStr);
-  };
-
   return (
-    <div className="space-y-8 pb-12">
-      <PageHeader
-        title={t('reports_title')}
-        subtitle={t('reports_subtitle')}
-      />
+    <div className="space-y-6 pb-8 animate-fade-in">
+      <PageHeader title={t('reports_title')} subtitle={t('reports_subtitle')} />
 
       {error && (
-        <div className="p-3.5 rounded-xl bg-danger/10 border-2 border-danger text-danger text-xs font-bold flex items-center justify-between">
-          <span>⚠️ {error}</span>
-          <button onClick={() => setError('')} className="text-danger/60 hover:text-danger text-sm">✕</button>
+        <div className="p-3.5 rounded-btn bg-red/8 border border-red/20 text-red text-sm font-medium flex items-center justify-between">
+          <span>{error}</span>
+          <button type="button" onClick={() => setError('')} className="text-red/60 hover:text-red text-sm">
+            ✕
+          </button>
         </div>
       )}
 
-      {/* ── Report Type Switcher Tabs ─────────────────────────── */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <button
-          type="button"
-          onClick={() => setReportType('loan')}
-          className={`p-4 rounded-2xl border-2 text-left transition-all select-none ${
-            reportType === 'loan'
-              ? 'bg-sage-soft border-ink shadow-sticker'
-              : 'bg-white border-ink/20 hover:border-ink/50'
-          }`}
-        >
-          <span className="text-xl block mb-1">📑</span>
-          <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-ink">
-            Loan Statement
-          </h4>
-          <p className="text-[11px] text-ink/70 font-body mt-0.5">
-            Full schedule, installment status, payment history & balance per loan.
-          </p>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setReportType('sales')}
-          className={`p-4 rounded-2xl border-2 text-left transition-all select-none ${
-            reportType === 'sales'
-              ? 'bg-sage-soft border-ink shadow-sticker'
-              : 'bg-white border-ink/20 hover:border-ink/50'
-          }`}
-        >
-          <span className="text-xl block mb-1">📈</span>
-          <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-ink">
-            Sales & Profit Report
-          </h4>
-          <p className="text-[11px] text-ink/70 font-body mt-0.5">
-            Date-filtered sales revenue, operating expenses, and daily net profit.
-          </p>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setReportType('proof')}
-          className={`p-4 rounded-2xl border-2 text-left transition-all select-none ${
-            reportType === 'proof'
-              ? 'bg-sage-soft border-ink shadow-sticker'
-              : 'bg-white border-ink/20 hover:border-ink/50'
-          }`}
-        >
-          <span className="text-xl block mb-1">📜</span>
-          <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-ink">
-            Income & Repayment Proof
-          </h4>
-          <p className="text-[11px] text-ink/70 font-body mt-0.5">
-            Official verified certificate for banks, SHGs, MFIs, or loan applications.
-          </p>
-        </button>
-      </div>
-
-      {/* ── Filters & Configuration Bar ──────────────────────── */}
-      <StampCard rotate={false} className="p-5 bg-white">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          {/* Options for Loan Statement */}
-          {reportType === 'loan' && (
-            <div className="flex-1 max-w-md">
-              <label className="block text-xs font-heading font-bold uppercase tracking-wider mb-1 text-ink">
-                Select Micro-Loan Account
+      {/* Simple Report Form: Report Type, Loan/Date Range, Format, Preview + Download */}
+      <Card>
+        <form onSubmit={handleDownload} className="space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {/* Report Type */}
+            <div>
+              <label htmlFor="report-type" className="block text-sm font-medium text-navy mb-1.5">
+                Report Type
               </label>
               <select
-                value={selectedLoanId}
-                onChange={(e) => setSelectedLoanId(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-ink/20 bg-bg text-ink text-xs font-medium focus:border-sage focus:ring-1 focus:ring-sage"
+                id="report-type"
+                value={reportType}
+                onChange={(e) => setReportType(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-btn border border-border bg-white text-navy text-sm hover:border-navy/30 focus:border-indigo focus:outline-none"
               >
-                {loans.map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.lender_name} (₹{l.principal?.toLocaleString('en-IN')} • {l.status?.toUpperCase()})
-                  </option>
-                ))}
+                <option value="loan">Loan Statement</option>
+                <option value="sales">Sales & Profit Report</option>
+                <option value="proof">Income & Repayment Proof</option>
               </select>
             </div>
-          )}
 
-          {/* Options for Sales & Profit */}
-          {reportType === 'sales' && (
-            <div className="flex-1 space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-heading font-bold uppercase tracking-wider text-ink mr-1">
-                  Quick Presets:
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setDatePreset('7d')}
-                  className="px-2.5 py-1 text-[11px] font-bold rounded-lg border border-ink/20 hover:bg-sage-soft"
+            {/* Dynamic Middle Controls: Loan selector (loan) or Date Range (sales) */}
+            {reportType === 'loan' && (
+              <div className="sm:col-span-2">
+                <label htmlFor="report-loan-select" className="block text-sm font-medium text-navy mb-1.5">
+                  Micro-Loan Account
+                </label>
+                <select
+                  id="report-loan-select"
+                  value={selectedLoanId}
+                  onChange={(e) => setSelectedLoanId(e.target.value)}
+                  className="w-full px-3.5 py-2 rounded-btn border border-border bg-white text-navy text-sm hover:border-navy/30 focus:border-indigo focus:outline-none"
                 >
-                  Last 7 Days
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDatePreset('30d')}
-                  className="px-2.5 py-1 text-[11px] font-bold rounded-lg border border-ink/20 hover:bg-sage-soft"
-                >
-                  Last 30 Days
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDatePreset('month')}
-                  className="px-2.5 py-1 text-[11px] font-bold rounded-lg border border-ink/20 hover:bg-sage-soft"
-                >
-                  This Month
-                </button>
+                  {loans.map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.lender_name} (₹{l.principal?.toLocaleString('en-IN')} · {l.status?.toUpperCase()})
+                    </option>
+                  ))}
+                </select>
               </div>
+            )}
 
-              <div className="flex flex-wrap items-center gap-3">
+            {reportType === 'sales' && (
+              <>
                 <div>
-                  <label className="block text-[11px] font-bold uppercase text-ink/70 mb-0.5">
+                  <label htmlFor="report-start" className="block text-sm font-medium text-navy mb-1.5">
                     Start Date
                   </label>
                   <input
+                    id="report-start"
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="px-3 py-1.5 rounded-xl border border-ink/20 bg-bg text-xs font-medium"
+                    className="w-full px-3.5 py-2 rounded-btn border border-border bg-white text-sm text-navy hover:border-navy/30 focus:border-indigo focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold uppercase text-ink/70 mb-0.5">
+                  <label htmlFor="report-end" className="block text-sm font-medium text-navy mb-1.5">
                     End Date
                   </label>
                   <input
+                    id="report-end"
                     type="date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="px-3 py-1.5 rounded-xl border border-ink/20 bg-bg text-xs font-medium"
+                    className="w-full px-3.5 py-2 rounded-btn border border-border bg-white text-sm text-navy hover:border-navy/30 focus:border-indigo focus:outline-none"
                   />
                 </div>
-              </div>
-            </div>
-          )}
-
-          {/* Options for Income Proof */}
-          {reportType === 'proof' && (
-            <div className="flex-1">
-              <span className="text-xs font-heading font-bold uppercase tracking-wider text-ink block mb-1">
-                Official Certification Mode
-              </span>
-              <p className="text-xs text-ink/70 font-body">
-                Generates a verified PDF summary of your income, profit margins, and repayment track record.
-              </p>
-            </div>
-          )}
-
-          {/* Action Download Buttons */}
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => handleDownload('pdf')}
-              disabled={downloading}
-            >
-              {downloading ? 'Preparing…' : t('btn_download_pdf')}
-            </Button>
-
-            {reportType !== 'proof' && (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => handleDownload('excel')}
-                disabled={downloading}
-              >
-                {downloading ? 'Preparing…' : t('btn_download_excel')}
-              </Button>
+              </>
             )}
-          </div>
-        </div>
-      </StampCard>
 
-      {/* ── Live On-Screen Report Preview ─────────────────────── */}
-      <StampCard rotate={false} className="p-6 bg-white min-h-[300px]">
-        <div className="flex items-center justify-between border-b border-ink/15 pb-3 mb-4">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-heading font-black uppercase tracking-wider text-ink">
-              Live Document Preview
-            </span>
-            <InfoChip color="sage">Official Form</InfoChip>
+            {reportType === 'proof' && (
+              <div className="sm:col-span-2 flex items-end">
+                <p className="text-xs text-muted pb-2">
+                  Generates an official PDF certificate of your 30-day revenue, profit margins, and on-time repayment score.
+                </p>
+              </div>
+            )}
+
+            {/* Export Format */}
+            <div>
+              <label htmlFor="report-format" className="block text-sm font-medium text-navy mb-1.5">
+                Format
+              </label>
+              <select
+                id="report-format"
+                value={reportType === 'proof' ? 'pdf' : format}
+                disabled={reportType === 'proof'}
+                onChange={(e) => setFormat(e.target.value)}
+                className={`w-full px-3.5 py-2 rounded-btn border border-border text-sm focus:border-indigo focus:outline-none ${
+                  reportType === 'proof'
+                    ? 'bg-surface text-muted cursor-not-allowed'
+                    : 'bg-white text-navy hover:border-navy/30'
+                }`}
+              >
+                <option value="pdf">PDF (.pdf)</option>
+                {reportType !== 'proof' && <option value="excel">Excel (.xlsx)</option>}
+              </select>
+            </div>
           </div>
-          <span className="text-[10px] uppercase font-mono text-ink/50">
-            Rendered in Real-Time
-          </span>
+
+          <div className="pt-2 border-t border-border flex flex-wrap items-center justify-end gap-3">
+            <Button
+              type="button"
+              variant="secondary"
+              size="md"
+              onClick={fetchPreview}
+              disabled={loadingPreview}
+            >
+              {loadingPreview ? 'Refreshing…' : 'Preview'}
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              size="md"
+              disabled={downloading || (reportType === 'loan' && !selectedLoanId)}
+            >
+              {downloading ? 'Preparing File…' : 'Download'}
+            </Button>
+          </div>
+        </form>
+      </Card>
+
+      {/* Live Preview */}
+      <Card className="min-h-[300px]">
+        <div className="flex items-center justify-between border-b border-border pb-3 mb-5">
+          <div className="flex items-center gap-2.5">
+            <span className="text-section-title text-navy">Live Document Preview</span>
+            <InfoChip color="indigo">Official Format</InfoChip>
+          </div>
+          <span className="text-xs text-muted">Rendered in Real-Time</span>
         </div>
 
         {loadingPreview ? (
-          <div className="p-4">
-            <LoadingSkeleton variant="table" count={4} />
-          </div>
+          <LoadingSkeleton variant="table" count={1} />
         ) : previewData ? (
           <div className="space-y-5">
-            {/* 1. Loan Preview */}
             {previewData.type === 'loan' && previewData.loan && (
               <div>
-                <div className="p-4 rounded-xl bg-sage-soft/50 border border-ink/20 flex flex-col sm:flex-row justify-between gap-3 mb-4">
+                <div className="p-4 rounded-card bg-surface border border-border flex flex-col sm:flex-row justify-between gap-3 mb-4">
                   <div>
-                    <h3 className="font-heading font-black text-lg text-ink">
-                      {previewData.loan.lender_name}
-                    </h3>
-                    <p className="text-xs text-ink/70">
-                      Principal: <strong>₹{previewData.loan.principal?.toLocaleString('en-IN')}</strong> • Interest: {previewData.loan.interest_rate}% • Frequency: {previewData.loan.frequency?.toUpperCase()}
+                    <h3 className="text-lg font-semibold text-navy">{previewData.loan.lender_name}</h3>
+                    <p className="text-xs text-muted mt-0.5 tabular-nums">
+                      Principal:{' '}
+                      <strong className="text-navy">
+                        ₹{previewData.loan.principal?.toLocaleString('en-IN')}
+                      </strong>{' '}
+                      · Interest: {previewData.loan.interest_rate}% ·{' '}
+                      {previewData.loan.frequency?.toUpperCase()}
                     </p>
                   </div>
-                  <div className="flex gap-4 text-xs font-body">
+                  <div className="flex gap-6 text-sm">
                     <div>
-                      <span className="text-ink/60 block text-[10px] uppercase font-bold">Total Repaid</span>
-                      <strong className="text-sm font-heading font-bold text-ink">
+                      <span className="text-muted block text-xs">Total Repaid</span>
+                      <strong className="font-semibold text-green tabular-nums">
                         ₹{previewData.summary?.total_repaid?.toLocaleString('en-IN')}
                       </strong>
                     </div>
                     <div>
-                      <span className="text-ink/60 block text-[10px] uppercase font-bold">Balance Due</span>
-                      <strong className="text-sm font-heading font-bold text-danger">
+                      <span className="text-muted block text-xs">Balance Due</span>
+                      <strong className="font-semibold text-red tabular-nums">
                         ₹{previewData.summary?.balance_due?.toLocaleString('en-IN')}
                       </strong>
                     </div>
                   </div>
                 </div>
 
-                <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-ink mb-2">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted mb-2">
                   Installment Schedule ({previewData.total_installments} Total)
                 </h4>
-                <div className="overflow-x-auto border border-ink/15 rounded-xl">
-                  <table className="w-full text-xs font-body divide-y divide-ink/10">
-                    <thead className="bg-sage font-heading font-bold text-ink">
+                <div className="overflow-x-auto border border-border rounded-card max-h-[420px]">
+                  <table className="w-full text-sm">
+                    <thead className="bg-surface border-b border-border sticky top-0">
                       <tr>
-                        <th className="py-2 px-3 text-left">#</th>
-                        <th className="py-2 px-3 text-left">Due Date</th>
-                        <th className="py-2 px-3 text-right">Amount Due</th>
-                        <th className="py-2 px-3 text-right">Paid</th>
-                        <th className="py-2 px-3 text-center">Status</th>
+                        <th className="py-2.5 px-4 text-left text-xs font-semibold text-muted uppercase">#</th>
+                        <th className="py-2.5 px-4 text-left text-xs font-semibold text-muted uppercase">Due Date</th>
+                        <th className="py-2.5 px-4 text-right text-xs font-semibold text-muted uppercase">Amount Due</th>
+                        <th className="py-2.5 px-4 text-right text-xs font-semibold text-muted uppercase">Paid</th>
+                        <th className="py-2.5 px-4 text-center text-xs font-semibold text-muted uppercase">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-ink/5 bg-white">
+                    <tbody className="divide-y divide-border bg-white">
                       {previewData.schedule?.map((item) => (
-                        <tr key={item.id} className="hover:bg-bg/40">
-                          <td className="py-2 px-3 font-mono">{item.installment_no}</td>
-                          <td className="py-2 px-3">{item.due_date}</td>
-                          <td className="py-2 px-3 text-right font-medium">₹{item.amount_due?.toLocaleString('en-IN')}</td>
-                          <td className="py-2 px-3 text-right font-medium text-sage">₹{item.amount_paid?.toLocaleString('en-IN')}</td>
-                          <td className="py-2 px-3 text-center">
-                            <StampBadge status={item.status} className="scale-75" />
+                        <tr key={item.id} className="hover:bg-surface transition-colors">
+                          <td className="py-2.5 px-4 text-navy tabular-nums">#{item.installment_no}</td>
+                          <td className="py-2.5 px-4 text-navy tabular-nums">{item.due_date}</td>
+                          <td className="py-2.5 px-4 text-right font-medium text-navy tabular-nums">
+                            ₹{item.amount_due?.toLocaleString('en-IN')}
+                          </td>
+                          <td className="py-2.5 px-4 text-right font-medium text-green tabular-nums">
+                            ₹{item.amount_paid?.toLocaleString('en-IN')}
+                          </td>
+                          <td className="py-2.5 px-4 text-center">
+                            <Badge status={item.status} />
                           </td>
                         </tr>
                       ))}
@@ -421,58 +351,63 @@ export default function Reports() {
               </div>
             )}
 
-            {/* 2. Sales Preview */}
             {previewData.type === 'sales' && (
               <div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-xl bg-sage-soft/50 border border-ink/20 mb-4 text-xs">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-card bg-surface border border-border mb-4 text-sm">
                   <div>
-                    <span className="text-ink/60 text-[10px] uppercase font-bold block">Total Sales</span>
-                    <strong className="font-heading font-black text-base text-ink">
+                    <span className="text-muted text-xs block">Total Sales</span>
+                    <strong className="font-semibold text-navy text-base tabular-nums">
                       ₹{previewData.summary?.total_sales?.toLocaleString('en-IN')}
                     </strong>
                   </div>
                   <div>
-                    <span className="text-ink/60 text-[10px] uppercase font-bold block">Total Expenses</span>
-                    <strong className="font-heading font-black text-base text-danger">
+                    <span className="text-muted text-xs block">Total Expenses</span>
+                    <strong className="font-semibold text-red text-base tabular-nums">
                       ₹{previewData.summary?.total_expenses?.toLocaleString('en-IN')}
                     </strong>
                   </div>
                   <div>
-                    <span className="text-ink/60 text-[10px] uppercase font-bold block">Net Profit</span>
-                    <strong className="font-heading font-black text-base text-ink">
+                    <span className="text-muted text-xs block">Net Profit</span>
+                    <strong className="font-semibold text-green text-base tabular-nums">
                       ₹{previewData.summary?.net_profit?.toLocaleString('en-IN')}
                     </strong>
                   </div>
                   <div>
-                    <span className="text-ink/60 text-[10px] uppercase font-bold block">Daily Avg Profit</span>
-                    <strong className="font-heading font-black text-base text-ink">
+                    <span className="text-muted text-xs block">Daily Avg Profit</span>
+                    <strong className="font-semibold text-navy text-base tabular-nums">
                       ₹{previewData.summary?.avg_daily_profit?.toLocaleString('en-IN')}
                     </strong>
                   </div>
                 </div>
 
-                <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-ink mb-2">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted mb-2">
                   Daily Entries Breakdown ({previewData.total_rows} Days)
                 </h4>
-                <div className="overflow-x-auto border border-ink/15 rounded-xl">
-                  <table className="w-full text-xs font-body divide-y divide-ink/10">
-                    <thead className="bg-sage font-heading font-bold text-ink">
+                <div className="overflow-x-auto border border-border rounded-card max-h-[420px]">
+                  <table className="w-full text-sm">
+                    <thead className="bg-surface border-b border-border sticky top-0">
                       <tr>
-                        <th className="py-2 px-3 text-left">Date</th>
-                        <th className="py-2 px-3 text-right">Sales</th>
-                        <th className="py-2 px-3 text-right">Expenses</th>
-                        <th className="py-2 px-3 text-left">Category</th>
-                        <th className="py-2 px-3 text-right">Net Profit</th>
+                        <th className="py-2.5 px-4 text-left text-xs font-semibold text-muted uppercase">Date</th>
+                        <th className="py-2.5 px-4 text-right text-xs font-semibold text-muted uppercase">Sales</th>
+                        <th className="py-2.5 px-4 text-right text-xs font-semibold text-muted uppercase">Expenses</th>
+                        <th className="py-2.5 px-4 text-left text-xs font-semibold text-muted uppercase">Category</th>
+                        <th className="py-2.5 px-4 text-right text-xs font-semibold text-muted uppercase">Net Profit</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-ink/5 bg-white">
+                    <tbody className="divide-y divide-border bg-white">
                       {previewData.rows?.map((row) => (
-                        <tr key={row.id} className="hover:bg-bg/40">
-                          <td className="py-2 px-3 font-mono">{row.entry_date}</td>
-                          <td className="py-2 px-3 text-right">₹{row.sales_amount?.toLocaleString('en-IN')}</td>
-                          <td className="py-2 px-3 text-right text-danger">₹{row.expense_amount?.toLocaleString('en-IN')}</td>
-                          <td className="py-2 px-3 uppercase text-[11px] font-medium">{row.expense_category}</td>
-                          <td className="py-2 px-3 text-right font-bold">
+                        <tr key={row.id} className="hover:bg-surface transition-colors">
+                          <td className="py-2.5 px-4 text-navy tabular-nums">{row.entry_date}</td>
+                          <td className="py-2.5 px-4 text-right text-navy tabular-nums">
+                            ₹{row.sales_amount?.toLocaleString('en-IN')}
+                          </td>
+                          <td className="py-2.5 px-4 text-right text-red tabular-nums">
+                            ₹{row.expense_amount?.toLocaleString('en-IN')}
+                          </td>
+                          <td className="py-2.5 px-4 uppercase text-xs text-muted">
+                            {row.expense_category || '—'}
+                          </td>
+                          <td className="py-2.5 px-4 text-right font-semibold text-navy tabular-nums">
                             ₹{(row.sales_amount - row.expense_amount)?.toLocaleString('en-IN')}
                           </td>
                         </tr>
@@ -483,71 +418,77 @@ export default function Reports() {
               </div>
             )}
 
-            {/* 3. Proof Preview */}
             {previewData.type === 'proof' && (
-              <div className="p-6 rounded-2xl border-2 border-ink bg-bg space-y-4">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-ink/15 pb-4">
+              <div className="p-6 rounded-card border border-border bg-surface space-y-4">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-border pb-4">
                   <div>
-                    <span className="text-[10px] font-heading font-bold uppercase tracking-widest text-ink/60">
+                    <span className="text-xs font-medium uppercase tracking-wider text-muted block">
                       Official Document Preview
                     </span>
-                    <h3 className="font-heading font-black text-xl text-ink">
+                    <h3 className="text-xl font-semibold text-navy mt-0.5">
                       Certificate of Income & Repayment Track Record
                     </h3>
-                    <p className="text-xs text-ink/70">
-                      Vendor: <strong>{previewData.vendor_name}</strong> • Stall: {previewData.shop_type}
+                    <p className="text-sm text-muted mt-0.5">
+                      Vendor: <strong className="text-navy">{previewData.vendor_name}</strong> · Stall:{' '}
+                      {previewData.shop_type}
                     </p>
                   </div>
-                  <div className="shrink-0 border-2 border-sage px-3 py-1.5 rounded-xl bg-sage-soft/60 text-center">
-                    <span className="text-[9px] uppercase font-bold text-ink/60 block">Credit Score</span>
-                    <span className="font-heading font-black text-lg text-ink">
+                  <div className="shrink-0 border border-border px-4 py-2 rounded-card bg-white text-center">
+                    <span className="text-xs text-muted block">Credit Score</span>
+                    <span className="text-xl font-semibold text-indigo tabular-nums">
                       {previewData.repayment_score} / 100
                     </span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                  <div className="p-3.5 bg-white rounded-xl border border-ink/15 space-y-2">
-                    <span className="font-heading font-bold text-[11px] uppercase tracking-wider text-ink block">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                  <div className="p-4 bg-white rounded-card border border-border space-y-2">
+                    <span className="font-semibold text-xs uppercase tracking-wider text-muted block">
                       Revenue Standing (Last 30 Days)
                     </span>
                     <div className="flex justify-between">
-                      <span className="text-ink/60">Total Sales:</span>
-                      <strong>₹{previewData.total_sales_30d?.toLocaleString('en-IN')}</strong>
+                      <span className="text-muted">Total Sales</span>
+                      <strong className="text-navy tabular-nums">
+                        ₹{previewData.total_sales_30d?.toLocaleString('en-IN')}
+                      </strong>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-ink/60">Net Profit:</span>
-                      <strong className="text-ink font-bold">₹{previewData.net_profit_30d?.toLocaleString('en-IN')}</strong>
+                      <span className="text-muted">Net Profit</span>
+                      <strong className="text-green tabular-nums">
+                        ₹{previewData.net_profit_30d?.toLocaleString('en-IN')}
+                      </strong>
                     </div>
                   </div>
 
-                  <div className="p-3.5 bg-white rounded-xl border border-ink/15 space-y-2">
-                    <span className="font-heading font-bold text-[11px] uppercase tracking-wider text-ink block">
+                  <div className="p-4 bg-white rounded-card border border-border space-y-2">
+                    <span className="font-semibold text-xs uppercase tracking-wider text-muted block">
                       Loan Repayment Record
                     </span>
                     <div className="flex justify-between">
-                      <span className="text-ink/60">Installments Cleared:</span>
-                      <strong>{previewData.installments_cleared} installments</strong>
+                      <span className="text-muted">Installments Cleared</span>
+                      <strong className="text-navy tabular-nums">
+                        {previewData.installments_cleared} installments
+                      </strong>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-ink/60">Rating Label:</span>
-                      <strong className="text-sage font-black">{previewData.score_label}</strong>
+                      <span className="text-muted">Rating Label</span>
+                      <Badge status="paid" label={previewData.score_label} />
                     </div>
                   </div>
                 </div>
 
-                <p className="text-[11px] text-ink/70 italic font-body pt-2 border-t border-ink/10 text-center">
+                <p className="text-xs text-muted italic pt-2 border-t border-border text-center">
                   “Generated by VendorLoan Tracker for reference.”
                 </p>
               </div>
             )}
           </div>
         ) : (
-          <div className="py-12 text-center text-xs text-ink/50">
-            Select a report and click Preview to view the document.
+          <div className="py-12 text-center text-sm text-muted">
+            Select a report type and click Preview to view the document.
           </div>
         )}
-      </StampCard>
+      </Card>
     </div>
   );
 }

@@ -5,21 +5,21 @@
 /* ── Base Layer ──────────────────────────────────────────────── */
 @layer base {
   body {
-    background-color: #F7F5EF;
-    background-image: url('/topo-bg.svg');
-    background-repeat: repeat;
-    background-attachment: fixed;
-    background-size: 600px 600px;
+    background-color: #FFFFFF;
+    color: #0A2540;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Visible focus ring */
+  /* Visible focus ring — indigo */
   *:focus-visible {
-    outline: 2px solid #9CAF88;
+    outline: 2px solid #4F46E5;
     outline-offset: 2px;
     border-radius: 4px;
   }
 
-  /* Reduced-motion: kill transitions & animations */
+  /* Reduced-motion support */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -32,97 +32,27 @@
   }
 }
 
-/* ── Stamp Card Scalloped Edges ──────────────────────────────── */
 @layer components {
-  .stamp-card {
-    --bg-page: #F7F5EF;
-    --r: 5px;
-    --gap: 12px;
-    position: relative;
-    padding: 1.5rem;
-    background:
-      /* Top edge scallops */
-      radial-gradient(circle var(--r) at calc(var(--gap) / 2) 0,
-        var(--bg-page) calc(var(--r) - 0.5px), transparent var(--r))
-        0 0 / var(--gap) calc(var(--r) + 1px) repeat-x,
-      /* Bottom edge scallops */
-      radial-gradient(circle var(--r) at calc(var(--gap) / 2) 100%,
-        var(--bg-page) calc(var(--r) - 0.5px), transparent var(--r))
-        0 100% / var(--gap) calc(var(--r) + 1px) repeat-x,
-      /* Left edge scallops */
-      radial-gradient(circle var(--r) at 0 calc(var(--gap) / 2),
-        var(--bg-page) calc(var(--r) - 0.5px), transparent var(--r))
-        0 0 / calc(var(--r) + 1px) var(--gap) repeat-y,
-      /* Right edge scallops */
-      radial-gradient(circle var(--r) at 100% calc(var(--gap) / 2),
-        var(--bg-page) calc(var(--r) - 0.5px), transparent var(--r))
-        100% 0 / calc(var(--r) + 1px) var(--gap) repeat-y,
-      /* Card fill */
-      #ffffff;
-    filter: drop-shadow(0 2px 6px rgba(38, 48, 31, 0.08));
+  /* Tabular numbers for financial data */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 
-  /* Inner border via pseudo-element (inset from scallops) */
-  .stamp-card::after {
-    content: '';
-    position: absolute;
-    inset: 8px;
-    border: 1px solid #26301F;
-    border-radius: 2px;
-    pointer-events: none;
+  /* Fade-in animation for page mounts (opacity-only so position: fixed/sticky is never trapped) */
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  .animate-fade-in {
+    animation: fade-in 0.18s ease-out both;
   }
 
-  /* ── Sticker Button Transitions ────────────────────────────── */
-  .btn-sticker {
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  /* Slide-down for dropdowns & modal cards */
+  @keyframes slide-down {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: none; }
   }
-  .btn-sticker:hover {
-    transform: translate(2px, 2px);
-    box-shadow: 2px 2px 0px #26301F;
-  }
-  .btn-sticker:active {
-    transform: translate(4px, 4px);
-    box-shadow: 0px 0px 0px #26301F;
-  }
-
-  /* ── Stamp Badge ───────────────────────────────────────────── */
-  .stamp-badge {
-    display: inline-block;
-    transform: rotate(-8deg);
-    border: 2px solid currentColor;
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
-    padding: 2px 10px;
-    font-weight: 700;
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    line-height: 1.4;
-    border-radius: 2px;
-  }
-
-  /* ── Tactile Paid Rubber-Stamp Press Animation ─────────────── */
-  @keyframes stamp-press-down {
-    0% {
-      opacity: 0;
-      transform: scale(2.4) rotate(-16deg);
-    }
-    45% {
-      opacity: 0.95;
-      transform: scale(0.92) rotate(-9deg);
-    }
-    70% {
-      opacity: 1;
-      transform: scale(1.06) rotate(-7deg);
-    }
-    100% {
-      opacity: 1;
-      transform: scale(1) rotate(-8deg);
-    }
-  }
-
-  .animate-stamp-press {
-    animation: stamp-press-down 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  .animate-slide-down {
+    animation: slide-down 0.15s ease-out both;
   }
 }
-

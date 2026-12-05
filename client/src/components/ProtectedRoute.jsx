@@ -1,6 +1,6 @@
-import { Navigate, useLocation } from 'react-router-dom';
+import React from 'react';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import StampCard from './StampCard';
 
 export default function ProtectedRoute({ children }) {
   const { isAuthenticated, loading } = useAuth();
@@ -8,12 +8,11 @@ export default function ProtectedRoute({ children }) {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[50vh]">
-        <StampCard className="text-center py-8 px-10">
-          <p className="font-heading text-subheading animate-pulse text-ink">
-            Loading your account…
-          </p>
-        </StampCard>
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="text-center">
+          <div className="w-8 h-8 border-2 border-indigo border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-sm text-muted font-medium">Loading your account…</p>
+        </div>
       </div>
     );
   }
@@ -22,6 +21,5 @@ export default function ProtectedRoute({ children }) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  return children;
+  return children || <Outlet />;
 }
-

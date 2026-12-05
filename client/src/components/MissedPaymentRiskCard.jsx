@@ -1,7 +1,6 @@
-import StampCard from './StampCard';
-import StampBadge from './StampBadge';
+import Card from './Card';
+import Badge from './Badge';
 import EmptyState from './EmptyState';
-import Button from './Button';
 import LoadingSkeleton from './LoadingSkeleton';
 
 function formatFeatureValue(name, value) {
@@ -59,122 +58,127 @@ function RiskGauge({ percent }) {
         role="img"
         aria-label={`Missed-payment risk gauge showing ${clamped}%`}
       >
-        {/* Low Zone (0 - 30%): Sage */}
         <path
           d={`M ${p0.x} ${p0.y} A ${r} ${r} 0 0 1 ${p30.x} ${p30.y}`}
           fill="none"
-          stroke="#9CAF88"
-          strokeWidth="16"
+          stroke="#1A8F5C"
+          strokeWidth="14"
           strokeLinecap="butt"
         />
-        {/* Medium Zone (30 - 60%): Mustard */}
         <path
           d={`M ${p30.x} ${p30.y} A ${r} ${r} 0 0 1 ${p60.x} ${p60.y}`}
           fill="none"
-          stroke="#E3B448"
-          strokeWidth="16"
+          stroke="#B7791F"
+          strokeWidth="14"
           strokeLinecap="butt"
         />
-        {/* High Zone (60 - 100%): Terracotta */}
         <path
           d={`M ${p60.x} ${p60.y} A ${r} ${r} 0 0 1 ${p100.x} ${p100.y}`}
           fill="none"
-          stroke="#B5533C"
-          strokeWidth="16"
+          stroke="#C53030"
+          strokeWidth="14"
           strokeLinecap="butt"
         />
-        {/* Outer ink track outline */}
         <path
           d={`M ${p0.x} ${p0.y} A ${r} ${r} 0 0 1 ${p100.x} ${p100.y}`}
           fill="none"
-          stroke="#26301F"
-          strokeWidth="1.5"
-          strokeOpacity="0.35"
+          stroke="#0A2540"
+          strokeWidth="1"
+          strokeOpacity="0.15"
         />
-        {/* Needle */}
         <line
           x1={cx}
           y1={cy}
           x2={needleX}
           y2={needleY}
-          stroke="#26301F"
-          strokeWidth="3.5"
+          stroke="#0A2540"
+          strokeWidth="3"
           strokeLinecap="round"
         />
-        <circle cx={cx} cy={cy} r="6" fill="#26301F" />
-        {/* Labels */}
-        <text x={p0.x - 2} y={cy + 16} fontSize="9" fontWeight="700" fill="#26301F" textAnchor="middle">
+        <circle cx={cx} cy={cy} r="5.5" fill="#0A2540" />
+        <text x={p0.x - 2} y={cy + 16} fontSize="10" fontWeight="600" fill="#5B6B7F" textAnchor="middle">
           0%
         </text>
-        <text x={p30.x - 8} y={p30.y - 12} fontSize="8" fontWeight="700" fill="#26301F" textAnchor="middle">
+        <text x={p30.x - 8} y={p30.y - 12} fontSize="9" fontWeight="600" fill="#5B6B7F" textAnchor="middle">
           30%
         </text>
-        <text x={p60.x + 8} y={p60.y - 12} fontSize="8" fontWeight="700" fill="#26301F" textAnchor="middle">
+        <text x={p60.x + 8} y={p60.y - 12} fontSize="9" fontWeight="600" fill="#5B6B7F" textAnchor="middle">
           60%
         </text>
-        <text x={p100.x + 2} y={cy + 16} fontSize="9" fontWeight="700" fill="#26301F" textAnchor="middle">
+        <text x={p100.x + 2} y={cy + 16} fontSize="10" fontWeight="600" fill="#5B6B7F" textAnchor="middle">
           100%
         </text>
       </svg>
 
       <div className="text-center -mt-1">
-        <span className="font-heading font-black text-3xl text-ink">
-          {clamped}%
-        </span>
-        <span className="block text-[10px] font-heading font-bold uppercase tracking-widest text-ink/60">
-          Estimated Risk
-        </span>
+        <span className="text-3xl font-semibold text-navy tabular-nums">{`${clamped}%`}</span>
+        <span className="block text-xs font-medium text-muted mt-0.5">Estimated Risk</span>
       </div>
     </div>
   );
 }
 
 /**
- * Missed-Payment Risk StampCard shared across Dashboard and Insights.
- *
- * @param {object|null} risk - Response from GET /api/ai/risk
- * @param {boolean} loading
- * @param {boolean} detailed - Enables semicircular gauge and full factor contributions (Insights page)
- * @param {Function} onLogSales
- * @param {Function} onViewInsights
+ * Missed-Payment Risk Card shared across Dashboard (compact) and Insights (detailed).
  */
 export default function MissedPaymentRiskCard({
   risk,
   loading = false,
   detailed = false,
+  compact = false,
   onLogSales,
   onViewInsights,
 }) {
   if (loading && !risk) {
-    return (
-      <div>
-        <LoadingSkeleton variant="card" count={1} />
-      </div>
-    );
+    return <LoadingSkeleton variant="card" count={1} />;
   }
 
   if (!risk) return null;
 
   if (risk.status === 'not_enough_data') {
+    if (compact) {
+      return (
+        <Card>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2.5">
+                <h3 className="text-section-title text-navy">Missed-Payment Risk</h3>
+                <Badge status="pending" label="Pending data" />
+              </div>
+              <p className="text-sm text-muted mt-1">
+                Add at least 14 days of sales to see your risk prediction.
+              </p>
+            </div>
+            {onViewInsights && (
+              <button
+                type="button"
+                onClick={onViewInsights}
+                className="text-sm font-medium text-indigo hover:text-indigo-hover transition-colors shrink-0"
+              >
+                View details →
+              </button>
+            )}
+          </div>
+        </Card>
+      );
+    }
+
     return (
       <div>
-        <StampCard rotate={false} className="p-5 sm:p-6">
+        <Card>
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <h3 className="font-heading text-subheading font-bold text-ink">
-              Missed-Payment Risk
-            </h3>
-            <StampBadge status="pending" label="Pending Data" />
+            <h3 className="text-section-title text-navy">Missed-Payment Risk</h3>
+            <Badge status="pending" label="Pending data" />
           </div>
           <EmptyState
-            icon="📊"
             title="Not enough sales history yet"
             message="Add at least 14 days of sales to see your risk."
             actionLabel={onLogSales ? '+ Log Daily Sales' : undefined}
             onAction={onLogSales}
             className="py-8"
           />
-        </StampCard>
-        <p className="mt-2 px-1 text-[11px] text-ink/60 font-body">
+        </Card>
+        <p className="mt-2 px-1 text-xs text-muted">
           This is a prediction to help you plan. It is not a loan decision.
         </p>
       </div>
@@ -182,7 +186,47 @@ export default function MissedPaymentRiskCard({
   }
 
   const level = risk.level || 'Low';
-  const badgeStatus = level.toLowerCase(); // 'low' | 'medium' | 'high'
+  const badgeStatus = level.toLowerCase();
+  const primaryReason =
+    risk.reasons && risk.reasons.length > 0
+      ? risk.reasons[0]
+      : 'Your recent payments and sales look steady with no major warning signs.';
+
+  if (compact) {
+    return (
+      <Card>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="px-4 py-2.5 rounded-card bg-surface border border-border text-center shrink-0">
+              <span className="text-2xl font-semibold text-navy tabular-nums leading-none block">
+                {`${risk.percent}%`}
+              </span>
+              <span className="text-[11px] text-muted block mt-1">Risk</span>
+            </div>
+
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2.5 mb-1">
+                <h3 className="text-section-title text-navy">Missed-Payment Risk</h3>
+                <Badge status={badgeStatus} label={level} />
+              </div>
+              <p className="text-sm text-muted truncate">{primaryReason}</p>
+            </div>
+          </div>
+
+          {onViewInsights && (
+            <button
+              type="button"
+              onClick={onViewInsights}
+              className="text-sm font-medium text-indigo hover:text-indigo-hover transition-colors shrink-0 self-start sm:self-center"
+            >
+              View details →
+            </button>
+          )}
+        </div>
+      </Card>
+    );
+  }
+
   const tipText =
     level === 'High'
       ? 'Try to reduce your installment or save a little each day'
@@ -193,10 +237,10 @@ export default function MissedPaymentRiskCard({
 
   const boxTone =
     level === 'High'
-      ? 'bg-danger/10 border-danger text-ink'
+      ? 'bg-red/8 border-red/20 text-navy'
       : level === 'Medium'
-        ? 'bg-mustard/15 border-mustard text-ink'
-        : 'bg-sage-soft/60 border-sage text-ink';
+        ? 'bg-amber/8 border-amber/20 text-navy'
+        : 'bg-green/8 border-green/20 text-navy';
 
   const maxAbsContribution =
     risk.parts && risk.parts.length > 0
@@ -204,73 +248,24 @@ export default function MissedPaymentRiskCard({
       : 1;
 
   return (
-    <div>
-      <StampCard rotate={false} className="p-5 sm:p-6">
-        {/* Card Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <div className="space-y-6">
+      <Card>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div className="min-w-0">
-            <span className="text-[10px] font-heading font-bold uppercase tracking-widest text-ink/60 block mb-0.5">
-              Smart Early Warning
-            </span>
-            <h3 className="font-heading text-subheading font-bold text-ink">
-              Missed-Payment Risk
-            </h3>
+            <span className="text-xs font-medium text-muted block mb-0.5">Smart Early Warning</span>
+            <h3 className="text-section-title text-navy">Missed-Payment Risk</h3>
           </div>
-          <div className="flex items-center gap-3 shrink-0">
-            <StampBadge status={badgeStatus} label={level} />
-            {onViewInsights && !detailed && (
-              <button
-                type="button"
-                onClick={onViewInsights}
-                className="text-xs font-bold text-ink underline hover:text-sage transition-colors"
-              >
-                All Factors →
-              </button>
-            )}
-          </div>
+          <Badge status={badgeStatus} label={level} />
         </div>
 
-        {/* Main Body */}
-        <div className={`grid grid-cols-1 ${detailed ? 'lg:grid-cols-12' : 'md:grid-cols-12'} gap-6 items-center`}>
-          {/* Left Column: Gauge (detailed) OR Compact Percent Readout (dashboard) */}
-          <div className={`${detailed ? 'lg:col-span-5' : 'md:col-span-4'} flex flex-col items-center justify-center p-4 rounded-xl bg-bg/70 border border-ink/15`}>
-            {detailed ? (
-              <RiskGauge percent={risk.percent} />
-            ) : (
-              <div className="w-full text-center py-2">
-                <p className="font-heading font-black text-4xl sm:text-5xl text-ink leading-none">
-                  {risk.percent}%
-                </p>
-                <p className="text-[11px] font-heading font-bold uppercase tracking-wider text-ink/60 mt-1.5 mb-3">
-                  Chance of Missing Next Due
-                </p>
-                {/* Segmented visual bar */}
-                <div className="w-full h-3 bg-ink/10 rounded-full border border-ink overflow-hidden flex">
-                  <div
-                    className={`h-full transition-all duration-500 ${
-                      level === 'High'
-                        ? 'bg-danger'
-                        : level === 'Medium'
-                          ? 'bg-mustard'
-                          : 'bg-sage'
-                    }`}
-                    style={{ width: `${Math.min(100, Math.max(4, risk.percent))}%` }}
-                  />
-                </div>
-                <div className="flex justify-between text-[10px] text-ink/60 font-mono mt-1">
-                  <span>0% Low</span>
-                  <span>30% Med</span>
-                  <span>60%+ High</span>
-                </div>
-              </div>
-            )}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-5 flex flex-col items-center justify-center p-5 rounded-card bg-surface border border-border">
+            <RiskGauge percent={risk.percent} />
           </div>
 
-          {/* Right Column: Top Reasons & Actionable Tip */}
-          <div className={`${detailed ? 'lg:col-span-7' : 'md:col-span-8'} space-y-4`}>
-            {/* Top 2 Reasons */}
+          <div className="lg:col-span-7 space-y-4">
             <div>
-              <h4 className="font-heading text-xs font-bold uppercase tracking-wider text-ink/70 mb-2">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted mb-2">
                 Why this score?
               </h4>
               {risk.reasons && risk.reasons.length > 0 ? (
@@ -278,103 +273,132 @@ export default function MissedPaymentRiskCard({
                   {risk.reasons.map((reason, idx) => (
                     <li
                       key={idx}
-                      className="flex items-start gap-2.5 text-sm font-body text-ink bg-bg/60 px-3.5 py-2.5 rounded-xl border border-ink/15"
+                      className="flex items-start gap-2.5 text-sm text-navy bg-surface px-3.5 py-2.5 rounded-btn border border-border"
                     >
                       <span
-                        className={`shrink-0 mt-0.5 font-bold ${
-                          level === 'High' ? 'text-danger' : 'text-ink'
+                        className={`shrink-0 mt-1.5 w-1.5 h-1.5 rounded-full ${
+                          level === 'High' ? 'bg-red' : level === 'Medium' ? 'bg-amber' : 'bg-green'
                         }`}
                         aria-hidden="true"
-                      >
-                        •
-                      </span>
+                      />
                       <span>{reason}</span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <div className="text-sm font-body text-ink bg-sage-soft/50 px-3.5 py-2.5 rounded-xl border border-sage">
+                <div className="text-sm text-navy bg-green/8 px-3.5 py-2.5 rounded-btn border border-green/20">
                   Your recent payments and sales look steady with no major warning signs.
                 </div>
               )}
             </div>
 
-            {/* Single Clear Tip */}
-            <div className={`p-3.5 rounded-xl border-2 ${boxTone}`}>
-              <span className="font-heading text-[10px] font-bold uppercase tracking-wider text-ink/70 block mb-0.5">
-                💡 Tip for you
+            <div className={`p-3.5 rounded-btn border ${boxTone}`}>
+              <span className="text-xs font-semibold text-muted uppercase tracking-wider block mb-0.5">
+                Recommended action
               </span>
-              <p className="text-sm font-medium font-body text-ink">
-                {tipText}
-              </p>
+              <p className="text-sm font-medium text-navy">{tipText}</p>
             </div>
           </div>
         </div>
+      </Card>
 
-        {/* Detailed Factors Breakdown (Insights Page) */}
-        {detailed && risk.parts && risk.parts.length > 0 && (
-          <div className="mt-6 pt-5 border-t border-ink/15">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <h4 className="font-heading text-xs font-bold uppercase tracking-wider text-ink">
-                All Risk Factors & Contributions
-              </h4>
-              <span className="text-[11px] text-ink/60 font-body">
-                Positive (+) raises risk • Negative (−) lowers risk
+      {/* Clean Risk Factor Contributions Table with Diverging Horizontal Bars */}
+      {detailed && risk.parts && risk.parts.length > 0 && (
+        <Card className="!p-0 overflow-hidden">
+          <div className="p-5 border-b border-border flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h4 className="text-section-title text-navy">All Risk Factors & Contributions</h4>
+              <p className="text-xs text-muted mt-0.5">
+                Positive (+) contributions raise missed-payment risk; negative (−) contributions lower risk.
+              </p>
+            </div>
+            <div className="flex items-center gap-4 text-xs text-muted">
+              <span className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-green inline-block" />
+                Lowers risk (−)
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-red inline-block" />
+                Raises risk (+)
               </span>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {risk.parts.map((part) => {
-                const isRiskUp = part.contribution > 0;
-                const barWidth = Math.min(
-                  100,
-                  Math.max(4, Math.round((Math.abs(part.contribution) / maxAbsContribution) * 100))
-                );
-
-                return (
-                  <div
-                    key={part.name}
-                    className="p-3 rounded-xl border border-ink/15 bg-bg/60 text-xs"
-                  >
-                    <div className="flex items-start justify-between gap-2 mb-1.5">
-                      <div className="min-w-0">
-                        <p className="font-heading font-bold text-ink truncate">
-                          {part.label}
-                        </p>
-                        <p className="text-[11px] text-ink/65">
-                          Current: <strong className="text-ink">{formatFeatureValue(part.name, part.value)}</strong>
-                        </p>
-                      </div>
-                      <span
-                        className={`shrink-0 px-2 py-0.5 rounded-full font-mono font-bold text-[11px] border ${
-                          isRiskUp
-                            ? 'bg-danger/10 text-danger border-danger/40'
-                            : 'bg-sage-soft text-ink border-sage'
-                        }`}
-                      >
-                        {part.contribution > 0 ? '+' : ''}
-                        {part.contribution.toFixed(2)}
-                      </span>
-                    </div>
-
-                    <div className="w-full h-2 bg-ink/10 rounded-full overflow-hidden">
-                      <div
-                        className={`h-full rounded-full ${
-                          isRiskUp ? 'bg-danger' : 'bg-sage'
-                        }`}
-                        style={{ width: `${barWidth}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
           </div>
-        )}
-      </StampCard>
 
-      {/* Small note directly under the card */}
-      <p className="mt-2 px-1 text-[11px] text-ink/60 font-body">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm border-collapse">
+              <thead className="bg-surface border-b border-border sticky top-0">
+                <tr>
+                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">
+                    Factor
+                  </th>
+                  <th className="py-3 px-4 text-right text-xs font-semibold text-muted uppercase tracking-wider">
+                    Current Value
+                  </th>
+                  <th className="py-3 px-4 text-right text-xs font-semibold text-muted uppercase tracking-wider">
+                    Contribution
+                  </th>
+                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider min-w-[200px]">
+                    Impact Direction (− / +)
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {risk.parts.map((part) => {
+                  const isRiskUp = part.contribution > 0;
+                  const pct = Math.min(
+                    100,
+                    Math.max(4, Math.round((Math.abs(part.contribution) / maxAbsContribution) * 100))
+                  );
+
+                  return (
+                    <tr key={part.name} className="hover:bg-surface transition-colors">
+                      <td className="py-3 px-4 font-medium text-navy">{part.label}</td>
+                      <td className="py-3 px-4 text-right text-muted tabular-nums whitespace-nowrap">
+                        {formatFeatureValue(part.name, part.value)}
+                      </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold tabular-nums ${
+                            isRiskUp ? 'bg-red/10 text-red' : 'bg-green/10 text-green'
+                          }`}
+                        >
+                          {part.contribution > 0 ? '+' : ''}
+                          {part.contribution.toFixed(2)}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4">
+                        {/* Centered diverging horizontal bar */}
+                        <div className="grid grid-cols-2 items-center w-full h-3 bg-surface rounded-full border border-border overflow-hidden">
+                          {/* Negative side (lowers risk, grows left from center) */}
+                          <div className="flex justify-end h-full border-r border-navy/20">
+                            {!isRiskUp && (
+                              <div
+                                className="h-full bg-green rounded-l-full"
+                                style={{ width: `${pct}%` }}
+                              />
+                            )}
+                          </div>
+                          {/* Positive side (raises risk, grows right from center) */}
+                          <div className="flex justify-start h-full">
+                            {isRiskUp && (
+                              <div
+                                className="h-full bg-red rounded-r-full"
+                                style={{ width: `${pct}%` }}
+                              />
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
+
+      <p className="px-1 text-xs text-muted">
         This is a prediction to help you plan. It is not a loan decision.
       </p>
     </div>

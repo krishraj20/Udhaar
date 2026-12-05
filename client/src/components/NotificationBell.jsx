@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import StampBadge from './StampBadge';
+import Badge from './Badge';
 
 export default function NotificationBell() {
   const { token } = useAuth();
@@ -10,7 +10,6 @@ export default function NotificationBell() {
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
 
   const containerRef = useRef(null);
 
@@ -31,22 +30,17 @@ export default function NotificationBell() {
 
   useEffect(() => {
     fetchNotifications();
-
-    // Check periodically for new notifications (every 30 seconds)
     const interval = setInterval(fetchNotifications, 30000);
     return () => clearInterval(interval);
   }, [fetchNotifications]);
 
-  // Handle outside click to close dropdown
   useEffect(() => {
     function handleClickOutside(event) {
       if (containerRef.current && !containerRef.current.contains(event.target)) {
         setIsOpen(false);
       }
     }
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
+    if (isOpen) document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [isOpen]);
 
@@ -79,166 +73,126 @@ export default function NotificationBell() {
     }
   };
 
-  const getTypeBadge = (type) => {
-    switch (type) {
-      case 'overdue':
-        return <StampBadge status="overdue" label="OVERDUE" className="scale-75 origin-left" />;
-      case 'due_today':
-        return <StampBadge status="pending" label="DUE TODAY" className="scale-75 origin-left" />;
-      case 'upcoming_1d':
-        return <StampBadge status="pending" label="DUE TOMORROW" className="scale-75 origin-left" />;
-      case 'upcoming_3d':
-        return <StampBadge status="active" label="IN 3 DAYS" className="scale-75 origin-left" />;
-      case 'test':
-        return <StampBadge status="active" label="TEST ALERT" className="scale-75 origin-left" />;
-      default:
-        return <StampBadge status="active" label="ALERT" className="scale-75 origin-left" />;
-    }
+  const getTypeLabel = (type) => {
+    const map = {
+      overdue: { status: 'overdue', label: 'Overdue' },
+      due_today: { status: 'pending', label: 'Due today' },
+      upcoming_1d: { status: 'pending', label: 'Due tomorrow' },
+      upcoming_3d: { status: 'active', label: 'In 3 days' },
+      test: { status: 'active', label: 'Test' },
+    };
+    return map[type] || { status: 'active', label: 'Alert' };
   };
 
-  const getChannelTag = (channel) => {
-    const channelMap = {
-      email: { label: 'EMAIL', color: 'bg-sage-soft text-ink' },
-      sms: { label: 'SMS', color: 'bg-mustard/20 text-ink' },
-      'in-app': { label: 'IN-APP', color: 'bg-ink/10 text-ink' },
-    };
-    const c = channelMap[channel] || channelMap['in-app'];
-    return (
-      <span className={`text-[9px] font-heading font-black uppercase tracking-wider px-1.5 py-0.5 rounded border border-ink/20 ${c.color}`}>
-        {c.label}
-      </span>
-    );
+  const getChannelLabel = (channel) => {
+    const map = { email: 'Email', sms: 'SMS', 'in-app': 'In-app' };
+    return map[channel] || 'In-app';
   };
 
   return (
     <div className="relative" ref={containerRef}>
-      {/* Bell Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 rounded-full hover:bg-sage-soft/70 transition-colors text-ink focus-visible:outline-sage flex items-center justify-center select-none"
-        aria-label="View payment notifications"
-        title="Notifications"
+        className="relative p-2 rounded-btn text-muted hover:text-navy hover:bg-surface transition-colors duration-150"
+        aria-label="View notifications"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="w-4 h-4 text-ink"
-        >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
           <path d="M13.73 21a2 2 0 0 1-3.46 0" />
         </svg>
-
-        {/* Unread Counter Badge */}
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 bg-mustard border-2 border-ink text-ink font-heading font-black text-[9px] rounded-full flex items-center justify-center animate-pulse">
+          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-red text-white text-[10px] font-semibold rounded-full flex items-center justify-center">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
       </button>
 
-      {/* Notifications Dropdown Card */}
       {isOpen && (
-        <div className="absolute right-0 top-11 w-80 sm:w-96 bg-white border-2 border-ink rounded-2xl shadow-sticker overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150">
-          {/* Dropdown Header */}
-          <div className="p-3.5 bg-sage-soft border-b-2 border-ink flex items-center justify-between">
+        <div className="absolute -right-11 sm:right-0 top-11 w-[min(22rem,calc(100vw-2rem))] sm:w-96 bg-white border border-border rounded-card shadow-dropdown overflow-hidden z-50 animate-slide-down">
+          {/* Header */}
+          <div className="px-4 py-3 border-b border-border flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="font-heading font-bold text-xs uppercase tracking-wider text-ink">
-                Reminders & Alerts
-              </span>
+              <span className="text-sm font-semibold text-navy">Notifications</span>
               {unreadCount > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-mustard text-ink text-[10px] font-bold border border-ink">
+                <span className="px-1.5 py-0.5 rounded-full bg-indigo-tint text-indigo text-[11px] font-medium">
                   {unreadCount} new
                 </span>
               )}
             </div>
-
             {unreadCount > 0 && (
               <button
                 onClick={handleMarkAllRead}
-                className="text-[11px] font-bold text-ink underline hover:text-sage transition-colors"
+                className="text-xs font-medium text-indigo hover:text-indigo-hover transition-colors"
               >
                 Mark all read
               </button>
             )}
           </div>
 
-          {/* List of Notifications */}
-          <div className="max-h-80 overflow-y-auto divide-y divide-ink/10 font-body">
+          {/* List */}
+          <div className="max-h-80 overflow-y-auto divide-y divide-border">
             {notifications.length > 0 ? (
-              notifications.map((notif) => (
-                <div
-                  key={notif.id}
-                  onClick={() => !notif.is_read && handleMarkAsRead(notif.id, { stopPropagation: () => {} })}
-                  className={`p-3.5 transition-colors cursor-pointer text-xs ${
-                    notif.is_read ? 'bg-white hover:bg-bg/50 opacity-80' : 'bg-sage-soft/30 hover:bg-sage-soft/50'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <div className="flex items-center gap-1.5">
-                      {getTypeBadge(notif.type)}
-                      {getChannelTag(notif.channel)}
+              notifications.map((notif) => {
+                const typeInfo = getTypeLabel(notif.type);
+                return (
+                  <div
+                    key={notif.id}
+                    onClick={() => !notif.is_read && handleMarkAsRead(notif.id, { stopPropagation: () => {} })}
+                    className={`px-4 py-3 transition-colors duration-100 cursor-pointer text-sm ${
+                      notif.is_read ? 'bg-white opacity-70' : 'bg-surface/50 hover:bg-surface'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <div className="flex items-center gap-2">
+                        <Badge status={typeInfo.status} label={typeInfo.label} />
+                        <span className="text-[11px] text-muted font-medium">{getChannelLabel(notif.channel)}</span>
+                      </div>
+                      <span className="text-[11px] text-muted tabular-nums">{notif.sent_at?.slice(0, 10)}</span>
                     </div>
-                    <span className="text-[10px] text-ink/50 font-mono">
-                      {notif.sent_at?.slice(0, 10)}
-                    </span>
+                    <p className="text-sm text-navy leading-relaxed">{notif.message}</p>
+                    <div className="flex items-center justify-between mt-1.5">
+                      <span className="text-xs text-muted">
+                        {notif.lender_name ? `Loan: ${notif.lender_name}` : 'Alert'}
+                      </span>
+                      {!notif.is_read && (
+                        <button
+                          onClick={(e) => handleMarkAsRead(notif.id, e)}
+                          className="text-xs font-medium text-indigo hover:text-indigo-hover"
+                        >
+                          Dismiss
+                        </button>
+                      )}
+                    </div>
                   </div>
-
-                  <p className="text-ink text-[11px] leading-relaxed font-medium">
-                    {notif.message}
-                  </p>
-
-                  <div className="flex items-center justify-between mt-2 pt-1 border-t border-ink/5">
-                    <span className="text-[10px] text-ink/60">
-                      {notif.lender_name ? `Loan: ${notif.lender_name}` : 'Vendor Alert'}
-                    </span>
-                    {!notif.is_read && (
-                      <button
-                        onClick={(e) => handleMarkAsRead(notif.id, e)}
-                        className="text-[10px] font-bold text-sage underline hover:text-ink"
-                      >
-                        Dismiss
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))
+                );
+              })
             ) : (
-              <div className="py-8 px-4 text-center">
-                <span className="text-2xl block mb-1">🔔</span>
-                <p className="font-heading font-bold text-xs uppercase tracking-wider text-ink">
-                  No reminders right now
-                </p>
-                <p className="text-xs text-ink/60 mt-1">
-                  You're all caught up with your upcoming loan schedules.
-                </p>
+              <div className="py-10 px-4 text-center">
+                <div className="w-10 h-10 rounded-full bg-surface flex items-center justify-center mx-auto mb-3">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-muted">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </div>
+                <p className="text-sm font-medium text-navy">No notifications</p>
+                <p className="text-xs text-muted mt-1">You're all caught up</p>
               </div>
             )}
           </div>
 
-          {/* Dropdown Footer */}
-          <div className="p-2.5 bg-bg border-t border-ink/10 flex items-center justify-between text-xs">
+          {/* Footer */}
+          <div className="px-4 py-2.5 border-t border-border flex items-center justify-between">
             <button
-              onClick={() => {
-                setIsOpen(false);
-                navigate('/settings');
-              }}
-              className="text-ink/80 hover:text-ink font-semibold flex items-center gap-1 text-[11px]"
+              onClick={() => { setIsOpen(false); navigate('/settings'); }}
+              className="text-xs text-muted hover:text-navy font-medium transition-colors"
             >
-              ⚙ Reminder Settings
+              Reminder Settings
             </button>
             <button
-              onClick={() => {
-                setIsOpen(false);
-                navigate('/repayments');
-              }}
-              className="font-bold text-ink underline hover:text-sage text-[11px]"
+              onClick={() => { setIsOpen(false); navigate('/loans'); }}
+              className="text-xs font-medium text-indigo hover:text-indigo-hover transition-colors"
             >
-              Repayments →
+              View Loans →
             </button>
           </div>
         </div>
@@ -246,4 +200,3 @@ export default function NotificationBell() {
     </div>
   );
 }
-

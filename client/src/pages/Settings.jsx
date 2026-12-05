@@ -1,21 +1,20 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import PageHeader from '../components/PageHeader';
-import StampCard from '../components/StampCard';
+import Card from '../components/Card';
+import Input from '../components/Input';
 import Button from '../components/Button';
 import InfoChip from '../components/InfoChip';
 
 export default function Settings() {
   const { user, token, updateProfile } = useAuth();
 
-  // Profile fields
   const [name, setName] = useState(user?.name || '');
   const [shopType, setShopType] = useState(user?.shop_type || '');
   const [email, setEmail] = useState(user?.email || '');
   const [language, setLanguage] = useState(user?.language || 'en');
   const [savingProfile, setSavingProfile] = useState(false);
 
-  // Notification alerts & reminder timing
   const [emailEnabled, setEmailEnabled] = useState(true);
   const [smsEnabled, setSmsEnabled] = useState(true);
   const [timing3d, setTiming3d] = useState(true);
@@ -25,12 +24,9 @@ export default function Settings() {
 
   const [savingAlerts, setSavingAlerts] = useState(false);
   const [sendingTest, setSendingTest] = useState(false);
-
-  // Feedback states
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
 
-  // Sync profile data
   useEffect(() => {
     if (user) {
       setName(user.name || '');
@@ -40,7 +36,6 @@ export default function Settings() {
     }
   }, [user]);
 
-  // Fetch notification settings
   useEffect(() => {
     async function loadSettings() {
       if (!token) return;
@@ -66,7 +61,6 @@ export default function Settings() {
     loadSettings();
   }, [token]);
 
-  // Save profile info
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     setMsg('');
@@ -79,7 +73,7 @@ export default function Settings() {
         email: email.trim() || null,
         language,
       });
-      setMsg('Vendor profile preferences updated successfully!');
+      setMsg('Vendor profile preferences updated successfully.');
     } catch (error) {
       setErr(error.message || 'Failed to update preferences.');
     } finally {
@@ -87,7 +81,6 @@ export default function Settings() {
     }
   };
 
-  // Save notification & reminder timing
   const handleSaveAlerts = async () => {
     setMsg('');
     setErr('');
@@ -113,11 +106,8 @@ export default function Settings() {
       });
 
       const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to save alert settings.');
-      }
-
-      setMsg(data.message || 'Notification alert settings saved!');
+      if (!res.ok) throw new Error(data.error || 'Failed to save alert settings.');
+      setMsg(data.message || 'Notification alert settings saved.');
     } catch (error) {
       setErr(error.message || 'Unable to update notification settings.');
     } finally {
@@ -125,7 +115,6 @@ export default function Settings() {
     }
   };
 
-  // Dispatch test reminder
   const handleSendTestReminder = async () => {
     setMsg('');
     setErr('');
@@ -135,13 +124,9 @@ export default function Settings() {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       });
-
       const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to send test reminder.');
-      }
-
-      setMsg(`✓ ${data.message}`);
+      if (!res.ok) throw new Error(data.error || 'Failed to send test reminder.');
+      setMsg(data.message);
     } catch (error) {
       setErr(error.message || 'Unable to send test reminder.');
     } finally {
@@ -150,131 +135,113 @@ export default function Settings() {
   };
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="space-y-6 pb-8 animate-fade-in">
       <PageHeader
         title="Settings"
-        subtitle="Manage your vendor identity, automated payment reminders, and security preferences."
+        subtitle="Manage your vendor identity, automated payment reminders, and preferences."
       />
 
       {msg && (
-        <div className="p-3.5 rounded-xl bg-sage-soft border-2 border-sage text-ink text-xs font-bold flex items-center justify-between">
-          <span>✓ {msg}</span>
-          <button onClick={() => setMsg('')} className="text-ink/60 hover:text-ink text-sm">✕</button>
+        <div className="p-3.5 rounded-btn bg-green/10 border border-green/20 text-green text-sm font-medium flex items-center justify-between">
+          <span>{msg}</span>
+          <button onClick={() => setMsg('')} className="text-green/70 hover:text-green text-sm">
+            ✕
+          </button>
         </div>
       )}
 
       {err && (
-        <div className="p-3.5 rounded-xl bg-danger/10 border-2 border-danger text-danger text-xs font-bold flex items-center justify-between">
-          <span>⚠️ {err}</span>
-          <button onClick={() => setErr('')} className="text-danger/60 hover:text-danger text-sm">✕</button>
+        <div className="p-3.5 rounded-btn bg-red/8 border border-red/20 text-red text-sm font-medium flex items-center justify-between">
+          <span>{err}</span>
+          <button onClick={() => setErr('')} className="text-red/70 hover:text-red text-sm">
+            ✕
+          </button>
         </div>
       )}
 
       <div className="grid gap-6 sm:grid-cols-2">
-        {/* Profile Card */}
-        <StampCard rotate={false} className="p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-heading text-subheading font-bold text-ink">Vendor Identity</h3>
-            <InfoChip color="sage">Active</InfoChip>
+        <Card>
+          <div className="flex items-center justify-between mb-5">
+            <h3 className="text-section-title text-navy">Vendor Identity</h3>
+            <InfoChip color="green">Active</InfoChip>
           </div>
 
-          <form onSubmit={handleSaveProfile} className="space-y-4 font-body">
-            <div>
-              <label className="block text-xs font-heading font-bold uppercase tracking-wider mb-1 text-ink">
-                Full Name
-              </label>
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-ink/20 bg-bg text-ink focus:border-sage focus:ring-1 focus:ring-sage transition-colors text-sm font-medium"
-              />
-            </div>
+          <form onSubmit={handleSaveProfile} className="space-y-4">
+            <Input
+              label="Full Name"
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+
+            <Input
+              label="Shop Type / Stall"
+              type="text"
+              value={shopType}
+              onChange={(e) => setShopType(e.target.value)}
+              placeholder="e.g. Kirana Store, Chai Stall"
+            />
+
+            <Input
+              label="Registered Mobile (SMS Alerts)"
+              type="text"
+              disabled
+              value={`+91 ${user?.phone || '—'}`}
+              className="bg-surface text-muted cursor-not-allowed tabular-nums"
+            />
+
+            <Input
+              label="Email Address (Email Reminders)"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="vendor@example.com"
+            />
 
             <div>
-              <label className="block text-xs font-heading font-bold uppercase tracking-wider mb-1 text-ink">
-                Shop Type / Stall
-              </label>
-              <input
-                type="text"
-                value={shopType}
-                onChange={(e) => setShopType(e.target.value)}
-                placeholder="e.g. Kirana Store, Chai Stall"
-                className="w-full px-4 py-2.5 rounded-xl border border-ink/20 bg-bg text-ink focus:border-sage focus:ring-1 focus:ring-sage transition-colors text-sm font-medium"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-heading font-bold uppercase tracking-wider mb-1 text-ink">
-                Registered Mobile (SMS Alerts)
-              </label>
-              <input
-                type="text"
-                disabled
-                value={`+91 ${user?.phone || '—'}`}
-                className="w-full px-4 py-2.5 rounded-xl border border-ink/10 bg-ink/5 text-ink/60 text-sm font-mono cursor-not-allowed select-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-heading font-bold uppercase tracking-wider mb-1 text-ink">
-                Email Address (Email Reminders)
-              </label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="vendor@example.com"
-                className="w-full px-4 py-2.5 rounded-xl border border-ink/20 bg-bg text-ink focus:border-sage focus:ring-1 focus:ring-sage transition-colors text-sm font-medium"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-heading font-bold uppercase tracking-wider mb-1 text-ink">
+              <label htmlFor="settings-lang" className="block text-sm font-medium text-navy mb-1.5">
                 Interface Language
               </label>
               <select
+                id="settings-lang"
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-ink/20 bg-bg text-ink focus:border-sage focus:ring-1 focus:ring-sage transition-colors text-sm font-medium"
+                className="w-full px-3.5 py-2 rounded-btn border border-border bg-white text-navy text-sm hover:border-navy/30 focus:border-indigo focus:outline-none"
               >
                 <option value="en">English (English)</option>
                 <option value="hi">हिन्दी (Hindi)</option>
               </select>
             </div>
 
-            <Button size="sm" type="submit" disabled={savingProfile}>
-              {savingProfile ? 'Saving…' : 'Save Profile'}
-            </Button>
-          </form>
-        </StampCard>
-
-        {/* Notifications & Preferences Card */}
-        <div className="space-y-6">
-          <StampCard rotate={false} className="p-6">
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="font-heading text-subheading font-bold text-ink">
-                Payment Reminders
-              </h3>
-              <InfoChip color="mustard">Daily Cron Active</InfoChip>
+            <div className="pt-2">
+              <Button size="md" type="submit" disabled={savingProfile}>
+                {savingProfile ? 'Saving…' : 'Save Profile'}
+              </Button>
             </div>
-            <p className="text-xs text-ink/60 font-body mb-5">
-              Automated notifications ensure you never miss an installment or hurt your credit score.
+          </form>
+        </Card>
+
+        <div className="space-y-6">
+          <Card>
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-section-title text-navy">Payment Reminders</h3>
+              <InfoChip color="indigo">Daily Cron Active</InfoChip>
+            </div>
+            <p className="text-xs text-muted mb-5">
+              Automated alerts help ensure you never miss an installment or hurt your repayment score.
             </p>
 
-            <div className="space-y-5 font-body">
-              {/* Channel Toggles */}
-              <div className="p-3.5 rounded-xl bg-ink/5 border border-ink/15 space-y-3">
-                <span className="font-heading font-bold text-[11px] uppercase tracking-wider text-ink block">
+            <div className="space-y-5">
+              <div className="p-4 rounded-card bg-surface border border-border space-y-3">
+                <span className="font-semibold text-xs uppercase tracking-wider text-muted block">
                   Delivery Channels
                 </span>
 
-                {/* Email Toggle */}
                 <label className="flex items-center justify-between cursor-pointer">
                   <div>
-                    <span className="text-xs font-bold text-ink block">Email Notifications</span>
-                    <span className="text-[11px] text-ink/60">
+                    <span className="text-sm font-medium text-navy block">Email Notifications</span>
+                    <span className="text-xs text-muted">
                       HTML receipts and reminders to {email || 'your email'}
                     </span>
                   </div>
@@ -282,15 +249,14 @@ export default function Settings() {
                     type="checkbox"
                     checked={emailEnabled}
                     onChange={(e) => setEmailEnabled(e.target.checked)}
-                    className="w-4 h-4 accent-sage cursor-pointer"
+                    className="w-4 h-4 accent-indigo cursor-pointer"
                   />
                 </label>
 
-                {/* SMS Toggle */}
-                <label className="flex items-center justify-between cursor-pointer pt-2 border-t border-ink/10">
+                <label className="flex items-center justify-between cursor-pointer pt-3 border-t border-border">
                   <div>
-                    <span className="text-xs font-bold text-ink block">SMS Text Alerts</span>
-                    <span className="text-[11px] text-ink/60">
+                    <span className="text-sm font-medium text-navy block">SMS Text Alerts</span>
+                    <span className="text-xs text-muted">
                       Instant text messages to +91 {user?.phone || 'registered number'}
                     </span>
                   </div>
@@ -298,93 +264,55 @@ export default function Settings() {
                     type="checkbox"
                     checked={smsEnabled}
                     onChange={(e) => setSmsEnabled(e.target.checked)}
-                    className="w-4 h-4 accent-sage cursor-pointer"
+                    className="w-4 h-4 accent-indigo cursor-pointer"
                   />
                 </label>
               </div>
 
-              {/* Timing Options */}
-              <div className="space-y-2">
-                <span className="font-heading font-bold text-[11px] uppercase tracking-wider text-ink block">
+              <div className="space-y-2.5">
+                <span className="font-semibold text-xs uppercase tracking-wider text-muted block">
                   Reminder Timing
                 </span>
 
-                <label className="flex items-center gap-2.5 cursor-pointer text-xs text-ink">
-                  <input
-                    type="checkbox"
-                    checked={timing3d}
-                    onChange={(e) => setTiming3d(e.target.checked)}
-                    className="w-4 h-4 accent-sage"
-                  />
-                  <span>3 Days before due date</span>
-                </label>
-
-                <label className="flex items-center gap-2.5 cursor-pointer text-xs text-ink">
-                  <input
-                    type="checkbox"
-                    checked={timing1d}
-                    onChange={(e) => setTiming1d(e.target.checked)}
-                    className="w-4 h-4 accent-sage"
-                  />
-                  <span>1 Day before due date (urgent notice)</span>
-                </label>
-
-                <label className="flex items-center gap-2.5 cursor-pointer text-xs text-ink">
-                  <input
-                    type="checkbox"
-                    checked={timing0d}
-                    onChange={(e) => setTiming0d(e.target.checked)}
-                    className="w-4 h-4 accent-sage"
-                  />
-                  <span>On due date (09:00 AM morning prompt)</span>
-                </label>
-
-                <label className="flex items-center gap-2.5 cursor-pointer text-xs text-ink">
-                  <input
-                    type="checkbox"
-                    checked={timingOverdue}
-                    onChange={(e) => setTimingOverdue(e.target.checked)}
-                    className="w-4 h-4 accent-sage"
-                  />
-                  <span>Overdue warnings (immediate & daily until paid)</span>
-                </label>
+                {[
+                  { checked: timing3d, set: setTiming3d, label: '3 Days before due date' },
+                  { checked: timing1d, set: setTiming1d, label: '1 Day before due date (urgent notice)' },
+                  { checked: timing0d, set: setTiming0d, label: 'On due date (09:00 AM prompt)' },
+                  { checked: timingOverdue, set: setTimingOverdue, label: 'Overdue warnings (daily until paid)' },
+                ].map((opt, idx) => (
+                  <label key={idx} className="flex items-center gap-2.5 cursor-pointer text-sm text-navy">
+                    <input
+                      type="checkbox"
+                      checked={opt.checked}
+                      onChange={(e) => opt.set(e.target.checked)}
+                      className="w-4 h-4 accent-indigo"
+                    />
+                    <span>{opt.label}</span>
+                  </label>
+                ))}
               </div>
 
-              {/* Action Buttons */}
               <div className="pt-2 flex flex-wrap items-center gap-2.5">
-                <Button
-                  size="sm"
-                  variant="primary"
-                  onClick={handleSaveAlerts}
-                  disabled={savingAlerts}
-                >
+                <Button size="sm" variant="primary" onClick={handleSaveAlerts} disabled={savingAlerts}>
                   {savingAlerts ? 'Saving…' : 'Save Alert Settings'}
                 </Button>
-
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={handleSendTestReminder}
-                  disabled={sendingTest}
-                >
+                <Button size="sm" variant="secondary" onClick={handleSendTestReminder} disabled={sendingTest}>
                   {sendingTest ? 'Sending Test…' : 'Send Test Reminder'}
                 </Button>
               </div>
             </div>
-          </StampCard>
+          </Card>
 
-          <StampCard rotate={false} className="p-6">
-            <h3 className="font-heading text-subheading font-bold text-ink mb-1">
-              Account Security & Data
-            </h3>
-            <p className="text-xs text-ink/60 mb-3 font-body">
+          <Card>
+            <h3 className="text-section-title text-navy mb-1">Account Security & Data</h3>
+            <p className="text-xs text-muted mb-3 leading-relaxed">
               Your session is authenticated via JSON Web Tokens and stored in your private local SQLite database.
             </p>
             <div className="flex flex-wrap gap-2">
-              <InfoChip color="sage">● SQLite Local Storage</InfoChip>
-              <InfoChip color="ink">● Encrypted Passwords</InfoChip>
+              <InfoChip color="green">SQLite Local Storage</InfoChip>
+              <InfoChip color="muted">Encrypted Passwords</InfoChip>
             </div>
-          </StampCard>
+          </Card>
         </div>
       </div>
     </div>

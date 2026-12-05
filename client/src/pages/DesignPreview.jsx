@@ -1,237 +1,263 @@
+import { useState } from 'react';
 import PageHeader from '../components/PageHeader';
 import Button from '../components/Button';
-import StampCard from '../components/StampCard';
-import StampBadge from '../components/StampBadge';
-import InfoChip from '../components/InfoChip';
+import Card from '../components/Card';
+import Badge from '../components/Badge';
+import Table from '../components/Table';
+import Input from '../components/Input';
+import Modal from '../components/Modal';
+import ConfirmModal from '../components/ConfirmModal';
+import Tabs from '../components/Tabs';
 import EmptyState from '../components/EmptyState';
+import StatCard from '../components/StatCard';
+import InfoChip from '../components/InfoChip';
+import LoadingSkeleton from '../components/LoadingSkeleton';
 
-/**
- * /design-preview — showcases every shared component in every variant.
- */
 export default function DesignPreview() {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [sampleInput, setSampleInput] = useState('');
+  const [selectedRowMsg, setSelectedRowMsg] = useState('');
+
+  const sampleLoans = [
+    { id: 1, lender: 'State Bank Micro Credit', due_date: '2026-12-05', amount: 5250, paid: 5250, status: 'paid' },
+    { id: 2, lender: 'Pragati Mahila SHG', due_date: '2026-12-10', amount: 2400, paid: 0, status: 'pending' },
+    { id: 3, lender: 'Shree Ganesh Finance', due_date: '2026-11-26', amount: 3650, paid: 0, status: 'overdue', late_days: 3 },
+    { id: 4, lender: 'Janata Co-op Bank', due_date: '2026-10-15', amount: 1800, paid: 1800, status: 'closed' },
+  ];
+
+  const tableColumns = [
+    { key: 'lender', label: 'Lender' },
+    { key: 'due_date', label: 'Due Date' },
+    {
+      key: 'amount',
+      label: 'Amount Due',
+      align: 'right',
+      render: (val) => `₹${val.toLocaleString('en-IN')}`,
+    },
+    {
+      key: 'paid',
+      label: 'Paid',
+      align: 'right',
+      render: (val) => `₹${val.toLocaleString('en-IN')}`,
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      render: (val, row) => <Badge status={val} lateDays={row.late_days} />,
+    },
+  ];
+
   return (
-    <div>
+    <div className="space-y-10 pb-12 animate-fade-in">
       <PageHeader
-        title="Design Preview"
-        subtitle="Every shared component in every variant — the VendorLoan design system."
-      />
+        title="Design System Preview"
+        subtitle="All tokens and shared components for the VendorLoan Tracker fintech shell."
+      >
+        <Button variant="secondary" size="sm" onClick={() => setConfirmOpen(true)}>
+          Open Confirm Dialog
+        </Button>
+        <Button variant="primary" size="sm" onClick={() => setModalOpen(true)}>
+          Open Modal
+        </Button>
+      </PageHeader>
 
-      {/* ── Colours ────────────────────────────────────────── */}
-      <Section title="Colour Tokens">
-        <div className="flex flex-wrap gap-4">
-          <Swatch name="bg" hex="#F7F5EF" className="bg-bg border border-ink/10" />
-          <Swatch name="sage" hex="#9CAF88" className="bg-sage" />
-          <Swatch name="sage-soft" hex="#E4EBDB" className="bg-sage-soft" />
-          <Swatch name="ink" hex="#26301F" className="bg-ink text-bg" />
-          <Swatch name="danger" hex="#B5533C" className="bg-danger" />
-          <Swatch name="mustard" hex="#E3B448" className="bg-mustard" />
+      {/* Colors */}
+      <Section title="Color Tokens">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+          <Swatch name="Page BG" hex="#FFFFFF" className="bg-white border border-border text-navy" />
+          <Swatch name="Surface" hex="#F6F9FC" className="bg-surface border border-border text-navy" />
+          <Swatch name="Navy" hex="#0A2540" className="bg-navy text-white" />
+          <Swatch name="Muted" hex="#5B6B7F" className="bg-muted text-white" />
+          <Swatch name="Indigo" hex="#4F46E5" className="bg-indigo text-white" />
+          <Swatch name="Indigo Tint" hex="#EEF0FF" className="bg-indigo-tint border border-indigo/20 text-indigo" />
+          <Swatch name="Green (Paid)" hex="#1A8F5C" className="bg-green text-white" />
+          <Swatch name="Amber (Due)" hex="#B7791F" className="bg-amber text-white" />
+          <Swatch name="Red (Overdue)" hex="#C53030" className="bg-red text-white" />
+          <Swatch name="Sage (Accent)" hex="#9CAF88" className="bg-sage text-navy" />
         </div>
       </Section>
 
-      {/* ── Typography ─────────────────────────────────────── */}
+      {/* Typography */}
       <Section title="Typography">
-        <div className="space-y-3">
-          <p className="font-heading text-display">Display — Unbounded 800</p>
-          <p className="font-heading text-heading">Heading — Unbounded 700</p>
-          <p className="font-heading text-subheading">Subheading — Unbounded 600</p>
-          <p className="font-body text-base">Body — Outfit 400 regular</p>
-          <p className="font-body text-sm text-ink/60">Small muted — Outfit 400</p>
-          <p className="font-hindi text-base">हिन्दी टेक्स्ट — Noto Sans Devanagari</p>
-        </div>
-      </Section>
-
-      {/* ── Buttons ─────────────────────────────────────────── */}
-      <Section title="Button — sticker style">
-        <div className="flex flex-wrap gap-4 items-center">
-          <Button variant="primary" size="lg">Primary LG</Button>
-          <Button variant="primary" size="md">Primary MD</Button>
-          <Button variant="primary" size="sm">Primary SM</Button>
-        </div>
-        <div className="flex flex-wrap gap-4 items-center mt-4">
-          <Button variant="secondary">Secondary</Button>
-          <Button variant="danger">Danger</Button>
-          <Button variant="ghost">Ghost</Button>
-          <Button variant="primary" disabled>Disabled</Button>
-        </div>
-      </Section>
-
-      {/* ── StampCard ──────────────────────────────────────── */}
-      <Section title="StampCard — postage-stamp edges">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          <StampCard>
-            <h3 className="font-heading text-subheading mb-2">Flat Card</h3>
-            <p className="text-sm text-ink/60">No rotation. Clean edges with scalloped border.</p>
-          </StampCard>
-
-          <StampCard rotate>
-            <h3 className="font-heading text-subheading mb-2">Rotated Card</h3>
-            <p className="text-sm text-ink/60">Slight decorative rotation for visual interest.</p>
-          </StampCard>
-
-          <StampCard>
-            <div className="flex items-start justify-between mb-3">
-              <h3 className="font-heading text-subheading">With Badge</h3>
-              <StampBadge status="paid" />
-            </div>
-            <p className="text-sm text-ink/60">Card with a rubber-stamp badge in the corner.</p>
-          </StampCard>
-        </div>
-      </Section>
-
-      {/* ── StampBadge ─────────────────────────────────────── */}
-      <Section title="StampBadge — rubber-stamp status">
-        <div className="flex flex-wrap gap-6 items-center">
-          <StampBadge status="paid" />
-          <StampBadge status="pending" />
-          <StampBadge status="overdue" />
-          <StampBadge status="closed" />
-          <StampBadge status="active" />
-          <StampBadge status="partial" />
-          <StampBadge status="defaulted" />
-        </div>
-        <div className="mt-4">
-          <StampBadge status="paid" label="Custom Label" />
-        </div>
-      </Section>
-
-      {/* ── InfoChip ───────────────────────────────────────── */}
-      <Section title="InfoChip — small info pills">
-        <div className="flex flex-wrap gap-3">
-          <InfoChip color="sage">3 Active Loans</InfoChip>
-          <InfoChip color="mustard">₹12,400 Due</InfoChip>
-          <InfoChip color="danger">1 Overdue</InfoChip>
-          <InfoChip color="ink">₹45,200 Sales</InfoChip>
-        </div>
-        <div className="flex flex-wrap gap-3 mt-3">
-          <InfoChip color="sage" icon="📋">With Icon</InfoChip>
-          <InfoChip color="mustard" icon="⚠️">Warning Chip</InfoChip>
-        </div>
-      </Section>
-
-      {/* ── PageHeader ─────────────────────────────────────── */}
-      <Section title="PageHeader">
-        <div className="p-6 bg-bg/50 rounded-2xl border border-ink/10">
-          <PageHeader
-            title="Example Page"
-            subtitle="This is the subtitle that describes the page purpose with muted text."
-          >
-            <Button size="sm">Action</Button>
-          </PageHeader>
-        </div>
-      </Section>
-
-      {/* ── EmptyState ─────────────────────────────────────── */}
-      <Section title="EmptyState">
-        <div className="grid gap-6 sm:grid-cols-2">
-          <StampCard>
-            <EmptyState
-              title="No data"
-              message="This is the default empty state with the built-in icon."
-              actionLabel="Add Item"
-              onAction={() => {}}
-            />
-          </StampCard>
-          <StampCard>
-            <EmptyState
-              icon="🎉"
-              title="All caught up!"
-              message="Custom icon empty state without an action button."
-            />
-          </StampCard>
-        </div>
-      </Section>
-
-      {/* ── Focus & Interaction ────────────────────────────── */}
-      <Section title="Focus States">
-        <p className="text-sm text-ink/60 mb-4">
-          Tab through the buttons below to see the sage focus ring (WCAG AA).
-        </p>
-        <div className="flex flex-wrap gap-4">
-          <Button variant="primary" size="sm">Tab to Me</Button>
-          <Button variant="secondary" size="sm">Or Me</Button>
-          <Button variant="danger" size="sm">Or Me</Button>
-        </div>
-      </Section>
-
-      {/* ── Chart Palette & Visualization ───────────────────── */}
-      <Section title="Chart Palette (Sage, Ink, Mustard, Terracotta)">
-        <p className="text-sm text-ink/60 mb-4">
-          Strict 4-color chart palette: sage (#9CAF88), ink (#26301F), mustard (#E3B448), and terracotta/danger (#B5533C).
-        </p>
-        <StampCard className="max-w-xl">
-          <h3 className="font-heading text-subheading mb-4">Weekly Repayments vs Sales</h3>
-          {/* Sample Bar Chart */}
-          <div className="h-44 flex items-end justify-between gap-4 pt-6 pb-2 px-4 border-b border-l border-ink/20">
-            {[
-              { day: 'Mon', sales: 70, rep: 30 },
-              { day: 'Tue', sales: 85, rep: 45 },
-              { day: 'Wed', sales: 60, rep: 25 },
-              { day: 'Thu', sales: 90, rep: 50 },
-              { day: 'Fri', sales: 100, rep: 40 },
-              { day: 'Sat', sales: 75, rep: 60 },
-              { day: 'Sun', sales: 40, rep: 20 },
-            ].map((d) => (
-              <div key={d.day} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
-                <div className="w-full flex items-end justify-center gap-1 h-32">
-                  <div
-                    style={{ height: `${d.sales}%` }}
-                    className="w-3 bg-sage rounded-t transition-all hover:bg-sage/80"
-                    title={`Sales: ${d.sales}%`}
-                  />
-                  <div
-                    style={{ height: `${d.rep}%` }}
-                    className="w-3 bg-mustard rounded-t transition-all hover:bg-mustard/80"
-                    title={`Repayment: ${d.rep}%`}
-                  />
-                </div>
-                <span className="text-[11px] font-medium text-ink/60">{d.day}</span>
-              </div>
-            ))}
+        <Card>
+          <div className="space-y-3">
+            <p className="text-page-title text-navy">Page Title — Inter 28px Semibold</p>
+            <p className="text-section-title text-navy">Section Title — Inter 18px Semibold</p>
+            <p className="text-[15px] text-navy">Body Text — Inter 14–15px Regular with high contrast on white.</p>
+            <p className="text-sm text-muted">Muted supporting text — #5B6B7F</p>
+            <p className="text-xl font-semibold text-navy tabular-nums">
+              Tabular Currency — ₹1,25,000.50
+            </p>
+            <p className="font-hindi text-base text-navy">हिन्दी टेक्स्ट — Noto Sans Devanagari</p>
           </div>
-          {/* Legend */}
-          <div className="flex items-center justify-center gap-6 mt-4 text-xs font-medium">
-            <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-sage inline-block" /> Sales (Sage)
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-mustard inline-block" /> Repayments (Mustard)
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-ink inline-block" /> Net Baseline (Ink)
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-danger inline-block" /> Overdue Target (Terracotta)
-            </span>
-          </div>
-        </StampCard>
+        </Card>
       </Section>
 
-      {/* ── Responsive Demo ────────────────────────────────── */}
-      <Section title="Responsive Layout">
-        <p className="text-sm text-ink/60 mb-4">
-          Resize the browser down to 360px — the navbar collapses to a mobile pill,
-          cards stack, and all content remains readable.
-        </p>
-        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {[1, 2, 3, 4].map((i) => (
-            <StampCard key={i}>
-              <p className="text-sm font-medium text-center">Card {i}</p>
-            </StampCard>
-          ))}
+      {/* Buttons */}
+      <Section title="Buttons">
+        <Card>
+          <div className="flex flex-wrap gap-3 items-center">
+            <Button variant="primary" size="lg">Primary LG</Button>
+            <Button variant="primary" size="md">Primary MD</Button>
+            <Button variant="primary" size="sm">Primary SM</Button>
+            <Button variant="secondary">Secondary</Button>
+            <Button variant="danger">Danger</Button>
+            <Button variant="ghost">Ghost</Button>
+            <Button variant="primary" disabled>Disabled</Button>
+          </div>
+        </Card>
+      </Section>
+
+      {/* StatCards */}
+      <Section title="StatCard">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCard label="Total Borrowed" value="₹1,25,000" sub="3 active loans" />
+          <StatCard label="Total Repaid" value="₹72,500" trend={12} />
+          <StatCard label="Overdue Amount" value="₹3,650" trend={-4} />
+          <StatCard
+            label="Today's Profit"
+            value="₹2,480"
+            sub="Sales: ₹4,100"
+            icon={
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M3 3v18h18" />
+                <path d="m19 9-5 5-4-4-3 3" />
+              </svg>
+            }
+          />
         </div>
       </Section>
+
+      {/* Badges & InfoChips */}
+      <Section title="Status Badges & InfoChips">
+        <Card className="space-y-4">
+          <div className="flex flex-wrap gap-3 items-center">
+            <Badge status="paid" />
+            <Badge status="pending" />
+            <Badge status="overdue" />
+            <Badge status="overdue" lateDays={4} />
+            <Badge status="closed" />
+            <Badge status="low" label="Low Risk" />
+            <Badge status="medium" label="Medium Risk" />
+            <Badge status="high" label="High Risk" />
+          </div>
+          <div className="flex flex-wrap gap-2.5 items-center pt-3 border-t border-border">
+            <InfoChip color="indigo">Primary Tint</InfoChip>
+            <InfoChip color="green">Healthy Cashflow</InfoChip>
+            <InfoChip color="amber">Due Soon</InfoChip>
+            <InfoChip color="red">Overdue Alert</InfoChip>
+            <InfoChip color="muted">Neutral Tag</InfoChip>
+            <InfoChip color="sage">Sage Chart Accent</InfoChip>
+          </div>
+        </Card>
+      </Section>
+
+      {/* Form Inputs & Tabs */}
+      <Section title="Inputs & Tabs">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Card className="space-y-4">
+            <Input
+              label="Lender Name"
+              required
+              value={sampleInput}
+              onChange={(e) => setSampleInput(e.target.value)}
+              placeholder="e.g. State Bank Micro Credit"
+              hint="Enter bank, SHG, or lender name"
+            />
+            <Input
+              label="Loan Amount (₹)"
+              type="number"
+              defaultValue="25000"
+              error="Amount must be at least ₹100"
+            />
+            <Input label="Notes" type="textarea" placeholder="Optional loan notes…" />
+          </Card>
+
+          <Card>
+            <Tabs
+              tabs={[
+                {
+                  label: 'Overview',
+                  content: <p className="text-sm text-muted">Active loan summary and upcoming due schedules appear here.</p>,
+                },
+                {
+                  label: 'Installments',
+                  content: <p className="text-sm text-muted">Track monthly, weekly, or daily installments cleanly.</p>,
+                },
+                {
+                  label: 'Receipts',
+                  content: <p className="text-sm text-muted">Payment confirmations and UTR references are archived here.</p>,
+                },
+              ]}
+            />
+          </Card>
+        </div>
+      </Section>
+
+      {/* Table */}
+      <Section title="Table">
+        {selectedRowMsg && (
+          <div className="mb-3 px-4 py-2.5 rounded-btn bg-indigo-tint border border-indigo/20 text-indigo text-sm font-medium">
+            {selectedRowMsg}
+          </div>
+        )}
+        <Table
+          columns={tableColumns}
+          data={sampleLoans}
+          onRowClick={(row) =>
+            setSelectedRowMsg(`Selected: ${row.lender} (₹${row.amount.toLocaleString('en-IN')})`)
+          }
+        />
+      </Section>
+
+      {/* EmptyState & Skeletons */}
+      <Section title="EmptyState & LoadingSkeleton">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Card>
+            <EmptyState
+              title="No matching loans found"
+              message="Add a new micro-loan to generate an automatic repayment schedule."
+              actionLabel="+ Add Loan"
+              onAction={() => setModalOpen(true)}
+            />
+          </Card>
+          <LoadingSkeleton variant="card" count={2} />
+        </div>
+      </Section>
+
+      {/* Interactive Modals */}
+      <Modal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title="Sample Modal Dialog"
+        subtitle="Used for Add Loan, Record Payment, and Daily Sales"
+      >
+        <div className="space-y-4">
+          <Input label="Sample Field" placeholder="Type something…" />
+          <div className="flex justify-end gap-3 pt-2">
+            <Button variant="secondary" size="sm" onClick={() => setModalOpen(false)}>Cancel</Button>
+            <Button variant="primary" size="sm" onClick={() => setModalOpen(false)}>Save</Button>
+          </div>
+        </div>
+      </Modal>
+
+      <ConfirmModal
+        isOpen={confirmOpen}
+        title="Confirm Deletion"
+        message="This action permanently deletes the record and cannot be undone."
+        confirmLabel="Delete"
+        onConfirm={() => setConfirmOpen(false)}
+        onCancel={() => setConfirmOpen(false)}
+      />
     </div>
   );
 }
 
-/* ── Helpers ─────────────────────────────────────────────────── */
-
 function Section({ title, children }) {
   return (
-    <section className="mb-14">
-      <h2 className="font-heading text-heading text-ink mb-5 pb-2 border-b border-ink/10">
-        {title}
-      </h2>
+    <section className="space-y-3">
+      <h2 className="text-section-title text-navy">{title}</h2>
       {children}
     </section>
   );
@@ -239,11 +265,11 @@ function Section({ title, children }) {
 
 function Swatch({ name, hex, className }) {
   return (
-    <div className="flex flex-col items-center gap-1.5">
-      <div className={`w-16 h-16 rounded-xl ${className}`} />
-      <span className="text-xs font-medium">{name}</span>
-      <span className="text-[10px] text-ink/40 font-mono">{hex}</span>
+    <div className="flex flex-col">
+      <div className={`h-14 rounded-card flex items-end p-2.5 text-xs font-medium tabular-nums ${className}`}>
+        {hex}
+      </div>
+      <span className="mt-1.5 text-xs font-medium text-navy">{name}</span>
     </div>
   );
 }
-

@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/Layout';
@@ -13,7 +13,6 @@ import DesignPreview from './pages/DesignPreview';
 import Dashboard from './pages/Dashboard';
 import Loans from './pages/Loans';
 import LoanDetail from './pages/LoanDetail';
-import Repayments from './pages/Repayments';
 import Sales from './pages/Sales';
 import Insights from './pages/Insights';
 import Reports from './pages/Reports';
@@ -59,14 +58,7 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/repayments"
-            element={
-              <ProtectedRoute>
-                <Repayments />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/repayments" element={<Navigate to="/loans" replace />} />
           <Route
             path="/sales"
             element={

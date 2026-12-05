@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 
-const AuthContext = createContext(null);
+export const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -44,18 +44,37 @@ export function AuthProvider({ children }) {
     loadUser();
   }, []);
 
-  const login = async (identifier, password) => {
-    const res = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identifier, password }),
-    });
-
-    const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.error || 'Failed to sign in');
+  const parseAuthResponse = async (res, fallbackError) => {
+    let data = {};
+    try {
+      data = await res.json();
+    } catch {
+      throw new Error(
+        res.status >= 500
+          ? 'Backend server is unreachable. Please make sure the server is running on port 3001.'
+          : fallbackError
+      );
     }
 
+    if (!res.ok) {
+      throw new Error(data.error || fallbackError);
+    }
+    return data;
+  };
+
+  const login = async (identifier, password) => {
+    let res;
+    try {
+      res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier, password }),
+      });
+    } catch {
+      throw new Error('Unable to connect to the server. Make sure the backend is running.');
+    }
+
+    const data = await parseAuthResponse(res, 'Failed to sign in');
     localStorage.setItem('vlt_token', data.token);
     setToken(data.token);
     setUser(data.user);
@@ -63,17 +82,18 @@ export function AuthProvider({ children }) {
   };
 
   const register = async (userData) => {
-    const res = await fetch('/api/auth/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(userData),
-    });
-
-    const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.error || 'Registration failed');
+    let res;
+    try {
+      res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(userData),
+      });
+    } catch {
+      throw new Error('Unable to connect to the server. Make sure the backend is running.');
     }
 
+    const data = await parseAuthResponse(res, 'Registration failed');
     localStorage.setItem('vlt_token', data.token);
     setToken(data.token);
     setUser(data.user);

@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import PageHeader from '../components/PageHeader';
-import StampCard from '../components/StampCard';
+import Card from '../components/Card';
+import Input from '../components/Input';
 import Button from '../components/Button';
 import InfoChip from '../components/InfoChip';
 
@@ -43,10 +44,7 @@ export default function Profile() {
   }, [user]);
 
   const handleChange = (e) => {
-    setFormData((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value,
-    }));
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
     if (success) setSuccess('');
     if (error) setError('');
   };
@@ -69,7 +67,7 @@ export default function Profile() {
         email: formData.email.trim() || null,
         language: formData.language,
       });
-      setSuccess('Profile details saved successfully!');
+      setSuccess('Profile details saved successfully.');
     } catch (err) {
       setError(err.message || 'Failed to save profile changes.');
     } finally {
@@ -78,94 +76,71 @@ export default function Profile() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto py-6">
+    <div className="max-w-4xl mx-auto pb-8 animate-fade-in">
       <PageHeader
         title="Vendor Profile"
         subtitle="Manage your business identity, contact information, and display preferences."
       />
 
       <div className="grid gap-6 sm:grid-cols-3">
-        {/* Profile Card / Summary */}
         <div className="sm:col-span-1">
-          <StampCard className="text-center !p-6 flex flex-col items-center">
-            <div className="w-20 h-20 rounded-full bg-sage-soft border-2 border-ink flex items-center justify-center font-heading text-2xl font-black text-ink mb-3 shadow-sticker">
+          <Card className="text-center flex flex-col items-center">
+            <div className="w-20 h-20 rounded-full bg-indigo-tint border border-indigo/20 flex items-center justify-center text-2xl font-semibold text-indigo mb-3">
               {user?.name ? user.name.slice(0, 2).toUpperCase() : 'VN'}
             </div>
-            <h3 className="font-heading text-base font-bold text-ink mb-1">
-              {user?.name}
-            </h3>
-            <p className="text-xs text-ink/60 font-body mb-3">
-              {user?.shop_type || 'Micro Vendor'}
-            </p>
+            <h3 className="text-section-title text-navy mb-0.5">{user?.name}</h3>
+            <p className="text-xs text-muted mb-4">{user?.shop_type || 'Micro Vendor'}</p>
 
-            <div className="w-full pt-3 border-t border-ink/10 flex flex-col gap-2 text-left text-xs">
+            <div className="w-full pt-4 border-t border-border flex flex-col gap-3 text-left text-xs">
               <div>
-                <span className="text-ink/40 block text-[10px] uppercase font-bold">Registered Phone</span>
-                <span className="font-mono font-semibold text-ink">
-                  +91 {user?.phone || '—'}
-                </span>
+                <span className="text-muted block mb-0.5">Registered Phone</span>
+                <span className="font-semibold text-navy tabular-nums">+91 {user?.phone || '—'}</span>
               </div>
               <div>
-                <span className="text-ink/40 block text-[10px] uppercase font-bold">Account Created</span>
-                <span className="text-ink/70">
+                <span className="text-muted block mb-0.5">Account Created</span>
+                <span className="text-navy">
                   {user?.created_at ? new Date(user.created_at).toLocaleDateString() : 'Active'}
                 </span>
               </div>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-ink/10 w-full flex justify-center">
-              <InfoChip color="sage">● Verified Vendor</InfoChip>
+            <div className="mt-4 pt-4 border-t border-border w-full flex justify-center">
+              <InfoChip color="green">Verified Vendor</InfoChip>
             </div>
-          </StampCard>
+          </Card>
         </div>
 
-        {/* Profile Edit Form */}
         <div className="sm:col-span-2">
-          <StampCard className="!p-6 sm:!p-8">
-            <h3 className="font-heading text-lg font-bold text-ink mb-4 pb-2 border-b border-ink/10">
+          <Card>
+            <h3 className="text-section-title text-navy mb-5 pb-3 border-b border-border">
               Edit Business Information
             </h3>
 
             {success && (
-              <div
-                className="mb-5 p-3 rounded-xl bg-sage-soft border border-sage text-ink text-sm font-semibold flex items-center gap-2"
-                role="status"
-              >
-                <span>✓</span>
-                <span>{success}</span>
+              <div className="mb-4 p-3 rounded-btn bg-green/10 border border-green/20 text-green text-sm font-medium" role="status">
+                {success}
               </div>
             )}
 
             {error && (
-              <div
-                className="mb-5 p-3 rounded-xl bg-danger/10 border border-danger/30 text-danger text-sm font-semibold flex items-center gap-2"
-                role="alert"
-              >
-                <span>⚠️</span>
-                <span>{error}</span>
+              <div className="mb-4 p-3 rounded-btn bg-red/8 border border-red/20 text-red text-sm font-medium" role="alert">
+                {error}
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4 font-body">
-              {/* Full Name */}
-              <div>
-                <label htmlFor="name" className="block text-xs font-heading font-bold uppercase tracking-wider mb-1 text-ink">
-                  Vendor Name <span className="text-danger">*</span>
-                </label>
-                <input
-                  id="name"
-                  name="name"
-                  type="text"
-                  required
-                  value={formData.name}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2.5 rounded-xl border border-ink/20 bg-bg text-ink focus:border-sage focus:ring-2 focus:ring-sage/20 text-sm font-medium transition-all"
-                />
-              </div>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <Input
+                label="Vendor Name"
+                id="name"
+                name="name"
+                type="text"
+                required
+                value={formData.name}
+                onChange={handleChange}
+              />
 
-              {/* Shop / Business Type */}
               <div>
-                <label htmlFor="shop_type" className="block text-xs font-heading font-bold uppercase tracking-wider mb-1 text-ink">
+                <label htmlFor="shop_type" className="block text-sm font-medium text-navy mb-1.5">
                   Shop / Business Type
                 </label>
                 <select
@@ -173,7 +148,7 @@ export default function Profile() {
                   name="shop_type"
                   value={formData.shop_type}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 rounded-xl border border-ink/20 bg-bg text-ink focus:border-sage focus:ring-2 focus:ring-sage/20 text-sm font-medium transition-all"
+                  className="w-full px-3.5 py-2 rounded-btn border border-border bg-white text-navy text-sm hover:border-navy/30 focus:border-indigo focus:outline-none"
                 >
                   {shopTypes.map((st) => (
                     <option key={st} value={st}>
@@ -183,40 +158,30 @@ export default function Profile() {
                 </select>
               </div>
 
-              {/* Registered Phone (Read Only) */}
-              <div>
-                <label htmlFor="phone-ro" className="block text-xs font-heading font-bold uppercase tracking-wider mb-1 text-ink">
-                  Registered Mobile Phone <span className="text-ink/40 font-normal lowercase">(cannot be changed)</span>
-                </label>
-                <input
-                  id="phone-ro"
-                  type="text"
-                  readOnly
-                  disabled
-                  value={`+91 ${user?.phone || ''}`}
-                  className="w-full px-4 py-2.5 rounded-xl border border-ink/10 bg-ink/5 text-ink/60 text-sm font-mono cursor-not-allowed select-none"
-                />
-              </div>
+              <Input
+                label="Registered Mobile Phone"
+                id="phone-ro"
+                type="text"
+                readOnly
+                disabled
+                value={`+91 ${user?.phone || ''}`}
+                hint="Mobile number cannot be changed"
+                className="bg-surface text-muted cursor-not-allowed tabular-nums"
+              />
 
-              {/* Email Address */}
-              <div>
-                <label htmlFor="email" className="block text-xs font-heading font-bold uppercase tracking-wider mb-1 text-ink">
-                  Email Address <span className="text-ink/40 font-normal lowercase">(for report receipts)</span>
-                </label>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="name@store.com"
-                  className="w-full px-4 py-2.5 rounded-xl border border-ink/20 bg-bg text-ink placeholder:text-ink/30 focus:border-sage focus:ring-2 focus:ring-sage/20 text-sm font-medium transition-all"
-                />
-              </div>
+              <Input
+                label="Email Address"
+                id="email"
+                name="email"
+                type="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="name@store.com"
+                hint="Used for report receipts and email alerts"
+              />
 
-              {/* Preferred Language */}
               <div>
-                <label htmlFor="language" className="block text-xs font-heading font-bold uppercase tracking-wider mb-1 text-ink">
+                <label htmlFor="language" className="block text-sm font-medium text-navy mb-1.5">
                   Interface Language
                 </label>
                 <select
@@ -224,28 +189,22 @@ export default function Profile() {
                   name="language"
                   value={formData.language}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 rounded-xl border border-ink/20 bg-bg text-ink focus:border-sage focus:ring-2 focus:ring-sage/20 text-sm font-medium transition-all"
+                  className="w-full px-3.5 py-2 rounded-btn border border-border bg-white text-navy text-sm hover:border-navy/30 focus:border-indigo focus:outline-none"
                 >
                   <option value="en">English (English)</option>
                   <option value="hi">हिन्दी (Hindi)</option>
                 </select>
               </div>
 
-              <div className="pt-3 flex items-center justify-end">
-                <Button
-                  variant="primary"
-                  size="md"
-                  type="submit"
-                  disabled={saving}
-                >
+              <div className="pt-2 flex justify-end">
+                <Button variant="primary" size="md" type="submit" disabled={saving}>
                   {saving ? 'Saving Changes…' : 'Save Profile Changes'}
                 </Button>
               </div>
             </form>
-          </StampCard>
+          </Card>
         </div>
       </div>
     </div>
   );
 }
-

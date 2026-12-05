@@ -1,34 +1,32 @@
 import { forwardRef } from 'react';
 
 const variants = {
-  primary: 'bg-sage text-ink border-ink',
-  secondary: 'bg-bg text-ink border-ink',
-  danger: 'bg-danger text-bg border-ink',
-  ghost: 'bg-transparent text-ink border-transparent shadow-none hover:bg-sage-soft',
+  primary:
+    'bg-indigo text-white hover:bg-indigo-hover shadow-sm hover:shadow-md hover:-translate-y-px',
+  secondary:
+    'bg-white text-navy border border-border hover:border-navy/30 hover:shadow-sm hover:-translate-y-px',
+  danger:
+    'bg-red text-white hover:bg-red/90 shadow-sm hover:shadow-md hover:-translate-y-px',
+  ghost:
+    'bg-transparent text-muted hover:text-navy hover:bg-surface',
 };
 
 const sizes = {
-  sm: 'px-4 py-1.5 text-xs',
-  md: 'px-6 py-2.5 text-sm',
-  lg: 'px-8 py-3.5 text-base',
+  sm: 'px-3 py-1.5 text-[13px]',
+  md: 'px-4 py-2 text-sm',
+  lg: 'px-5 py-2.5 text-base',
 };
 
-/**
- * Sticker-style button with hard offset shadow.
- *
- * @param {'primary'|'secondary'|'danger'|'ghost'} variant
- * @param {'sm'|'md'|'lg'} size
- */
 const Button = forwardRef(function Button(
   { variant = 'primary', size = 'md', className = '', children, disabled, ...props },
   ref,
 ) {
   const base =
-    'btn-sticker inline-flex items-center justify-center gap-2 rounded-full ' +
-    'border-2 font-heading font-bold uppercase tracking-widest ' +
-    'shadow-sticker select-none ' +
+    'inline-flex items-center justify-center gap-2 rounded-btn ' +
+    'font-semibold normal-case transition-all duration-150 ' +
     'disabled:opacity-50 disabled:pointer-events-none ' +
-    'focus-visible:outline focus-visible:outline-2 focus-visible:outline-sage focus-visible:outline-offset-2';
+    'focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo focus-visible:outline-offset-2 ' +
+    'select-none';
 
   return (
     <button
@@ -43,4 +41,3 @@ const Button = forwardRef(function Button(
 });
 
 export default Button;
-

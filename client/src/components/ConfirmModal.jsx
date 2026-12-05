@@ -1,98 +1,84 @@
-import { useEffect } from 'react';
+import React, { useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import Button from './Button';
 
-/**
- * High-tactile confirmation dialog in stamp-card style.
- * Replaces default browser window.confirm with accessible, branded modal.
- */
 export default function ConfirmModal({
   isOpen,
   title = 'Confirm Action',
   message,
-  confirmLabel = 'Delete',
+  confirmLabel = 'Confirm',
   cancelLabel = 'Cancel',
   variant = 'danger',
   loading = false,
   onConfirm,
   onCancel,
 }) {
-  // Close on Escape key
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e) => {
+  const handleKeyDown = useCallback(
+    (e) => {
       if (e.key === 'Escape' && !loading) {
-        onCancel();
+        onCancel?.();
       }
+    },
+    [onCancel, loading]
+  );
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.addEventListener('keydown', handleKeyDown);
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = prevOverflow;
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, loading, onCancel]);
+  }, [isOpen, handleKeyDown]);
 
   if (!isOpen) return null;
 
-  return (
+  const variantStyles = {
+    danger: 'bg-red text-white hover:bg-red/90',
+    warning: 'bg-amber text-white hover:bg-amber/90',
+    primary: 'bg-indigo text-white hover:bg-indigo-hover',
+  };
+
+  const modalContent = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-xs"
+      className="fixed inset-0 z-[60] flex justify-center items-start p-4 bg-navy/25 backdrop-blur-[2px] overflow-y-auto overscroll-contain animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !loading) onCancel?.();
+      }}
     >
-      {/* Modal Card */}
-      <div className="relative w-full max-w-md bg-white border-2 border-ink rounded-2xl shadow-sticker p-6 transition-all select-none">
-        {/* Scallop-style header stamp */}
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <span
-            className={`font-heading text-[10px] font-black px-2.5 py-0.5 border-2 uppercase tracking-wider ${
-              variant === 'danger'
-                ? 'border-danger text-danger rotate-[-3deg]'
-                : 'border-mustard text-ink rotate-[-3deg] bg-mustard/20'
-            }`}
-          >
-            CONFIRMATION REQUIRED
-          </span>
-          <button
-            onClick={onCancel}
-            disabled={loading}
-            className="text-ink/40 hover:text-ink text-sm font-bold p-1 disabled:opacity-50"
-            aria-label="Close dialog"
-          >
-            ✕
-          </button>
-        </div>
-
-        {/* Title */}
-        <h3 id="confirm-modal-title" className="font-heading text-lg font-black text-ink">
+      <div className="my-auto bg-white rounded-card shadow-dropdown border border-border w-full max-w-md p-6 animate-slide-down">
+        <h2 id="confirm-modal-title" className="text-section-title text-navy mb-2">
           {title}
-        </h3>
+        </h2>
+        {message && <p className="text-sm text-muted mb-6 leading-relaxed">{message}</p>}
 
-        {/* Message */}
-        {message && (
-          <p className="mt-2 text-sm text-ink/75 font-body leading-relaxed">
-            {message}
-          </p>
-        )}
-
-        {/* Actions */}
-        <div className="mt-6 flex items-center justify-end gap-3">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={onCancel}
-            disabled={loading}
-          >
+        <div className="flex items-center justify-end gap-3">
+          <Button variant="secondary" size="sm" onClick={onCancel} disabled={loading}>
             {cancelLabel}
           </Button>
-          <Button
-            variant={variant}
-            size="sm"
+          <button
+            type="button"
             onClick={onConfirm}
             disabled={loading}
+            className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-btn transition-all duration-150 disabled:opacity-50 ${
+              variantStyles[variant] || variantStyles.danger
+            }`}
           >
+            {loading && (
+              <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+            )}
             {loading ? 'Processing…' : confirmLabel}
-          </Button>
+          </button>
         </div>
       </div>
     </div>
   );
-}
 
+  return typeof document !== 'undefined' ? createPortal(modalContent, document.body) : modalContent;
+}
