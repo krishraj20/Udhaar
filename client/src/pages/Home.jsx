@@ -153,68 +153,80 @@ export default function Home() {
 
   return (
     <div>
-      <section className="pt-8 pb-10 sm:pt-10 sm:pb-12">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto">
-            <h1 className="text-3xl sm:text-4xl font-semibold text-navy tracking-tight leading-tight">
-              {t('home_hero_title')}
-            </h1>
+      <section className="pt-8 pb-10 sm:pt-12 sm:pb-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div className="lg:col-span-5 text-left">
+              {/* <span */}
+              {/*   className="inline-block px-3 py-1 rounded-full text-sm font-semibold tracking-tight mb-3" */}
+              {/*   style={{ background: 'var(--cb-primary-soft)', color: 'var(--cb-primary-ink)' }} */}
+              {/* > */}
+              {/*   {t('app_name')} */}
+              {/* </span> */}
 
-            <p className="mt-3 text-base text-muted max-w-xl mx-auto leading-relaxed">
-              {t('home_hero_sub')}
-            </p>
+              <h1 className="text-3xl sm:text-4xl font-bold text-navy tracking-tight leading-tight">
+                {t('home_hero_title')}
+              </h1>
 
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <Link to={isAuthenticated ? '/dashboard' : '/register'}>
-                <Button variant="primary" size="lg">
-                  {isAuthenticated ? t('home_cta_dash') : t('home_cta_start')}
+              <p className="mt-3 text-sm sm:text-base text-muted leading-relaxed">
+                {t('home_hero_sub')}
+              </p>
+
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <Link to={isAuthenticated ? '/dashboard' : '/register'}>
+                  <Button variant="primary" size="lg">
+                    {isAuthenticated ? t('home_cta_dash') : t('home_cta_start')}
+                  </Button>
+                </Link>
+                <Button variant="secondary" size="lg" onClick={scrollToHowItWorks}>
+                  {t('public_how_it_works')}
                 </Button>
-              </Link>
-              <Button variant="secondary" size="lg" onClick={scrollToHowItWorks}>
-                {t('public_how_it_works')}
-              </Button>
-            </div>
-          </div>
-
-          <div className="mt-10 max-w-5xl mx-auto">
-            <Card className="!p-0 overflow-hidden">
-              <div className="px-5 py-3.5 bg-[var(--cb-surface-2)] border-b border-[var(--cb-line)] flex items-center justify-between gap-3">
-                <span className="text-sm font-semibold text-navy truncate">
-                  {t('home_preview_title')}
-                </span>
               </div>
+            </div>
 
-              <div className="p-5 sm:p-6 space-y-5">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <StatCard
-                    label={t('home_stat_rem_prin')}
-                    value={`₹${(85000).toLocaleString('en-IN')}`}
-                    sub={t('home_stat_rem_sub')}
-                  />
-                  <StatCard
-                    label={t('home_stat_due_week')}
-                    value={`₹${(5650).toLocaleString('en-IN')}`}
-                    sub={t('home_stat_due_sub')}
-                  />
-                  <StatCard
-                    label={t('home_stat_profit_28')}
-                    value={`₹${(34800).toLocaleString('en-IN')}`}
-                    sub={t('home_stat_profit_sub')}
-                    trend={11}
-                  />
+            <div className="lg:col-span-7 min-w-0">
+              <Card className="!p-0 overflow-hidden">
+                <div className="px-4 sm:px-5 py-3 bg-[var(--cb-surface-2)] border-b border-[var(--cb-line)] flex items-center justify-between gap-3">
+                  <span className="text-sm font-semibold text-navy truncate">
+                    {t('home_preview_title')}
+                  </span>
                 </div>
 
-                <Table
-                  columns={previewColumns}
-                  data={previewSchedule}
-                />
-              </div>
-            </Card>
+                <div className="p-4 sm:p-5 space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <StatCard
+                      className="!p-4"
+                      label={t('home_stat_rem_prin')}
+                      value={`₹${(85000).toLocaleString('en-IN')}`}
+                      sub={t('home_stat_rem_sub')}
+                    />
+                    <StatCard
+                      className="!p-4"
+                      label={t('home_stat_due_week')}
+                      value={`₹${(5650).toLocaleString('en-IN')}`}
+                      sub={t('home_stat_due_sub')}
+                    />
+                    <StatCard
+                      className="!p-4"
+                      label={t('home_stat_profit_28')}
+                      value={`₹${(34800).toLocaleString('en-IN')}`}
+                      sub={t('home_stat_profit_sub')}
+                      trend={11}
+                    />
+                  </div>
+
+                  <Table
+                    columns={previewColumns}
+                    data={previewSchedule}
+                  />
+                </div>
+              </Card>
+            </div>
           </div>
         </div>
       </section>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-12">
         <section id="features" className="scroll-mt-20">
           <div className="text-center mb-8">
             <h2 className="text-2xl font-semibold text-navy">

@@ -21,12 +21,15 @@ export default {
       fontFamily: {
         sans: [
           '"Inter"',
+          '"Noto Sans Devanagari"',
+          '"Noto Sans Kannada"',
           '"Segoe UI"',
           'system-ui',
           '-apple-system',
           'sans-serif',
         ],
         hindi: ['"Noto Sans Devanagari"', '"Inter"', 'sans-serif'],
+        kannada: ['"Noto Sans Kannada"', '"Inter"', 'sans-serif'],
       },
       fontSize: {
         'page-title': ['1.5rem', { lineHeight: '1.2', fontWeight: '600' }],

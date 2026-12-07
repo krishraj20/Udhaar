@@ -97,7 +97,7 @@ export default function TopBar({
   };
 
   const pageTitle = getPageTitle(location.pathname, t);
-  const currentLang = language === 'hi' ? 'hi' : 'en';
+  const currentLang = language === 'hi' || language === 'kn' ? language : 'en';
   const businessName = user?.shop_type || t('app_name');
 
   return (
@@ -248,24 +248,23 @@ export default function TopBar({
             role="group"
             aria-label={t('header_language')}
           >
-            <button
-              type="button"
-              onClick={() => handleLanguageToggle('en')}
-              className={`px-2 py-1 rounded-lg transition-colors ${
-                currentLang === 'en' ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted hover:text-navy'
-              }`}
-            >
-              EN
-            </button>
-            <button
-              type="button"
-              onClick={() => handleLanguageToggle('hi')}
-              className={`px-2 py-1 rounded-lg transition-colors ${
-                currentLang === 'hi' ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted hover:text-navy'
-              }`}
-            >
-              हिं
-            </button>
+            {[
+              { code: 'en', short: 'EN', title: 'English' },
+              { code: 'hi', short: 'हिं', title: 'हिन्दी (Hindi)' },
+              { code: 'kn', short: 'ಕ', title: 'ಕನ್ನಡ (Kannada)' },
+            ].map((opt) => (
+              <button
+                key={opt.code}
+                type="button"
+                title={opt.title}
+                onClick={() => handleLanguageToggle(opt.code)}
+                className={`px-2 py-1 rounded-lg transition-colors ${
+                  currentLang === opt.code ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted hover:text-navy'
+                }`}
+              >
+                {opt.short}
+              </button>
+            ))}
           </div>
 
           {/* Theme Toggle */}
@@ -373,24 +372,23 @@ export default function TopBar({
                       <span>{t('header_language')}</span>
                     </div>
                     <div className="cb-well flex items-center rounded-lg border border-[var(--cb-line)] p-0.5 text-xs font-medium">
-                      <button
-                        type="button"
-                        onClick={() => handleLanguageToggle('en')}
-                        className={`px-2 py-0.5 rounded-lg transition-colors ${
-                          currentLang === 'en' ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted hover:text-navy'
-                        }`}
-                      >
-                        EN
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleLanguageToggle('hi')}
-                        className={`px-2 py-0.5 rounded-lg transition-colors ${
-                          currentLang === 'hi' ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted hover:text-navy'
-                        }`}
-                      >
-                        हिं
-                      </button>
+                      {[
+                        { code: 'en', short: 'EN', title: 'English' },
+                        { code: 'hi', short: 'हिं', title: 'हिन्दी (Hindi)' },
+                        { code: 'kn', short: 'ಕ', title: 'ಕನ್ನಡ (Kannada)' },
+                      ].map((opt) => (
+                        <button
+                          key={opt.code}
+                          type="button"
+                          title={opt.title}
+                          onClick={() => handleLanguageToggle(opt.code)}
+                          className={`px-2 py-0.5 rounded-lg transition-colors ${
+                            currentLang === opt.code ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted hover:text-navy'
+                          }`}
+                        >
+                          {opt.short}
+                        </button>
+                      ))}
                     </div>
                   </div>
                 </div>

@@ -19,7 +19,7 @@ function PublicHeader() {
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const currentLang = language === 'hi' ? 'hi' : 'en';
+  const currentLang = language === 'hi' || language === 'kn' ? language : 'en';
 
   const scrollToSection = (sectionId) => {
     setDrawerOpen(false);
@@ -83,24 +83,23 @@ function PublicHeader() {
           </button>
 
           <div className="hidden sm:flex items-center rounded-lg border border-[var(--cb-line)] cb-well p-0.5 text-xs font-medium">
-            <button
-              type="button"
-              onClick={() => setLanguage('en')}
-              className={`px-2 py-1 rounded-lg transition-colors ${
-                currentLang === 'en' ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted hover:text-navy'
-              }`}
-            >
-              EN
-            </button>
-            <button
-              type="button"
-              onClick={() => setLanguage('hi')}
-              className={`px-2 py-1 rounded-lg transition-colors ${
-                currentLang === 'hi' ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted hover:text-navy'
-              }`}
-            >
-              हिं
-            </button>
+            {[
+              { code: 'en', short: 'EN', title: 'English' },
+              { code: 'hi', short: 'हिं', title: 'हिन्दी (Hindi)' },
+              { code: 'kn', short: 'ಕ', title: 'ಕನ್ನಡ (Kannada)' },
+            ].map((opt) => (
+              <button
+                key={opt.code}
+                type="button"
+                title={opt.title}
+                onClick={() => setLanguage(opt.code)}
+                className={`px-2 py-1 rounded-lg transition-colors ${
+                  currentLang === opt.code ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted hover:text-navy'
+                }`}
+              >
+                {opt.short}
+              </button>
+            ))}
           </div>
 
           {isAuthenticated ? (
@@ -162,24 +161,23 @@ function PublicHeader() {
           <div className="pt-2 border-t border-[var(--cb-line)] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <div className="flex items-center rounded-lg border border-[var(--cb-line)] cb-well p-0.5 text-xs font-medium">
-                <button
-                  type="button"
-                  onClick={() => setLanguage('en')}
-                  className={`px-2 py-1 rounded-lg transition-colors ${
-                    currentLang === 'en' ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted hover:text-navy'
-                  }`}
-                >
-                  EN
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setLanguage('hi')}
-                  className={`px-2 py-1 rounded-lg transition-colors ${
-                    currentLang === 'hi' ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted hover:text-navy'
-                  }`}
-                >
-                  हिं
-                </button>
+                {[
+                  { code: 'en', short: 'EN', title: 'English' },
+                  { code: 'hi', short: 'हिं', title: 'हिन्दी (Hindi)' },
+                  { code: 'kn', short: 'ಕ', title: 'ಕನ್ನಡ (Kannada)' },
+                ].map((opt) => (
+                  <button
+                    key={opt.code}
+                    type="button"
+                    title={opt.title}
+                    onClick={() => setLanguage(opt.code)}
+                    className={`px-2 py-1 rounded-lg transition-colors ${
+                      currentLang === opt.code ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted hover:text-navy'
+                    }`}
+                  >
+                    {opt.short}
+                  </button>
+                ))}
               </div>
               <button
                 type="button"
@@ -253,7 +251,7 @@ function PublicFooter() {
 
         <div className="mt-8 pt-5 border-t border-[var(--cb-line)] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
           <p>{t('public_footer_copyright', { year: new Date().getFullYear() })}</p>
-          <p>English · हिन्दी</p>
+          <p>English · हिन्दी · ಕನ್ನಡ</p>
         </div>
       </div>
     </footer>

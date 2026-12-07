@@ -190,6 +190,7 @@ export default function Register() {
                 >
                   <option value="en">English (English)</option>
                   <option value="hi">हिन्दी (Hindi)</option>
+                  <option value="kn">ಕನ್ನಡ (Kannada)</option>
                 </select>
               </div>
             </div>

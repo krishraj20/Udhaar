@@ -57,7 +57,7 @@
   color-scheme: light;
   color: var(--cb-text);
   background: var(--cb-bg);
-  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Kannada', 'Segoe UI', system-ui, -apple-system, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 
@@ -145,7 +145,7 @@
   body {
     background-color: var(--cb-bg, #FAFAFA);
     color: var(--cb-text, #111827);
-    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Kannada', 'Segoe UI', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }

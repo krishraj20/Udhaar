@@ -7,16 +7,9 @@ import Card from '../components/Card';
 import Input from '../components/Input';
 import Button from '../components/Button';
 
-const PALETTE_OPTIONS = [
-  { id: 'pastel', key: 'set_pal_pastel', sw: ['#a9d2f1', '#a7e1ca', '#f1e08f', '#f6b4a3'] },
-  { id: 'mono', key: 'set_pal_mono', sw: ['#121212', '#ffffff', '#e2e2de', '#a6a6a1'] },
-  { id: 'ocean', key: 'set_pal_ocean', sw: ['#173f5f', '#9fcbef', '#9fdce0', '#8fc6d6'] },
-  { id: 'sage', key: 'set_pal_sage', sw: ['#234a3a', '#bfe0c4', '#ece2a8', '#e9c9a7'] },
-];
-
 export default function Settings() {
   const { user, token, updateProfile } = useAuth();
-  const { theme, palette, setTheme, setPalette } = useTheme();
+  const { theme, setTheme } = useTheme();
   const { language: appLang, setLanguage: setAppLanguage, t } = useLanguage();
 
   const [name, setName] = useState(user?.name || '');
@@ -195,71 +188,33 @@ export default function Settings() {
             </p>
           </div>
 
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--cb-line)]">
-              <div>
-                <span className="text-sm font-semibold text-navy block">{t('set_theme')}</span>
-                <span className="text-xs text-muted">{t('set_theme_sub')}</span>
-              </div>
-              <div className="cb-well inline-flex rounded-lg border border-[var(--cb-line)] p-0.5" role="group" aria-label={t('set_theme')}>
-                {[
-                  { id: 'light', label: t('header_light_theme') },
-                  { id: 'dark', label: t('header_dark_theme') },
-                ].map((opt) => {
-                  const on = theme === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={(e) => setTheme(opt.id, e.currentTarget)}
-                      className={`h-8 px-4 rounded-lg text-xs font-semibold transition-colors ${
-                        on
-                          ? 'bg-[var(--cb-surface)] text-navy'
-                          : 'text-muted hover:text-navy'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span className="text-sm font-semibold text-navy block">{t('set_theme')}</span>
+              <span className="text-xs text-muted">{t('set_theme_sub')}</span>
             </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <span className="text-sm font-semibold text-navy block">{t('set_palette')}</span>
-                <span className="text-xs text-muted">{t('set_palette_sub')}</span>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full sm:w-auto" role="radiogroup" aria-label={t('set_palette')}>
-                {PALETTE_OPTIONS.map((p) => {
-                  const on = palette === p.id;
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={on}
-                      onClick={() => setPalette(p.id)}
-                      className={`flex items-center gap-2 rounded-lg p-2 pr-3 text-xs font-semibold transition-colors border ${
-                        on
-                          ? 'bg-[var(--cb-surface)] border-navy'
-                          : 'bg-[var(--cb-surface-2)] border-[var(--cb-line)] hover:border-[var(--cb-line-2)]'
-                      }`}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="grid h-6 w-6 shrink-0 grid-cols-2 overflow-hidden rounded-lg border border-[var(--cb-line)]"
-                      >
-                        {p.sw.map((hex) => (
-                          <i key={hex} style={{ background: hex }} />
-                        ))}
-                      </span>
-                      <span className="text-navy">{t(p.key)}</span>
-                    </button>
-                  );
-                })}
-              </div>
+            <div className="cb-well inline-flex rounded-lg border border-[var(--cb-line)] p-0.5" role="group" aria-label={t('set_theme')}>
+              {[
+                { id: 'light', label: t('header_light_theme') },
+                { id: 'dark', label: t('header_dark_theme') },
+              ].map((opt) => {
+                const on = theme === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={(e) => setTheme(opt.id, e.currentTarget)}
+                    className={`h-8 px-4 rounded-lg text-xs font-semibold transition-colors ${
+                      on
+                        ? 'bg-[var(--cb-surface)] text-navy'
+                        : 'text-muted hover:text-navy'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </Card>
@@ -316,6 +271,7 @@ export default function Settings() {
                 >
                   <option value="en">English (English)</option>
                   <option value="hi">हिन्दी (Hindi)</option>
+                  <option value="kn">ಕನ್ನಡ (Kannada)</option>
                 </select>
               </div>
 

@@ -1,15 +1,18 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import en from '../locales/en.json';
 import hi from '../locales/hi.json';
+import kn from '../locales/kn.json';
 import i18n from '../i18n';
 
-const DICTIONARIES = { en, hi };
-const VALID_LANGS = ['en', 'hi'];
+const DICTIONARIES = { en, hi, kn };
+const VALID_LANGS = ['en', 'hi', 'kn'];
 
 function normalizeLang(val) {
   if (!val || typeof val !== 'string') return 'en';
   const low = val.toLowerCase();
-  return low.startsWith('hi') ? 'hi' : 'en';
+  if (low.startsWith('hi')) return 'hi';
+  if (low.startsWith('kn')) return 'kn';
+  return 'en';
 }
 
 function readStoredLang() {

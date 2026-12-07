@@ -94,24 +94,23 @@ export default function Sidebar({ mobileOpen, onClose, onToggleMobile }) {
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-navy">{t('header_language')}</span>
             <div className="cb-well flex items-center rounded-lg border border-[var(--cb-line)] p-0.5 text-xs font-medium">
-              <button
-                type="button"
-                onClick={() => setLanguage('en')}
-                className={`px-2 py-0.5 rounded-lg transition-colors ${
-                  language === 'en' ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted'
-                }`}
-              >
-                EN
-              </button>
-              <button
-                type="button"
-                onClick={() => setLanguage('hi')}
-                className={`px-2 py-0.5 rounded-lg transition-colors ${
-                  language === 'hi' ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted'
-                }`}
-              >
-                हिं
-              </button>
+              {[
+                { code: 'en', short: 'EN', title: 'English' },
+                { code: 'hi', short: 'हिं', title: 'हिन्दी (Hindi)' },
+                { code: 'kn', short: 'ಕ', title: 'ಕನ್ನಡ (Kannada)' },
+              ].map((opt) => (
+                <button
+                  key={opt.code}
+                  type="button"
+                  title={opt.title}
+                  onClick={() => setLanguage(opt.code)}
+                  className={`px-2 py-0.5 rounded-lg transition-colors ${
+                    language === opt.code ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted'
+                  }`}
+                >
+                  {opt.short}
+                </button>
+              ))}
             </div>
           </div>
 
