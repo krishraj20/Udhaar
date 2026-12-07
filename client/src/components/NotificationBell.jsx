@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import Badge from './Badge';
 
 export default function NotificationBell() {
   const { token } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   const [notifications, setNotifications] = useState([]);
@@ -75,62 +77,70 @@ export default function NotificationBell() {
 
   const getTypeLabel = (type) => {
     const map = {
-      overdue: { status: 'overdue', label: 'Overdue' },
-      due_today: { status: 'pending', label: 'Due today' },
-      upcoming_1d: { status: 'pending', label: 'Due tomorrow' },
-      upcoming_3d: { status: 'active', label: 'In 3 days' },
-      test: { status: 'active', label: 'Test' },
+      overdue: { status: 'overdue', label: t('notif_overdue') },
+      due_today: { status: 'pending', label: t('notif_due_today') },
+      upcoming_1d: { status: 'pending', label: t('notif_upcoming_1d') },
+      upcoming_3d: { status: 'active', label: t('notif_upcoming_3d') },
+      test: { status: 'active', label: t('notif_test') },
     };
-    return map[type] || { status: 'active', label: 'Alert' };
+    return map[type] || { status: 'active', label: t('notif_alert') };
   };
 
   const getChannelLabel = (channel) => {
-    const map = { email: 'Email', sms: 'SMS', 'in-app': 'In-app' };
-    return map[channel] || 'In-app';
+    if (channel === 'email') return 'Email';
+    if (channel === 'sms') return 'SMS';
+    return 'In-app';
   };
 
   return (
     <div className="relative" ref={containerRef}>
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 rounded-btn text-muted hover:text-navy hover:bg-surface transition-colors duration-150"
-        aria-label="View notifications"
+        className="relative grid h-9 w-9 place-items-center rounded-lg border border-[var(--cb-line)] bg-[var(--cb-surface)] text-muted hover:text-navy hover:bg-[var(--cb-surface-2)] transition-colors duration-150"
+        aria-label={t('notif_title')}
+        aria-expanded={isOpen}
       >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
           <path d="M13.73 21a2 2 0 0 1-3.46 0" />
         </svg>
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-red text-white text-[10px] font-semibold rounded-full flex items-center justify-center">
+          <span
+            className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 text-[10px] font-bold rounded-full flex items-center justify-center bg-red text-white shadow-[0_0_0_2px_var(--cb-surface)]"
+          >
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
       </button>
 
       {isOpen && (
-        <div className="absolute -right-11 sm:right-0 top-11 w-[min(22rem,calc(100vw-2rem))] sm:w-96 bg-white border border-border rounded-card shadow-dropdown overflow-hidden z-50 animate-slide-down">
-          {/* Header */}
-          <div className="px-4 py-3 border-b border-border flex items-center justify-between">
+        <div className="cb-float absolute -right-12 sm:right-0 top-11 w-[min(22rem,calc(100vw-2rem))] sm:w-96 rounded-xl overflow-hidden z-50 animate-slide-down">
+          <div className="px-4 py-3.5 border-b border-[var(--cb-line)] flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold text-navy">Notifications</span>
+              <span className="text-sm font-bold text-navy">{t('notif_title')}</span>
               {unreadCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full bg-indigo-tint text-indigo text-[11px] font-medium">
-                  {unreadCount} new
+                <span
+                  className="px-2 py-0.5 rounded-md text-[11px] font-semibold"
+                  style={{ background: 'var(--cb-primary-soft)', color: 'var(--cb-primary-ink)' }}
+                >
+                  {t('notif_new', { count: unreadCount })}
                 </span>
               )}
             </div>
             {unreadCount > 0 && (
               <button
+                type="button"
                 onClick={handleMarkAllRead}
-                className="text-xs font-medium text-indigo hover:text-indigo-hover transition-colors"
+                className="text-xs font-semibold hover:underline transition-colors"
+                style={{ color: 'var(--cb-primary-ink)' }}
               >
-                Mark all read
+                {t('notif_mark_all')}
               </button>
             )}
           </div>
 
-          {/* List */}
-          <div className="max-h-80 overflow-y-auto divide-y divide-border">
+          <div className="cb-scroll max-h-80 overflow-y-auto divide-y divide-[var(--cb-line)]">
             {notifications.length > 0 ? (
               notifications.map((notif) => {
                 const typeInfo = getTypeLabel(notif.type);
@@ -138,8 +148,10 @@ export default function NotificationBell() {
                   <div
                     key={notif.id}
                     onClick={() => !notif.is_read && handleMarkAsRead(notif.id, { stopPropagation: () => {} })}
-                    className={`px-4 py-3 transition-colors duration-100 cursor-pointer text-sm ${
-                      notif.is_read ? 'bg-white opacity-70' : 'bg-surface/50 hover:bg-surface'
+                    className={`px-4 py-3 transition-colors duration-150 cursor-pointer text-sm ${
+                      notif.is_read
+                        ? 'opacity-70 hover:bg-[var(--cb-surface-2)]'
+                        : 'bg-[color-mix(in_srgb,var(--cb-primary-soft)_55%,transparent)]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1">
@@ -147,19 +159,21 @@ export default function NotificationBell() {
                         <Badge status={typeInfo.status} label={typeInfo.label} />
                         <span className="text-[11px] text-muted font-medium">{getChannelLabel(notif.channel)}</span>
                       </div>
-                      <span className="text-[11px] text-muted tabular-nums">{notif.sent_at?.slice(0, 10)}</span>
+                      <span className="text-[11px] text-[var(--cb-faint)] tabular-nums">{notif.sent_at?.slice(0, 10)}</span>
                     </div>
-                    <p className="text-sm text-navy leading-relaxed">{notif.message}</p>
+                    <p className="text-[13.5px] text-navy leading-relaxed">{notif.message}</p>
                     <div className="flex items-center justify-between mt-1.5">
                       <span className="text-xs text-muted">
-                        {notif.lender_name ? `Loan: ${notif.lender_name}` : 'Alert'}
+                        {notif.lender_name ? t('notif_loan_prefix', { name: notif.lender_name }) : t('notif_alert')}
                       </span>
                       {!notif.is_read && (
                         <button
+                          type="button"
                           onClick={(e) => handleMarkAsRead(notif.id, e)}
-                          className="text-xs font-medium text-indigo hover:text-indigo-hover"
+                          className="text-xs font-semibold hover:underline"
+                          style={{ color: 'var(--cb-primary-ink)' }}
                         >
-                          Dismiss
+                          {t('notif_dismiss')}
                         </button>
                       )}
                     </div>
@@ -168,31 +182,33 @@ export default function NotificationBell() {
               })
             ) : (
               <div className="py-10 px-4 text-center">
-                <div className="w-10 h-10 rounded-full bg-surface flex items-center justify-center mx-auto mb-3">
+                <div className="cb-well w-10 h-10 rounded-lg flex items-center justify-center mx-auto mb-3">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-muted">
                     <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" strokeLinecap="round" strokeLinejoin="round" />
                     <path d="M13.73 21a2 2 0 0 1-3.46 0" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </div>
-                <p className="text-sm font-medium text-navy">No notifications</p>
-                <p className="text-xs text-muted mt-1">You're all caught up</p>
+                <p className="text-sm font-semibold text-navy">{t('notif_empty')}</p>
+                <p className="text-xs text-muted mt-1">{t('notif_caught_up')}</p>
               </div>
             )}
           </div>
 
-          {/* Footer */}
-          <div className="px-4 py-2.5 border-t border-border flex items-center justify-between">
+          <div className="px-4 py-2.5 border-t border-[var(--cb-line)] flex items-center justify-between bg-[var(--cb-surface-2)]">
             <button
+              type="button"
               onClick={() => { setIsOpen(false); navigate('/settings'); }}
-              className="text-xs text-muted hover:text-navy font-medium transition-colors"
+              className="text-xs text-muted hover:text-navy font-semibold transition-colors"
             >
-              Reminder Settings
+              {t('notif_settings')}
             </button>
             <button
+              type="button"
               onClick={() => { setIsOpen(false); navigate('/loans'); }}
-              className="text-xs font-medium text-indigo hover:text-indigo-hover transition-colors"
+              className="text-xs font-semibold hover:underline transition-colors"
+              style={{ color: 'var(--cb-primary-ink)' }}
             >
-              View Loans →
+              {t('notif_view_loans')} →
             </button>
           </div>
         </div>

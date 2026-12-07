@@ -1,16 +1,12 @@
 import React from 'react';
 
-const colorMap = {
-  indigo: 'bg-indigo-tint text-indigo border-indigo/20',
-  green: 'bg-green/10 text-green border-green/20',
-  amber: 'bg-amber/10 text-amber border-amber/20',
-  red: 'bg-red/10 text-red border-red/20',
-  muted: 'bg-surface text-muted border-border',
-  sage: 'bg-sage/15 text-navy border-sage/40',
-  // Legacy aliases for smooth transition
-  danger: 'bg-red/10 text-red border-red/20',
-  mustard: 'bg-amber/10 text-amber border-amber/20',
-  ink: 'bg-surface text-navy border-border',
+const colorStyleMap = {
+  indigo: { bg: 'var(--cb-primary-soft)', color: 'var(--cb-primary-ink)', border: 'rgba(79, 70, 229, 0.18)' },
+  green:  { bg: 'var(--cb-up-soft)',      color: 'var(--cb-up)',          border: 'rgba(21, 128, 61, 0.2)' },
+  amber:  { bg: 'var(--cb-warn-soft)',    color: 'var(--cb-warn)',        border: 'rgba(180, 83, 9, 0.2)' },
+  red:    { bg: 'var(--cb-down-soft)',    color: 'var(--cb-down)',        border: 'rgba(185, 28, 28, 0.2)' },
+  muted:  { bg: 'var(--cb-well)',         color: 'var(--cb-muted)',       border: 'var(--cb-line)' },
+  sage:   { bg: 'var(--cb-sea-soft)',     color: 'var(--cb-sea)',         border: 'rgba(15, 118, 110, 0.2)' },
 };
 
 export default function InfoChip({
@@ -20,7 +16,7 @@ export default function InfoChip({
   className = '',
   ...props
 }) {
-  const classes = colorMap[color] || colorMap.muted;
+  const palette = colorStyleMap[color] || colorStyleMap.muted;
 
   const renderIcon = () => {
     if (!IconOrNode) return null;
@@ -33,7 +29,12 @@ export default function InfoChip({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${classes} ${className}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-medium border ${className}`}
+      style={{
+        background: palette.bg,
+        color: palette.color,
+        borderColor: palette.border,
+      }}
       {...props}
     >
       {renderIcon()}

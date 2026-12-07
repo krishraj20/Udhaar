@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import PageHeader from '../components/PageHeader';
 import Card from '../components/Card';
 import StatCard from '../components/StatCard';
@@ -18,16 +19,11 @@ function getLocalTodayStr() {
   return `${y}-${m}-${day}`;
 }
 
-const categories = [
-  { id: 'stock', label: 'Stock / Goods' },
-  { id: 'transport', label: 'Transport / Fuel' },
-  { id: 'rent', label: 'Stall Rent / Electricity' },
-  { id: 'wages', label: 'Helper Wages' },
-  { id: 'other', label: 'Other Expenses' },
-];
+const categoryIds = ['stock', 'transport', 'rent', 'wages', 'other'];
 
 export default function Sales() {
   const { token } = useAuth();
+  const { t } = useLanguage();
   const todayStr = getLocalTodayStr();
   const hasLoaded = useRef(false);
 
@@ -42,7 +38,6 @@ export default function Sales() {
   const [weekSummary, setWeekSummary] = useState(null);
   const [monthSummary, setMonthSummary] = useState(null);
 
-  // Top Quick-Entry Form state
   const [entryDate, setEntryDate] = useState(todayStr);
   const [salesAmount, setSalesAmount] = useState('');
   const [expenseAmount, setExpenseAmount] = useState('');
@@ -51,7 +46,6 @@ export default function Sales() {
   const [submitting, setSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
 
-  // Inline Table Row Edit state
   const [inlineEditId, setInlineEditId] = useState(null);
   const [inlineDraft, setInlineDraft] = useState({
     entry_date: '',
@@ -87,11 +81,11 @@ export default function Sales() {
       setMonthSummary(mData);
       hasLoaded.current = true;
     } catch (err) {
-      setError(err.message || 'Failed to load sales data');
+      setError(err.message || t('common_unable_connect'));
     } finally {
       setLoading(false);
     }
-  }, [token]);
+  }, [token, t]);
 
   useEffect(() => {
     fetchData();
@@ -115,11 +109,11 @@ export default function Sales() {
     const numExpense = parseFloat(expenseAmount) || 0;
 
     if (isNaN(numSales) || numSales < 0) {
-      setError('Please enter a valid sales amount.');
+      setError(t('sales_err_valid'));
       return;
     }
     if (numExpense < 0) {
-      setError('Expense amount cannot be negative.');
+      setError(t('sales_err_neg'));
       return;
     }
 
@@ -141,10 +135,13 @@ export default function Sales() {
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to save entry.');
+      if (!res.ok) throw new Error(data.error || t('common_unable_connect'));
 
       setSuccessMessage(
-        `Entry for ${entryDate} saved (Net Profit: ₹${data.entry?.profit?.toLocaleString('en-IN')}).`
+        t('sales_saved_msg', {
+          date: entryDate,
+          profit: data.entry?.profit?.toLocaleString('en-IN') || '0',
+        })
       );
       setSalesAmount('');
       setExpenseAmount('');
@@ -182,7 +179,7 @@ export default function Sales() {
     const numExpense = parseFloat(inlineDraft.expense_amount) || 0;
 
     if (isNaN(numSales) || numSales < 0 || numExpense < 0) {
-      setError('Sales and expenses must be non-negative numbers.');
+      setError(t('sales_err_inline'));
       return;
     }
 
@@ -205,10 +202,10 @@ export default function Sales() {
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to update entry.');
+      if (!res.ok) throw new Error(data.error || t('common_unable_connect'));
 
       setInlineEditId(null);
-      setSuccessMessage(`Updated entry for ${inlineDraft.entry_date}.`);
+      setSuccessMessage(t('sales_updated_msg', { date: inlineDraft.entry_date }));
       await fetchData();
       window.dispatchEvent(new CustomEvent('vlt:data-updated', { detail: { type: 'sale' } }));
     } catch (err) {
@@ -227,45 +224,46 @@ export default function Sales() {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) throw new Error('Failed to delete sales record');
+      if (!res.ok) throw new Error(t('common_unable_connect'));
       setDeletingSaleId(null);
       await fetchData();
       window.dispatchEvent(new CustomEvent('vlt:data-updated', { detail: { type: 'sale-deleted' } }));
     } catch (err) {
-      setError(err.message || 'Error deleting sales entry.');
+      setError(err.message || t('common_unable_connect'));
       setDeletingSaleId(null);
     } finally {
       setIsDeleting(false);
     }
   };
 
+  const getCategoryLabel = (catId) => (catId ? t(`cat_${catId}`) || catId : '—');
+
   return (
     <div className="space-y-6 pb-8 animate-fade-in">
       <PageHeader
-        title="Sales"
-        subtitle="Record daily sales and expenses to track net profit and logging streaks."
+        title={t('sales_title')}
+        subtitle={t('sales_subtitle')}
       />
 
-      {/* 1. Quick-Entry Form Card at the Top */}
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
           <div>
-            <h2 className="text-section-title text-navy">Quick Sales & Expense Entry</h2>
+            <h2 className="text-section-title text-navy">{t('sales_quick_title')}</h2>
             <p className="text-xs text-muted mt-0.5">
-              One entry per date. Saving for an existing date updates that day's record automatically.
+              {t('sales_quick_sub')}
             </p>
           </div>
-          {entryDate === todayStr && <InfoChip color="green">Today's Register</InfoChip>}
+          {entryDate === todayStr && <InfoChip color="green">{t('sales_today_register')}</InfoChip>}
         </div>
 
         {successMessage && (
-          <div className="mb-4 p-3 rounded-btn bg-green/10 border border-green/20 text-green text-sm font-medium">
+          <div className="mb-4 p-3 rounded-lg bg-[var(--cb-up-soft)] border border-green/20 text-green text-sm font-medium">
             {successMessage}
           </div>
         )}
 
         {error && (
-          <div className="mb-4 p-3 rounded-btn bg-red/8 border border-red/20 text-red text-sm font-medium">
+          <div className="mb-4 p-3 rounded-lg bg-[var(--cb-down-soft)] border border-red/20 text-red text-sm font-medium">
             {error}
           </div>
         )}
@@ -273,14 +271,14 @@ export default function Sales() {
         <form onSubmit={handleSaveEntry} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Input
-              label="Entry Date"
+              label={t('sales_entry_date')}
               type="date"
               required
               value={entryDate}
               onChange={(e) => setEntryDate(e.target.value)}
             />
             <Input
-              label="Total Daily Sales (₹)"
+              label={t('sales_total_daily')}
               type="number"
               step="0.01"
               min="0"
@@ -291,7 +289,7 @@ export default function Sales() {
               className="tabular-nums font-semibold"
             />
             <Input
-              label="Daily Expenses (₹)"
+              label={t('sales_daily_expenses')}
               type="number"
               step="0.01"
               min="0"
@@ -305,38 +303,38 @@ export default function Sales() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
               <label className="block text-sm font-medium text-navy mb-2">
-                Expense Category (if expenses &gt; ₹0)
+                {t('sales_expense_category')}
               </label>
               <div className="flex flex-wrap gap-2">
-                {categories.map((c) => (
+                {categoryIds.map((catId) => (
                   <button
-                    key={c.id}
+                    key={catId}
                     type="button"
-                    onClick={() => setExpenseCategory(c.id)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
-                      expenseCategory === c.id
-                        ? 'bg-indigo-tint text-indigo border-indigo/30'
-                        : 'bg-white text-muted border-border hover:border-navy/30'
+                    onClick={() => setExpenseCategory(catId)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                      expenseCategory === catId
+                        ? 'bg-[var(--cb-pill)] border-[var(--cb-pill)] text-[var(--cb-on-pill)]'
+                        : 'bg-[var(--cb-surface)] border-[var(--cb-line)] text-muted hover:text-navy'
                     }`}
                   >
-                    {c.label}
+                    {t(`cat_${catId}`)}
                   </button>
                 ))}
               </div>
             </div>
 
             <Input
-              label="Note (optional)"
+              label={t('sales_note_optional')}
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="e.g. Wholesale market restock"
+              placeholder={t('sales_note_placeholder')}
             />
           </div>
 
-          <div className="p-4 bg-surface rounded-card border border-border flex flex-wrap items-center justify-between gap-4">
+          <div className="p-4 rounded-lg border border-[var(--cb-line)] bg-[var(--cb-surface-2)] flex flex-wrap items-center justify-between gap-4">
             <div>
-              <span className="text-xs text-muted block">Net Profit For This Day</span>
+              <span className="text-xs text-muted block">{t('sales_net_profit_day')}</span>
               <span
                 className={`text-xl font-semibold tabular-nums ${
                   liveProfit >= 0 ? 'text-green' : 'text-red'
@@ -347,52 +345,53 @@ export default function Sales() {
             </div>
 
             <Button variant="primary" size="md" type="submit" disabled={submitting}>
-              {submitting ? 'Saving Entry…' : 'Save Daily Entry'}
+              {submitting ? t('sales_saving_entry') : t('sales_save_entry')}
             </Button>
           </div>
         </form>
       </Card>
 
-      {/* 2. Summary StatCards: Today, This week, This month, Streak */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
-          label="Today"
+          label={t('sales_today')}
           value={`₹${(todaySummary?.profit_total || 0).toLocaleString('en-IN')}`}
-          sub={`Sales: ₹${(todaySummary?.sales_total || 0).toLocaleString('en-IN')} · Exp: ₹${(
-            todaySummary?.expense_total || 0
-          ).toLocaleString('en-IN')}`}
+          sub={t('sales_stat_sales_exp', {
+            sales: (todaySummary?.sales_total || 0).toLocaleString('en-IN'),
+            exp: (todaySummary?.expense_total || 0).toLocaleString('en-IN'),
+          })}
         />
         <StatCard
-          label="This week"
+          label={t('sales_this_week')}
           value={`₹${(weekSummary?.profit_total || 0).toLocaleString('en-IN')}`}
-          sub={`Avg ₹${Math.round(weekSummary?.average_daily_profit || 0).toLocaleString('en-IN')}/day · ${
-            weekSummary?.entries_count || 0
-          } entries`}
+          sub={t('sales_stat_avg_day', {
+            avg: Math.round(weekSummary?.average_daily_profit || 0).toLocaleString('en-IN'),
+            count: weekSummary?.entries_count || 0,
+          })}
         />
         <StatCard
-          label="This month"
+          label={t('sales_this_month')}
           value={`₹${(monthSummary?.profit_total || 0).toLocaleString('en-IN')}`}
-          sub={`Sales: ₹${(monthSummary?.sales_total || 0).toLocaleString('en-IN')} · Exp: ₹${(
-            monthSummary?.expense_total || 0
-          ).toLocaleString('en-IN')}`}
+          sub={t('sales_stat_sales_exp', {
+            sales: (monthSummary?.sales_total || 0).toLocaleString('en-IN'),
+            exp: (monthSummary?.expense_total || 0).toLocaleString('en-IN'),
+          })}
         />
         <StatCard
-          label="Streak"
-          value={`${streak} Day${streak === 1 ? '' : 's'}`}
-          sub={streak > 0 ? 'Consecutive logging streak' : 'Log today to start streak'}
+          label={t('sales_streak')}
+          value={`${streak} ${streak === 1 ? t('common_day') : t('common_days')}`}
+          sub={streak > 0 ? t('sales_streak_active') : t('sales_streak_empty')}
         />
       </div>
 
-      {/* 3. Entries Table with Inline Edit & Delete */}
       <Card className="!p-0 overflow-hidden">
-        <div className="p-5 border-b border-border flex flex-wrap items-center justify-between gap-3">
+        <div className="p-5 border-b border-[var(--cb-line)] flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-section-title text-navy">Sales & Expense Entries</h2>
+            <h2 className="text-section-title text-navy">{t('sales_entries_title')}</h2>
             <p className="text-xs text-muted mt-0.5">
-              Click Edit to modify any day inline, or Delete to remove an entry.
+              {t('sales_entries_sub')}
             </p>
           </div>
-          <InfoChip color="muted">{entries.length} Entries</InfoChip>
+          <InfoChip color="muted">{t('sales_entries_count', { count: entries.length })}</InfoChip>
         </div>
 
         {loading && entries.length === 0 ? (
@@ -401,24 +400,24 @@ export default function Sales() {
           </div>
         ) : entries.length === 0 ? (
           <EmptyState
-            title="No daily entries yet"
-            message="Use the quick entry card above to record your first daily sales and expenses."
+            title={t('sales_empty_title')}
+            message={t('sales_empty_msg')}
           />
         ) : (
-          <div className="overflow-x-auto max-h-[540px]">
-            <table className="w-full text-sm border-collapse">
-              <thead className="bg-surface border-b border-border sticky top-0 z-10">
+          <div className="cb-scroll overflow-x-auto max-h-[540px]">
+            <table className="w-full text-[13.5px] border-collapse">
+              <thead className="bg-[var(--cb-surface-2)] border-b border-[var(--cb-line)] sticky top-0 z-10">
                 <tr>
-                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">Date</th>
-                  <th className="py-3 px-4 text-right text-xs font-semibold text-muted uppercase tracking-wider">Sales (₹)</th>
-                  <th className="py-3 px-4 text-right text-xs font-semibold text-muted uppercase tracking-wider">Expenses (₹)</th>
-                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">Category</th>
-                  <th className="py-3 px-4 text-right text-xs font-semibold text-muted uppercase tracking-wider">Net Profit (₹)</th>
-                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">Notes</th>
-                  <th className="py-3 px-4 text-right text-xs font-semibold text-muted uppercase tracking-wider">Actions</th>
+                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">{t('sales_col_date')}</th>
+                  <th className="py-3 px-4 text-right text-xs font-semibold text-muted uppercase tracking-wider">{t('sales_col_sales')}</th>
+                  <th className="py-3 px-4 text-right text-xs font-semibold text-muted uppercase tracking-wider">{t('sales_col_expenses')}</th>
+                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">{t('sales_col_category')}</th>
+                  <th className="py-3 px-4 text-right text-xs font-semibold text-muted uppercase tracking-wider">{t('sales_col_profit')}</th>
+                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">{t('sales_col_notes')}</th>
+                  <th className="py-3 px-4 text-right text-xs font-semibold text-muted uppercase tracking-wider">{t('sales_col_actions')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody className="divide-y divide-[var(--cb-line)]">
                 {entries.map((item) => {
                   const isEditing = inlineEditId === item.id;
                   const draftProfit = isEditing
@@ -431,7 +430,10 @@ export default function Sales() {
 
                   if (isEditing) {
                     return (
-                      <tr key={item.id} className="bg-indigo-tint/40">
+                      <tr
+                        key={item.id}
+                        style={{ background: 'color-mix(in srgb, var(--cb-primary-soft) 50%, transparent)' }}
+                      >
                         <td className="py-2.5 px-4 font-medium text-navy whitespace-nowrap tabular-nums">
                           {item.entry_date}
                         </td>
@@ -440,12 +442,12 @@ export default function Sales() {
                             type="number"
                             step="0.01"
                             min="0"
-                            aria-label="Edit sales amount"
+                            aria-label={t('sales_col_sales')}
                             value={inlineDraft.sales_amount}
                             onChange={(e) =>
                               setInlineDraft((d) => ({ ...d, sales_amount: e.target.value }))
                             }
-                            className="w-24 px-2 py-1 rounded-btn border border-border bg-white text-right text-sm tabular-nums focus:border-indigo focus:outline-none"
+                            className="cb-input w-24 h-8 px-2 text-right text-sm tabular-nums"
                           />
                         </td>
                         <td className="py-2.5 px-3 text-right">
@@ -453,26 +455,26 @@ export default function Sales() {
                             type="number"
                             step="0.01"
                             min="0"
-                            aria-label="Edit expense amount"
+                            aria-label={t('sales_col_expenses')}
                             value={inlineDraft.expense_amount}
                             onChange={(e) =>
                               setInlineDraft((d) => ({ ...d, expense_amount: e.target.value }))
                             }
-                            className="w-24 px-2 py-1 rounded-btn border border-border bg-white text-right text-sm tabular-nums focus:border-indigo focus:outline-none"
+                            className="cb-input w-24 h-8 px-2 text-right text-sm tabular-nums"
                           />
                         </td>
                         <td className="py-2.5 px-3">
                           <select
-                            aria-label="Edit expense category"
+                            aria-label={t('sales_col_category')}
                             value={inlineDraft.expense_category}
                             onChange={(e) =>
                               setInlineDraft((d) => ({ ...d, expense_category: e.target.value }))
                             }
-                            className="px-2 py-1 rounded-btn border border-border bg-white text-xs text-navy focus:border-indigo focus:outline-none"
+                            className="cb-input h-8 px-2 text-xs"
                           >
-                            {categories.map((c) => (
-                              <option key={c.id} value={c.id}>
-                                {c.id}
+                            {categoryIds.map((catId) => (
+                              <option key={catId} value={catId}>
+                                {t(`cat_${catId}`)}
                               </option>
                             ))}
                           </select>
@@ -486,11 +488,11 @@ export default function Sales() {
                         <td className="py-2.5 px-3">
                           <input
                             type="text"
-                            aria-label="Edit note"
+                            aria-label={t('sales_col_notes')}
                             value={inlineDraft.note}
                             onChange={(e) => setInlineDraft((d) => ({ ...d, note: e.target.value }))}
-                            placeholder="Optional note"
-                            className="w-full min-w-[120px] px-2 py-1 rounded-btn border border-border bg-white text-xs text-navy focus:border-indigo focus:outline-none"
+                            placeholder={t('common_optional_note')}
+                            className="cb-input h-8 min-w-[120px] px-2 text-xs"
                           />
                         </td>
                         <td className="py-2.5 px-4 text-right whitespace-nowrap space-x-2">
@@ -498,9 +500,10 @@ export default function Sales() {
                             type="button"
                             disabled={inlineSaving}
                             onClick={saveInlineEdit}
-                            className="text-indigo hover:text-indigo-hover font-semibold text-xs disabled:opacity-50"
+                            className="font-bold text-xs disabled:opacity-50"
+                            style={{ color: 'var(--cb-primary-ink)' }}
                           >
-                            {inlineSaving ? 'Saving…' : 'Save'}
+                            {inlineSaving ? t('common_saving') : t('common_save')}
                           </button>
                           <button
                             type="button"
@@ -508,7 +511,7 @@ export default function Sales() {
                             onClick={cancelInlineEdit}
                             className="text-muted hover:text-navy font-medium text-xs"
                           >
-                            Cancel
+                            {t('common_cancel')}
                           </button>
                         </td>
                       </tr>
@@ -516,12 +519,12 @@ export default function Sales() {
                   }
 
                   return (
-                    <tr key={item.id} className="hover:bg-surface transition-colors">
+                    <tr key={item.id} className="cb-row">
                       <td className="py-3 px-4 font-medium text-navy whitespace-nowrap tabular-nums">
                         {item.entry_date}
                         {item.entry_date === todayStr && (
                           <span className="ml-2 px-1.5 py-0.5 rounded bg-indigo-tint text-indigo text-[10px] font-semibold">
-                            Today
+                            {t('common_today')}
                           </span>
                         )}
                       </td>
@@ -531,8 +534,8 @@ export default function Sales() {
                       <td className="py-3 px-4 text-right text-muted tabular-nums">
                         ₹{item.expense_amount?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </td>
-                      <td className="py-3 px-4 uppercase text-xs font-medium text-muted">
-                        {item.expense_category || '—'}
+                      <td className="py-3 px-4 text-xs font-medium text-muted">
+                        {getCategoryLabel(item.expense_category)}
                       </td>
                       <td className="py-3 px-4 text-right">
                         <span
@@ -551,14 +554,14 @@ export default function Sales() {
                           onClick={() => startInlineEdit(item)}
                           className="text-indigo hover:text-indigo-hover font-medium mr-3 text-xs transition-colors"
                         >
-                          Edit
+                          {t('common_edit')}
                         </button>
                         <button
                           type="button"
                           onClick={() => setDeletingSaleId(item.id)}
                           className="text-red hover:underline font-medium text-xs transition-colors"
                         >
-                          Delete
+                          {t('common_delete')}
                         </button>
                       </td>
                     </tr>
@@ -572,9 +575,9 @@ export default function Sales() {
 
       <ConfirmModal
         isOpen={!!deletingSaleId}
-        title="Delete Daily Sales Entry?"
-        message="Are you sure you want to delete this sales & expense record? Your streaks and daily profit history will be recalculated."
-        confirmLabel="Delete Entry"
+        title={t('sales_del_title')}
+        message={t('sales_del_msg')}
+        confirmLabel={t('sales_del_confirm')}
         loading={isDeleting}
         onConfirm={confirmDeleteSale}
         onCancel={() => setDeletingSaleId(null)}

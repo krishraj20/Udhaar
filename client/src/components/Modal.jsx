@@ -1,5 +1,6 @@
 import React, { useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
+import { useTheme } from '../context/ThemeContext';
 
 const sizeMap = {
   sm: 'max-w-sm',
@@ -9,6 +10,8 @@ const sizeMap = {
 };
 
 export default function Modal({ isOpen, onClose, title, subtitle, children, size = 'md' }) {
+  const { theme, palette } = useTheme();
+
   const handleEscape = useCallback(
     (e) => {
       if (e.key === 'Escape') onClose?.();
@@ -32,25 +35,27 @@ export default function Modal({ isOpen, onClose, title, subtitle, children, size
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-[60] flex justify-center items-start p-3 sm:p-4 bg-navy/25 backdrop-blur-[2px] overflow-y-auto overscroll-contain animate-fade-in"
+      data-theme={theme}
+      data-palette={palette}
+      className="cb fixed inset-0 z-[70] flex justify-center items-start p-3 sm:p-4 bg-[rgba(14,24,32,0.28)] backdrop-blur-[6px] overflow-y-auto overscroll-contain animate-fade-in"
       role="dialog"
       aria-modal="true"
       onClick={onClose}
     >
       <div
-        className={`${sizeMap[size] || sizeMap.md} w-full my-auto bg-white rounded-card shadow-dropdown border border-border animate-slide-down max-h-[calc(100vh-1.5rem)] sm:max-h-[calc(100vh-2rem)] flex flex-col overflow-hidden`}
+        className={`${sizeMap[size] || sizeMap.md} cb-float w-full my-auto rounded-xl animate-slide-down max-h-[calc(100vh-1.5rem)] sm:max-h-[calc(100vh-2rem)] flex flex-col overflow-hidden`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Title bar */}
-        <div className="flex items-start justify-between gap-4 px-5 sm:px-6 py-4 border-b border-border shrink-0 bg-white">
+        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-[var(--cb-line)] shrink-0">
           <div className="min-w-0">
-            <h2 className="text-section-title text-navy">{title}</h2>
+            <h2 className="text-lg font-semibold tracking-tight text-navy">{title}</h2>
             {subtitle && <p className="text-xs text-muted mt-0.5">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="flex items-center justify-center w-8 h-8 rounded-btn text-muted hover:text-navy hover:bg-surface transition-colors shrink-0"
+            className="flex items-center justify-center w-8 h-8 rounded-lg text-muted hover:text-navy hover:bg-[var(--cb-well)] transition-colors shrink-0"
             aria-label="Close modal"
           >
             <svg
@@ -71,7 +76,7 @@ export default function Modal({ isOpen, onClose, title, subtitle, children, size
         </div>
 
         {/* Scrollable Body */}
-        <div className="p-5 sm:p-6 overflow-y-auto flex-1 min-h-0 overscroll-contain">
+        <div className="cb-scroll p-6 overflow-y-auto flex-1 min-h-0 overscroll-contain">
           {children}
         </div>
       </div>

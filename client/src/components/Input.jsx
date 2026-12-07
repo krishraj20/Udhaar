@@ -1,8 +1,8 @@
 import React, { forwardRef } from 'react';
 
 const SIZE_CLASSES = {
-  md: 'px-3.5 py-2 text-sm',
-  lg: 'px-4 py-2.5 text-[15px]',
+  md: 'h-10 px-3.5 text-sm',
+  lg: 'h-11 px-4 text-[15px]',
 };
 
 const Input = forwardRef(
@@ -10,22 +10,18 @@ const Input = forwardRef(
     const inputId = id || (label ? `input-${label.toLowerCase().replace(/\s+/g, '-')}` : undefined);
 
     const baseClasses = [
-      'w-full rounded-btn border border-border bg-white text-navy',
-      SIZE_CLASSES[size] || SIZE_CLASSES.md,
-      'placeholder:text-muted/60',
-      'hover:border-navy/30',
-      'focus:border-indigo focus:ring-1 focus:ring-indigo/30 focus:outline-none',
-      'transition-colors duration-150',
-      error && 'border-red focus:border-red focus:ring-red/30',
+      'cb-input',
+      type === 'textarea' ? 'px-3.5 py-2.5 text-sm min-h-[88px] resize-y' : (SIZE_CLASSES[size] || SIZE_CLASSES.md),
+      error && '!shadow-[inset_0_0_0_1.5px_var(--cb-down)]',
       className,
     ]
       .filter(Boolean)
       .join(' ');
 
     return (
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-1.5 min-w-0">
         {label && (
-          <label htmlFor={inputId} className="text-sm font-medium text-navy">
+          <label htmlFor={inputId} className="text-[12.5px] font-semibold text-muted">
             {label}
             {required && <span className="text-red ml-0.5">*</span>}
           </label>
@@ -36,7 +32,7 @@ const Input = forwardRef(
             ref={ref}
             id={inputId}
             required={required}
-            className={`${baseClasses} min-h-[84px] resize-y`}
+            className={baseClasses}
             {...props}
           />
         ) : (
@@ -50,8 +46,8 @@ const Input = forwardRef(
           />
         )}
 
-        {hint && !error && <p className="text-xs text-muted">{hint}</p>}
-        {error && <p className="text-xs text-red">{error}</p>}
+        {hint && !error && <p className="text-xs text-[var(--cb-faint)]">{hint}</p>}
+        {error && <p className="text-xs font-semibold text-red">{error}</p>}
       </div>
     );
   }

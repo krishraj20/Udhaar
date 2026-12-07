@@ -1,11 +1,29 @@
+const TONE_MAP = {
+  glass: 'cb-pane',
+  sky: 'cb-tile cb-sky',
+  mint: 'cb-tile cb-mint',
+  lemon: 'cb-tile cb-lemon',
+  coral: 'cb-tile cb-coral',
+  ocean: 'cb-ocean',
+};
+
 /**
- * Clean card surface with subtle layered shadow.
+ * Corbel surface card: frosted glass pane by default, or tinted tile (`tone="sky|mint|lemon|coral|ocean"`).
  */
-export default function Card({ children, className = '', hover = false, as: Tag = 'div', ...props }) {
+export default function Card({
+  children,
+  tone = 'glass',
+  className = '',
+  hover = false,
+  as: Tag = 'div',
+  ...props
+}) {
+  const surfaceClass = TONE_MAP[tone] || TONE_MAP.glass;
+
   return (
     <Tag
-      className={`bg-white border border-border rounded-card shadow-card p-6 ${
-        hover ? 'transition-shadow duration-150 hover:shadow-card-hover' : ''
+      className={`${surfaceClass} p-5 sm:p-6 ${
+        hover ? 'hover:-translate-y-0.5 transition-transform duration-200' : ''
       } ${className}`}
       {...props}
     >

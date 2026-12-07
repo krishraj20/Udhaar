@@ -4,7 +4,9 @@ export const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(() => localStorage.getItem('vlt_token'));
+  const [token, setToken] = useState(() =>
+    typeof localStorage !== 'undefined' ? localStorage.getItem('vlt_token') : null
+  );
   const [loading, setLoading] = useState(true);
 
   // Fetch current user if token exists on boot
@@ -28,6 +30,10 @@ export function AuthProvider({ children }) {
           const data = await res.json();
           setUser(data.user);
           setToken(storedToken);
+          if (data.user?.language && typeof localStorage !== 'undefined' && !localStorage.getItem('vlt_lang')) {
+            localStorage.setItem('vlt_lang', data.user.language);
+            window.dispatchEvent(new CustomEvent('vlt:lang-sync', { detail: { lang: data.user.language } }));
+          }
         } else {
           // Invalid or expired token
           localStorage.removeItem('vlt_token');
@@ -78,6 +84,10 @@ export function AuthProvider({ children }) {
     localStorage.setItem('vlt_token', data.token);
     setToken(data.token);
     setUser(data.user);
+    if (data.user?.language && typeof localStorage !== 'undefined' && !localStorage.getItem('vlt_lang')) {
+      localStorage.setItem('vlt_lang', data.user.language);
+      window.dispatchEvent(new CustomEvent('vlt:lang-sync', { detail: { lang: data.user.language } }));
+    }
     return data.user;
   };
 
@@ -97,6 +107,10 @@ export function AuthProvider({ children }) {
     localStorage.setItem('vlt_token', data.token);
     setToken(data.token);
     setUser(data.user);
+    if (data.user?.language && typeof localStorage !== 'undefined') {
+      localStorage.setItem('vlt_lang', data.user.language);
+      window.dispatchEvent(new CustomEvent('vlt:lang-sync', { detail: { lang: data.user.language } }));
+    }
     return data.user;
   };
 

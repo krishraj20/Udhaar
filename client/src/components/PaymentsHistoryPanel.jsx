@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import Card from './Card';
 import Button from './Button';
 import InfoChip from './InfoChip';
@@ -9,16 +10,13 @@ import LoadingSkeleton from './LoadingSkeleton';
 import RecordPaymentModal from './RecordPaymentModal';
 import PaidStampToast from './PaidStampToast';
 
-/**
- * Shared Payment History + Filter + Record + Delete panel.
- * Can operate across all loans (Loans -> "All payments" tab) or scoped to a single loan (LoanDetail -> "Payments" tab).
- */
 export default function PaymentsHistoryPanel({
   loanId = '',
   loanClosed = false,
   onPaymentsChanged,
 }) {
   const { token } = useAuth();
+  const { t } = useLanguage();
   const isScoped = Boolean(loanId);
 
   const [payments, setPayments] = useState([]);
@@ -27,13 +25,11 @@ export default function PaymentsHistoryPanel({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Filters
   const [selectedLoanId, setSelectedLoanId] = useState(loanId ? String(loanId) : '');
   const [selectedMode, setSelectedMode] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
 
-  // Modals & Toasts
   const [showPayModal, setShowPayModal] = useState(false);
   const [toastPayment, setToastPayment] = useState(null);
   const [deletingPaymentId, setDeletingPaymentId] = useState(null);
@@ -76,7 +72,7 @@ export default function PaymentsHistoryPanel({
       const res = await fetch(url, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) throw new Error('Failed to load payments history');
+      if (!res.ok) throw new Error(t('common_unable_connect'));
 
       const data = await res.json();
       setPayments(data.payments || []);
@@ -86,7 +82,7 @@ export default function PaymentsHistoryPanel({
     } finally {
       setLoading(false);
     }
-  }, [token, isScoped, loanId, selectedLoanId, selectedMode, startDate, endDate]);
+  }, [token, isScoped, loanId, selectedLoanId, selectedMode, startDate, endDate, t]);
 
   useEffect(() => {
     fetchPayments();
@@ -104,13 +100,13 @@ export default function PaymentsHistoryPanel({
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) throw new Error('Failed to delete payment');
+      if (!res.ok) throw new Error(t('common_unable_connect'));
       setDeletingPaymentId(null);
       await fetchPayments();
       onPaymentsChanged?.();
       window.dispatchEvent(new CustomEvent('vlt:data-updated', { detail: { type: 'payment-deleted' } }));
     } catch (err) {
-      setError(err.message || 'Error deleting payment.');
+      setError(err.message || t('common_unable_connect'));
       setDeletingPaymentId(null);
     } finally {
       setIsDeleting(false);
@@ -125,35 +121,35 @@ export default function PaymentsHistoryPanel({
   };
 
   const hasFilters = (!isScoped && selectedLoanId) || selectedMode || startDate || endDate;
+  const getModeLabel = (mode) => t(`mode_${mode}`) || mode;
+  const getLenderLabel = (type) => t(`lender_${type}`) || type;
 
   return (
     <div className="space-y-5">
-      {/* Top summary & optional contextual record payment button when scoped */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           <InfoChip color="green">
-            ₹{(totals.total_amount || 0).toLocaleString('en-IN')} Total Repaid
+            {t('ph_total_repaid', { amount: (totals.total_amount || 0).toLocaleString('en-IN') })}
           </InfoChip>
           <InfoChip color="muted">
-            {totals.count} {totals.count === 1 ? 'Receipt' : 'Receipts'}
+            {totals.count} {totals.count === 1 ? t('ph_receipt') : t('ph_receipts')}
           </InfoChip>
           {!isScoped && selectedLoanId && (
-            <InfoChip color="indigo">Filtered by Loan #{selectedLoanId}</InfoChip>
+            <InfoChip color="indigo">{t('ph_filtered_loan', { id: selectedLoanId })}</InfoChip>
           )}
         </div>
 
         {isScoped && !loanClosed && (
           <Button variant="primary" size="sm" onClick={() => setShowPayModal(true)}>
-            Record payment
+            {t('ph_record_payment')}
           </Button>
         )}
       </div>
 
-      {/* Filters Card */}
       <Card className="!p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <span className="text-xs font-semibold uppercase tracking-wider text-muted">
-            Filter Payment History
+            {t('ph_filter_title')}
           </span>
           {hasFilters && (
             <button
@@ -161,7 +157,7 @@ export default function PaymentsHistoryPanel({
               onClick={handleClearFilters}
               className="text-xs text-red font-medium hover:underline"
             >
-              Clear All Filters
+              {t('ph_clear_filters')}
             </button>
           )}
         </div>
@@ -169,16 +165,16 @@ export default function PaymentsHistoryPanel({
         <div className={`grid grid-cols-1 sm:grid-cols-2 ${isScoped ? 'lg:grid-cols-3' : 'lg:grid-cols-4'} gap-3 text-sm`}>
           {!isScoped && (
             <div>
-              <label htmlFor="pay-filter-loan" className="block text-xs font-medium text-muted mb-1">
-                Filter by Loan
+              <label htmlFor="pay-filter-loan" className="block text-xs font-semibold text-muted mb-1">
+                {t('ph_filter_loan')}
               </label>
               <select
                 id="pay-filter-loan"
                 value={selectedLoanId}
                 onChange={(e) => setSelectedLoanId(e.target.value)}
-                className="w-full px-3 py-2 rounded-btn border border-border bg-white text-navy text-sm hover:border-navy/30 focus:border-indigo focus:outline-none"
+                className="cb-input h-10 px-3 text-sm"
               >
-                <option value="">All Loans ({loans.length})</option>
+                <option value="">{t('ph_all_loans', { count: loans.length })}</option>
                 {loans.map((l) => (
                   <option key={l.id} value={l.id}>
                     {l.lender_name} (₹{l.principal?.toLocaleString('en-IN')})
@@ -189,46 +185,46 @@ export default function PaymentsHistoryPanel({
           )}
 
           <div>
-            <label htmlFor="pay-filter-mode" className="block text-xs font-medium text-muted mb-1">
-              Payment Mode
+            <label htmlFor="pay-filter-mode" className="block text-xs font-semibold text-muted mb-1">
+              {t('ph_filter_mode')}
             </label>
             <select
               id="pay-filter-mode"
               value={selectedMode}
               onChange={(e) => setSelectedMode(e.target.value)}
-              className="w-full px-3 py-2 rounded-btn border border-border bg-white text-navy text-sm hover:border-navy/30 focus:border-indigo focus:outline-none"
+              className="cb-input h-10 px-3 text-sm"
             >
-              <option value="">All Modes</option>
-              <option value="UPI">UPI</option>
-              <option value="cash">Cash</option>
-              <option value="bank">Bank Transfer</option>
-              <option value="other">Other</option>
+              <option value="">{t('ph_all_modes')}</option>
+              <option value="UPI">{t('mode_UPI')}</option>
+              <option value="cash">{t('mode_cash')}</option>
+              <option value="bank">{t('mode_bank')}</option>
+              <option value="other">{t('mode_other')}</option>
             </select>
           </div>
 
           <div>
-            <label htmlFor="pay-filter-start" className="block text-xs font-medium text-muted mb-1">
-              From Date
+            <label htmlFor="pay-filter-start" className="block text-xs font-semibold text-muted mb-1">
+              {t('ph_from_date')}
             </label>
             <input
               id="pay-filter-start"
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="w-full px-3 py-2 rounded-btn border border-border bg-white text-navy text-sm hover:border-navy/30 focus:border-indigo focus:outline-none"
+              className="cb-input h-10 px-3 text-sm"
             />
           </div>
 
           <div>
-            <label htmlFor="pay-filter-end" className="block text-xs font-medium text-muted mb-1">
-              To Date
+            <label htmlFor="pay-filter-end" className="block text-xs font-semibold text-muted mb-1">
+              {t('ph_to_date')}
             </label>
             <input
               id="pay-filter-end"
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="w-full px-3 py-2 rounded-btn border border-border bg-white text-navy text-sm hover:border-navy/30 focus:border-indigo focus:outline-none"
+              className="cb-input h-10 px-3 text-sm"
             />
           </div>
         </div>
@@ -237,7 +233,7 @@ export default function PaymentsHistoryPanel({
       {loading && <LoadingSkeleton variant="table" count={1} />}
 
       {error && (
-        <div className="p-4 rounded-btn bg-red/8 border border-red/20 text-red text-sm font-medium">
+        <div className="p-4 rounded-lg bg-[var(--cb-down-soft)] border border-red/20 text-red text-sm font-medium">
           {error}
         </div>
       )}
@@ -245,13 +241,9 @@ export default function PaymentsHistoryPanel({
       {!loading && !error && payments.length === 0 && (
         <Card>
           <EmptyState
-            title={hasFilters ? 'No payments match your filters' : 'No repayments recorded yet'}
-            message={
-              hasFilters
-                ? 'Try resetting your mode, loan, or date range filters.'
-                : 'Record an installment payment to track receipts and reduce your balance.'
-            }
-            actionLabel={hasFilters ? 'Reset Filters' : !loanClosed ? 'Record payment' : undefined}
+            title={hasFilters ? t('ph_empty_filtered_title') : t('ph_empty_title')}
+            message={hasFilters ? t('ph_empty_filtered_msg') : t('ph_empty_msg')}
+            actionLabel={hasFilters ? t('ph_reset_filters') : !loanClosed ? t('ph_record_payment') : undefined}
             onAction={hasFilters ? handleClearFilters : !loanClosed ? () => setShowPayModal(true) : undefined}
           />
         </Card>
@@ -259,36 +251,36 @@ export default function PaymentsHistoryPanel({
 
       {!loading && payments.length > 0 && (
         <Card className="!p-0 overflow-hidden">
-          <div className="overflow-x-auto max-h-[520px]">
-            <table className="w-full text-sm border-collapse">
-              <thead className="bg-surface border-b border-border sticky top-0 z-10">
+          <div className="cb-scroll overflow-x-auto max-h-[520px]">
+            <table className="w-full text-[13.5px] border-collapse">
+              <thead className="bg-[var(--cb-surface-2)] border-b border-[var(--cb-line)] sticky top-0 z-10">
                 <tr>
-                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">Date</th>
+                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">{t('ph_col_date')}</th>
                   {!isScoped && (
-                    <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">Lender / Loan</th>
+                    <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">{t('ph_col_lender')}</th>
                   )}
-                  <th className="py-3 px-4 text-right text-xs font-semibold text-muted uppercase tracking-wider">Amount Paid</th>
-                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">Mode</th>
-                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">Reference #</th>
-                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">Notes</th>
-                  <th className="py-3 px-4 text-right text-xs font-semibold text-muted uppercase tracking-wider">Action</th>
+                  <th className="py-3 px-4 text-right text-xs font-semibold text-muted uppercase tracking-wider">{t('ph_col_amount')}</th>
+                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">{t('ph_col_mode')}</th>
+                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">{t('ph_col_ref')}</th>
+                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">{t('ph_col_notes')}</th>
+                  <th className="py-3 px-4 text-right text-xs font-semibold text-muted uppercase tracking-wider">{t('ph_col_action')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody className="divide-y divide-[var(--cb-line)]">
                 {payments.map((p) => (
-                  <tr key={p.id} className="hover:bg-surface transition-colors">
+                  <tr key={p.id} className="cb-row">
                     <td className="py-3 px-4 text-navy tabular-nums whitespace-nowrap">{p.payment_date}</td>
                     {!isScoped && (
                       <td className="py-3 px-4">
                         <strong className="font-medium text-navy block">{p.lender_name}</strong>
-                        <span className="text-xs text-muted uppercase">{p.lender_type}</span>
+                        <span className="text-xs text-muted">{getLenderLabel(p.lender_type)}</span>
                       </td>
                     )}
                     <td className="py-3 px-4 text-right font-semibold text-green tabular-nums whitespace-nowrap">
                       ₹{p.amount?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap">
-                      <InfoChip color="muted" className="uppercase">{p.mode}</InfoChip>
+                      <InfoChip color="muted">{getModeLabel(p.mode)}</InfoChip>
                     </td>
                     <td className="py-3 px-4 text-muted whitespace-nowrap">{p.reference_no || '—'}</td>
                     <td className="py-3 px-4 text-muted max-w-xs truncate">{p.note || '—'}</td>
@@ -298,7 +290,7 @@ export default function PaymentsHistoryPanel({
                         onClick={() => setDeletingPaymentId(p.id)}
                         className="text-red hover:underline font-medium text-xs"
                       >
-                        Delete
+                        {t('common_delete')}
                       </button>
                     </td>
                   </tr>
@@ -326,9 +318,9 @@ export default function PaymentsHistoryPanel({
 
       <ConfirmModal
         isOpen={!!deletingPaymentId}
-        title="Delete Repayment Record?"
-        message="Deleting this payment will automatically unroll any applied installments and recalculate the remaining loan balance."
-        confirmLabel="Delete Payment"
+        title={t('ph_del_title')}
+        message={t('ph_del_msg')}
+        confirmLabel={t('ph_del_confirm')}
         loading={isDeleting}
         onConfirm={confirmDeletePayment}
         onCancel={() => setDeletingPaymentId(null)}

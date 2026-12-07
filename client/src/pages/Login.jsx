@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import Card from '../components/Card';
 import Input from '../components/Input';
 import Button from '../components/Button';
@@ -8,6 +9,7 @@ import InfoChip from '../components/InfoChip';
 
 export default function Login() {
   const { login } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -25,10 +27,10 @@ export default function Login() {
 
     const nextErrors = {};
     if (!identifier.trim()) {
-      nextErrors.identifier = 'Enter your registered mobile number or email.';
+      nextErrors.identifier = t('auth_err_id');
     }
     if (!password) {
-      nextErrors.password = 'Enter your account password.';
+      nextErrors.password = t('auth_err_pw');
     }
     if (Object.keys(nextErrors).length > 0) {
       setFieldErrors(nextErrors);
@@ -41,7 +43,7 @@ export default function Login() {
       await login(identifier.trim(), password);
       navigate(from, { replace: true });
     } catch (err) {
-      setError(err.message || 'Incorrect login details. Please check and try again.');
+      setError(err.message || t('common_unable_connect'));
     } finally {
       setLoading(false);
     }
@@ -50,24 +52,24 @@ export default function Login() {
   return (
     <div className="flex-1 flex flex-col items-center justify-center py-6 sm:py-10 animate-fade-in">
       <div className="w-full max-w-md">
-        <Card className="p-6 sm:p-8 bg-white">
+        <Card className="p-6 sm:p-8">
           <div className="text-center mb-6">
-            <InfoChip color="indigo" className="mb-3">Vendor Portal</InfoChip>
-            <h1 className="text-page-title text-navy">Welcome back</h1>
+            <InfoChip color="indigo" className="mb-3">{t('auth_login_badge')}</InfoChip>
+            <h1 className="text-page-title text-navy">{t('auth_login_title')}</h1>
             <p className="text-sm text-muted mt-1">
-              Sign in to view loan schedules, repayments, and daily cashbook.
+              {t('auth_login_sub')}
             </p>
           </div>
 
           {error && (
-            <div className="mb-5 p-3.5 rounded-btn bg-red/8 border border-red/25 text-red text-sm font-medium" role="alert">
+            <div className="mb-5 p-3.5 rounded-lg bg-[var(--cb-down-soft)] border border-red/25 text-red text-sm font-medium" role="alert">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <Input
-              label="Mobile Number or Email"
+              label={t('auth_identifier')}
               id="identifier"
               type="text"
               size="lg"
@@ -80,11 +82,11 @@ export default function Login() {
                 if (fieldErrors.identifier) setFieldErrors((p) => ({ ...p, identifier: '' }));
                 if (error) setError('');
               }}
-              placeholder="e.g. 9876543210 or name@shop.com"
+              placeholder={t('auth_identifier_ph')}
             />
 
             <Input
-              label="Password"
+              label={t('auth_password')}
               id="password"
               type="password"
               size="lg"
@@ -102,16 +104,16 @@ export default function Login() {
 
             <div className="pt-2">
               <Button variant="primary" size="lg" type="submit" disabled={loading} className="w-full">
-                {loading ? 'Signing in…' : 'Login'}
+                {loading ? t('auth_signing_in') : t('nav_login')}
               </Button>
             </div>
           </form>
 
           <div className="mt-6 pt-5 border-t border-border text-center">
             <p className="text-xs text-muted">
-              New to VendorLoan Tracker?{' '}
+              {t('auth_new_user')}{' '}
               <Link to="/register" className="font-semibold text-indigo hover:text-indigo-hover transition-colors">
-                Get started free
+                {t('auth_get_started_free')}
               </Link>
             </p>
           </div>

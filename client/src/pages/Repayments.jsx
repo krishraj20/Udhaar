@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import PageHeader from '../components/PageHeader';
 import Card from '../components/Card';
 import Button from '../components/Button';
@@ -12,6 +13,7 @@ import LoadingSkeleton from '../components/LoadingSkeleton';
 
 export default function Repayments() {
   const { token } = useAuth();
+  const { t } = useLanguage();
 
   const [payments, setPayments] = useState([]);
   const [loans, setLoans] = useState([]);
@@ -61,7 +63,7 @@ export default function Repayments() {
       const res = await fetch(url, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) throw new Error('Failed to load payments history');
+      if (!res.ok) throw new Error(t('common_unable_connect'));
 
       const data = await res.json();
       setPayments(data.payments || []);
@@ -71,7 +73,7 @@ export default function Repayments() {
     } finally {
       setLoading(false);
     }
-  }, [token, selectedLoanId, selectedMode, startDate, endDate]);
+  }, [token, selectedLoanId, selectedMode, startDate, endDate, t]);
 
   useEffect(() => {
     fetchPayments();
@@ -86,11 +88,11 @@ export default function Repayments() {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) throw new Error('Failed to delete payment');
+      if (!res.ok) throw new Error(t('common_unable_connect'));
       setDeletingPaymentId(null);
       fetchPayments();
     } catch (err) {
-      setError(err.message || 'Error deleting payment.');
+      setError(err.message || t('common_unable_connect'));
       setDeletingPaymentId(null);
     } finally {
       setIsDeleting(false);
@@ -105,41 +107,43 @@ export default function Repayments() {
   };
 
   const hasFilters = selectedLoanId || selectedMode || startDate || endDate;
+  const getModeLabel = (mode) => t(`mode_${mode}`) || mode;
+  const getLenderLabel = (type) => t(`lender_${type}`) || type;
 
   return (
     <div className="space-y-6 pb-8 animate-fade-in">
       <PageHeader
-        title="Repayments"
-        subtitle="Track payments against micro-loans, log vouchers, and monitor installment history."
+        title={t('rep_page_title')}
+        subtitle={t('rep_page_sub')}
       >
         <Button variant="primary" size="md" onClick={() => setShowModal(true)}>
-          + Record Payment
+          {t('rep_plus_record')}
         </Button>
       </PageHeader>
 
       <div className="flex flex-wrap gap-2.5">
         <InfoChip color="green">
-          ₹{totals.total_amount?.toLocaleString('en-IN')} Total Repaid
+          {t('ph_total_repaid', { amount: totals.total_amount?.toLocaleString('en-IN') })}
         </InfoChip>
         <InfoChip color="muted">
-          {totals.count} {totals.count === 1 ? 'Voucher' : 'Vouchers'} Logged
+          {totals.count} {totals.count === 1 ? t('rep_voucher') : t('rep_vouchers')}
         </InfoChip>
         {selectedLoanId && (
-          <InfoChip color="indigo">Filtered by Loan #{selectedLoanId}</InfoChip>
+          <InfoChip color="indigo">{t('ph_filtered_loan', { id: selectedLoanId })}</InfoChip>
         )}
       </div>
 
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <span className="text-xs font-semibold uppercase tracking-wider text-muted">
-            Filter Payment History
+            {t('ph_filter_title')}
           </span>
           {hasFilters && (
             <button
               onClick={handleClearFilters}
               className="text-xs text-red font-medium hover:underline"
             >
-              Clear All Filters
+              {t('ph_clear_filters')}
             </button>
           )}
         </div>
@@ -147,15 +151,15 @@ export default function Repayments() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
           <div>
             <label htmlFor="filter-loan" className="block text-xs font-medium text-muted mb-1">
-              Filter by Loan
+              {t('ph_filter_loan')}
             </label>
             <select
               id="filter-loan"
               value={selectedLoanId}
               onChange={(e) => setSelectedLoanId(e.target.value)}
-              className="w-full px-3 py-2 rounded-btn border border-border bg-white text-navy text-sm focus:border-indigo focus:outline-none"
+              className="cb-input w-full px-3.5 h-10 text-sm"
             >
-              <option value="">All Loans ({loans.length})</option>
+              <option value="">{t('ph_all_loans', { count: loans.length })}</option>
               {loans.map((l) => (
                 <option key={l.id} value={l.id}>
                   {l.lender_name} (₹{l.principal?.toLocaleString('en-IN')})
@@ -166,45 +170,45 @@ export default function Repayments() {
 
           <div>
             <label htmlFor="filter-mode" className="block text-xs font-medium text-muted mb-1">
-              Payment Mode
+              {t('ph_filter_mode')}
             </label>
             <select
               id="filter-mode"
               value={selectedMode}
               onChange={(e) => setSelectedMode(e.target.value)}
-              className="w-full px-3 py-2 rounded-btn border border-border bg-white text-navy text-sm focus:border-indigo focus:outline-none"
+              className="cb-input w-full px-3.5 h-10 text-sm"
             >
-              <option value="">All Modes</option>
-              <option value="UPI">UPI</option>
-              <option value="cash">Cash</option>
-              <option value="bank">Bank Transfer</option>
-              <option value="other">Other</option>
+              <option value="">{t('ph_all_modes')}</option>
+              <option value="UPI">{t('mode_UPI')}</option>
+              <option value="cash">{t('mode_cash')}</option>
+              <option value="bank">{t('mode_bank')}</option>
+              <option value="other">{t('mode_other')}</option>
             </select>
           </div>
 
           <div>
             <label htmlFor="filter-start" className="block text-xs font-medium text-muted mb-1">
-              From Date
+              {t('ph_from_date')}
             </label>
             <input
               id="filter-start"
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="w-full px-3 py-2 rounded-btn border border-border bg-white text-navy text-sm focus:border-indigo focus:outline-none"
+              className="cb-input w-full px-3.5 h-10 text-sm"
             />
           </div>
 
           <div>
             <label htmlFor="filter-end" className="block text-xs font-medium text-muted mb-1">
-              To Date
+              {t('ph_to_date')}
             </label>
             <input
               id="filter-end"
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="w-full px-3 py-2 rounded-btn border border-border bg-white text-navy text-sm focus:border-indigo focus:outline-none"
+              className="cb-input w-full px-3.5 h-10 text-sm"
             />
           </div>
         </div>
@@ -213,7 +217,7 @@ export default function Repayments() {
       {loading && <LoadingSkeleton variant="table" count={1} />}
 
       {error && (
-        <div className="p-4 rounded-btn bg-red/8 border border-red/20 text-red text-sm font-medium">
+        <div className="p-4 rounded-lg bg-[var(--cb-down-soft)] border border-red/20 text-[var(--cb-down)] text-sm font-medium">
           {error}
         </div>
       )}
@@ -221,13 +225,9 @@ export default function Repayments() {
       {!loading && !error && payments.length === 0 && (
         <Card>
           <EmptyState
-            title={hasFilters ? 'No payments match your filters' : 'No repayments recorded yet'}
-            message={
-              hasFilters
-                ? 'Try resetting your loan, mode, or date range filters.'
-                : 'Log your first installment repayment. Funds automatically apply to oldest scheduled dues.'
-            }
-            actionLabel={hasFilters ? 'Reset Filters' : '+ Record First Repayment'}
+            title={hasFilters ? t('ph_empty_filtered_title') : t('ph_empty_title')}
+            message={hasFilters ? t('ph_empty_filtered_msg') : t('rep_empty_msg')}
+            actionLabel={hasFilters ? t('ph_reset_filters') : t('rep_first_cta')}
             onAction={hasFilters ? handleClearFilters : () => setShowModal(true)}
           />
         </Card>
@@ -237,42 +237,42 @@ export default function Repayments() {
         <Card className="!p-0 overflow-hidden">
           <div className="p-5 border-b border-border flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-section-title text-navy">Payment History Ledgers</h2>
+              <h2 className="text-section-title text-navy">{t('rep_ledger_title')}</h2>
               <p className="text-xs text-muted mt-0.5">
-                Showing {payments.length} payment entries.
+                {t('rep_showing_entries', { count: payments.length })}
               </p>
             </div>
             <InfoChip color="muted">
-              ₹{totals.total_amount?.toLocaleString('en-IN')} Total
+              {t('rep_total_chip', { amount: totals.total_amount?.toLocaleString('en-IN') })}
             </InfoChip>
           </div>
 
           <div className="overflow-x-auto max-h-[520px]">
             <table className="w-full text-sm border-collapse">
-              <thead className="bg-surface border-b border-border sticky top-0 z-10">
+              <thead className="bg-[var(--cb-surface-2)] border-b border-border sticky top-0 z-10">
                 <tr>
-                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase">Date</th>
-                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase">Lender / Loan</th>
-                  <th className="py-3 px-4 text-right text-xs font-semibold text-muted uppercase">Amount Paid</th>
-                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase">Mode</th>
-                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase">Reference #</th>
-                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase">Notes</th>
-                  <th className="py-3 px-4 text-right text-xs font-semibold text-muted uppercase">Action</th>
+                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">{t('ph_col_date')}</th>
+                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">{t('ph_col_lender')}</th>
+                  <th className="py-3 px-4 text-right text-xs font-semibold text-muted uppercase tracking-wider">{t('ph_col_amount')}</th>
+                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">{t('ph_col_mode')}</th>
+                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">{t('ph_col_ref')}</th>
+                  <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">{t('ph_col_notes')}</th>
+                  <th className="py-3 px-4 text-right text-xs font-semibold text-muted uppercase tracking-wider">{t('ph_col_action')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {payments.map((p) => (
-                  <tr key={p.id} className="hover:bg-surface transition-colors">
+                  <tr key={p.id} className="cb-row">
                     <td className="py-3 px-4 text-navy tabular-nums">{p.payment_date}</td>
                     <td className="py-3 px-4">
                       <strong className="font-medium text-navy block">{p.lender_name}</strong>
-                      <span className="text-xs text-muted uppercase">{p.lender_type}</span>
+                      <span className="text-xs text-muted">{getLenderLabel(p.lender_type)}</span>
                     </td>
                     <td className="py-3 px-4 text-right font-semibold text-navy tabular-nums">
                       ₹{p.amount?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </td>
                     <td className="py-3 px-4">
-                      <InfoChip color="muted" className="uppercase">{p.mode}</InfoChip>
+                      <InfoChip color="muted">{getModeLabel(p.mode)}</InfoChip>
                     </td>
                     <td className="py-3 px-4 text-muted">{p.reference_no || '—'}</td>
                     <td className="py-3 px-4 text-muted max-w-xs truncate">{p.note || '—'}</td>
@@ -281,7 +281,7 @@ export default function Repayments() {
                         onClick={() => setDeletingPaymentId(p.id)}
                         className="text-red hover:underline font-medium text-xs"
                       >
-                        Delete
+                        {t('common_delete')}
                       </button>
                     </td>
                   </tr>
@@ -307,9 +307,9 @@ export default function Repayments() {
 
       <ConfirmModal
         isOpen={!!deletingPaymentId}
-        title="Delete Repayment Record?"
-        message="Deleting this payment will automatically unroll any applied installments and recalculate the remaining loan balance."
-        confirmLabel="Delete Payment"
+        title={t('ph_del_title')}
+        message={t('ph_del_msg')}
+        confirmLabel={t('ph_del_confirm')}
         loading={isDeleting}
         onConfirm={confirmDeletePayment}
         onCancel={() => setDeletingPaymentId(null)}

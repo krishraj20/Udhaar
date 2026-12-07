@@ -109,13 +109,39 @@ export default function DesignPreview() {
         </Card>
       </Section>
 
+      <Section title="Corbel Tile Surfaces">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <Card tone="sky" className="!p-4">
+            <span className="text-xs font-semibold text-muted block">Sky Tile</span>
+            <p className="text-lg font-semibold text-navy mt-1">₹48,320</p>
+          </Card>
+          <Card tone="mint" className="!p-4">
+            <span className="text-xs font-semibold text-muted block">Mint Tile</span>
+            <p className="text-lg font-semibold text-navy mt-1">₹26,100</p>
+          </Card>
+          <Card tone="lemon" className="!p-4">
+            <span className="text-xs font-semibold text-muted block">Lemon Tile</span>
+            <p className="text-lg font-semibold text-navy mt-1">3,842</p>
+          </Card>
+          <Card tone="coral" className="!p-4">
+            <span className="text-xs font-semibold text-muted block">Coral Tile</span>
+            <p className="text-lg font-semibold text-navy mt-1">4.8%</p>
+          </Card>
+          <Card tone="ocean" className="!p-4">
+            <span className="text-xs font-semibold text-muted block">Ocean Card</span>
+            <p className="text-lg font-semibold text-navy mt-1">86 / 100</p>
+          </Card>
+        </div>
+      </Section>
+
       {/* StatCards */}
       <Section title="StatCard">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard label="Total Borrowed" value="₹1,25,000" sub="3 active loans" />
-          <StatCard label="Total Repaid" value="₹72,500" trend={12} />
-          <StatCard label="Overdue Amount" value="₹3,650" trend={-4} />
+          <StatCard tone="sky" label="Total Borrowed" value="₹1,25,000" sub="3 active loans" />
+          <StatCard tone="mint" label="Total Repaid" value="₹72,500" trend={12} />
+          <StatCard tone="lemon" label="Overdue Amount" value="₹3,650" trend={-4} />
           <StatCard
+            tone="coral"
             label="Today's Profit"
             value="₹2,480"
             sub="Sales: ₹4,100"

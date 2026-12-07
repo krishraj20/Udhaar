@@ -1,40 +1,22 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
+import { useLanguage } from '../context/LanguageContext';
 import PageHeader from '../components/PageHeader';
 import Card from '../components/Card';
 import Button from '../components/Button';
 import InfoChip from '../components/InfoChip';
 
 export default function Help() {
-  const { t } = useTranslation();
+  const { t } = useLanguage();
   const [openIndex, setOpenIndex] = useState(0);
 
   const faqs = [
-    {
-      q: 'How do I add and track a new micro-loan?',
-      a: 'Go to the Loans page and click "+ Add New Loan" (or use the "+ New" button in the top bar). Enter your lender name (bank, SHG, MFI, or moneylender), principal amount, interest rate, and frequency. VendorLoan Tracker immediately computes your exact installment schedule.',
-    },
-    {
-      q: 'How is my repayment schedule automatically generated?',
-      a: 'VendorLoan Tracker supports both Flat and Reducing Balance interest calculations. Once you enter your loan details, the system computes principal and interest splits and schedules due dates automatically across daily, weekly, or monthly cycles.',
-    },
-    {
-      q: 'What does the Loan Affordability meter mean?',
-      a: 'The Affordability meter compares your total weekly loan commitments against your average weekly net profit over the last 30 days. Under 30% is healthy (Safe), 30% to 50% requires caution (Watch), and over 50% is Risky.',
-    },
-    {
-      q: 'Can I show the "Income and Repayment Proof" PDF to a bank or SHG?',
-      a: 'Yes! Go to Reports and choose Income & Repayment Proof to download a formatted PDF summarizing your 30-day sales, operating expenses, on-time repayment record, and vendor repayment score.',
-    },
-    {
-      q: 'How do I get payment reminders on my mobile phone?',
-      a: 'Open Settings from your profile menu in the top bar, make sure SMS Text Alerts and/or Email Notifications are enabled, and select your preferred reminder timing.',
-    },
-    {
-      q: 'Is my financial data safe and private?',
-      a: 'Yes. Your financial entries are stored in your private SQLite database and protected with JSON Web Token authentication.',
-    },
+    { q: t('help_q1'), a: t('help_a1') },
+    { q: t('help_q2'), a: t('help_a2') },
+    { q: t('help_q3'), a: t('help_a3') },
+    { q: t('help_q4'), a: t('help_a4') },
+    { q: t('help_q5'), a: t('help_a5') },
+    { q: t('help_q6'), a: t('help_a6') },
   ];
 
   return (
@@ -42,9 +24,9 @@ export default function Help() {
       <PageHeader title={t('help_title')} subtitle={t('help_subtitle')} />
 
       <div className="flex flex-wrap items-center gap-2.5">
-        <InfoChip color="indigo">Vendor Support</InfoChip>
-        <InfoChip color="muted">Frequently Asked Questions</InfoChip>
-        <InfoChip color="green">Plain-Language Guides</InfoChip>
+        <InfoChip color="indigo">{t('help_support')}</InfoChip>
+        <InfoChip color="muted">{t('help_faq_badge')}</InfoChip>
+        <InfoChip color="green">{t('help_guides')}</InfoChip>
       </div>
 
       <div className="space-y-3">
@@ -55,22 +37,25 @@ export default function Help() {
               <button
                 type="button"
                 onClick={() => setOpenIndex(isOpen ? -1 : idx)}
-                className="w-full p-5 text-left flex items-center justify-between gap-4 hover:bg-surface/60 transition-colors"
+                className="w-full p-5 text-left flex items-center justify-between gap-4 cb-row"
                 aria-expanded={isOpen}
               >
                 <div className="flex items-center gap-3">
-                  <span className="shrink-0 w-7 h-7 rounded-full bg-indigo-tint text-indigo font-semibold text-xs flex items-center justify-center">
+                  <span
+                    className="shrink-0 w-7 h-7 rounded-md font-semibold text-xs flex items-center justify-center"
+                    style={{ background: 'var(--cb-primary-soft)', color: 'var(--cb-primary-ink)' }}
+                  >
                     {idx + 1}
                   </span>
                   <h4 className="text-sm font-semibold text-navy">{faq.q}</h4>
                 </div>
-                <span className="shrink-0 text-xs font-medium text-muted">
-                  {isOpen ? 'Hide' : 'View'}
+                <span className="shrink-0 text-xs font-semibold text-muted">
+                  {isOpen ? t('help_hide') : t('help_view')}
                 </span>
               </button>
 
               {isOpen && (
-                <div className="px-5 pb-5 pt-3 text-sm text-muted leading-relaxed border-t border-border bg-surface/40">
+                <div className="px-5 pb-5 pt-3 text-sm text-muted leading-relaxed border-t border-[var(--cb-line)] bg-[var(--cb-surface-2)]">
                   {faq.a}
                 </div>
               )}
@@ -79,15 +64,15 @@ export default function Help() {
         })}
       </div>
 
-      <Card className="bg-surface flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h4 className="text-section-title text-navy">Have a question not listed here?</h4>
+          <h4 className="text-section-title text-navy">{t('help_cta_title')}</h4>
           <p className="text-xs text-muted mt-0.5">
-            Adjust notification preferences in Settings or view your Dashboard for personalized insights.
+            {t('help_cta_sub')}
           </p>
         </div>
         <Link to="/dashboard">
-          <Button variant="secondary" size="sm">Return to Dashboard →</Button>
+          <Button variant="secondary" size="sm">{t('help_return_dash')}</Button>
         </Link>
       </Card>
     </div>

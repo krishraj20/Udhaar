@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import Modal from './Modal';
 import Input from './Input';
 import Button from './Button';
@@ -12,16 +13,11 @@ function getLocalTodayStr() {
   return `${y}-${m}-${day}`;
 }
 
-const categories = [
-  { id: 'stock', label: 'Stock / Goods' },
-  { id: 'transport', label: 'Transport / Fuel' },
-  { id: 'rent', label: 'Stall Rent / Electricity' },
-  { id: 'wages', label: 'Helper Wages' },
-  { id: 'other', label: 'Other Expenses' },
-];
+const categoryIds = ['stock', 'transport', 'rent', 'wages', 'other'];
 
 export default function AddSaleModal({ isOpen, onClose, onSaved }) {
   const { token } = useAuth();
+  const { t } = useLanguage();
   const todayStr = getLocalTodayStr();
 
   const [entryDate, setEntryDate] = useState(todayStr);
@@ -46,11 +42,11 @@ export default function AddSaleModal({ isOpen, onClose, onSaved }) {
     const numExpense = parseFloat(expenseAmount) || 0;
 
     if (isNaN(numSales) || numSales < 0) {
-      setError('Please enter a valid sales amount.');
+      setError(t('sales_err_valid'));
       return;
     }
     if (numExpense < 0) {
-      setError('Expense amount cannot be negative.');
+      setError(t('sales_err_neg'));
       return;
     }
 
@@ -73,7 +69,7 @@ export default function AddSaleModal({ isOpen, onClose, onSaved }) {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to save entry.');
+        throw new Error(data.error || t('common_unable_connect'));
       }
 
       setSalesAmount('');
@@ -94,19 +90,19 @@ export default function AddSaleModal({ isOpen, onClose, onSaved }) {
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Add Today's Sales"
-      subtitle="Log total sales and expenses. Saving updates that date's ledger automatically."
+      title={t('sale_modal_title')}
+      subtitle={t('sale_modal_sub')}
       size="lg"
     >
       {error && (
-        <div className="mb-4 p-3 rounded-btn bg-red/8 border border-red/20 text-red text-sm font-medium">
+        <div className="mb-4 p-3 rounded-lg bg-[var(--cb-down-soft)] border border-red/20 text-red text-sm font-medium">
           {error}
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input
-          label="Entry Date"
+          label={t('sales_entry_date')}
           type="date"
           required
           value={entryDate}
@@ -115,7 +111,7 @@ export default function AddSaleModal({ isOpen, onClose, onSaved }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input
-            label="Total Daily Sales (₹)"
+            label={t('sales_total_daily')}
             type="number"
             step="0.01"
             min="0"
@@ -123,54 +119,54 @@ export default function AddSaleModal({ isOpen, onClose, onSaved }) {
             value={salesAmount}
             onChange={(e) => setSalesAmount(e.target.value)}
             placeholder="0.00"
-            hint="Cash + UPI + receipts collected"
+            hint={t('sale_sales_hint')}
             className="tabular-nums font-semibold"
           />
           <Input
-            label="Daily Expenses (₹)"
+            label={t('sales_daily_expenses')}
             type="number"
             step="0.01"
             min="0"
             value={expenseAmount}
             onChange={(e) => setExpenseAmount(e.target.value)}
             placeholder="0.00"
-            hint="Stock, transport, stall rent"
+            hint={t('sale_exp_hint')}
             className="tabular-nums"
           />
         </div>
 
         <div>
           <label className="block text-sm font-medium text-navy mb-2">
-            Expense Category
+            {t('sale_category')}
           </label>
           <div className="flex flex-wrap gap-2">
-            {categories.map((c) => (
+            {categoryIds.map((catId) => (
               <button
-                key={c.id}
+                key={catId}
                 type="button"
-                onClick={() => setExpenseCategory(c.id)}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
-                  expenseCategory === c.id
-                    ? 'bg-indigo-tint text-indigo border-indigo/30'
-                    : 'bg-white text-muted border-border hover:border-navy/30'
+                onClick={() => setExpenseCategory(catId)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                  expenseCategory === catId
+                    ? 'bg-[var(--cb-pill)] border-[var(--cb-pill)] text-[var(--cb-on-pill)]'
+                    : 'bg-[var(--cb-surface)] border-[var(--cb-line)] text-muted hover:text-navy'
                 }`}
               >
-                {c.label}
+                {t(`cat_${catId}`)}
               </button>
             ))}
           </div>
         </div>
 
         <Input
-          label="Note (optional)"
+          label={t('sales_note_optional')}
           type="text"
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="e.g. Wholesale market restock"
+          placeholder={t('sales_note_placeholder')}
         />
 
-        <div className="p-3.5 rounded-btn bg-surface border border-border flex items-center justify-between">
-          <span className="text-sm text-muted font-medium">Estimated Net Profit</span>
+        <div className="p-3.5 rounded-lg border border-[var(--cb-line)] bg-[var(--cb-surface-2)] flex items-center justify-between">
+          <span className="text-sm text-muted font-medium">{t('sale_est_profit')}</span>
           <span
             className={`text-lg font-semibold tabular-nums ${
               liveProfit >= 0 ? 'text-green' : 'text-red'
@@ -182,10 +178,10 @@ export default function AddSaleModal({ isOpen, onClose, onSaved }) {
 
         <div className="pt-2 flex items-center justify-end gap-3">
           <Button variant="secondary" size="sm" type="button" onClick={onClose}>
-            Cancel
+            {t('common_cancel')}
           </Button>
           <Button variant="primary" size="md" type="submit" disabled={submitting}>
-            {submitting ? 'Saving Entry…' : 'Save Daily Entry'}
+            {submitting ? t('sales_saving_entry') : t('sales_save_entry')}
           </Button>
         </div>
       </form>

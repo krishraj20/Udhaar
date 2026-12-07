@@ -1,12 +1,12 @@
 import React from 'react';
 
 function SkeletonBlock({ className = '' }) {
-  return <div className={`animate-pulse rounded bg-surface ${className}`} />;
+  return <div className={`animate-pulse rounded-full bg-[var(--cb-line-2)] ${className}`} />;
 }
 
 function CardSkeleton() {
   return (
-    <div className="bg-white border border-border rounded-card p-6 space-y-3">
+    <div className="cb-pane p-6 space-y-3">
       <SkeletonBlock className="h-4 w-1/3" />
       <SkeletonBlock className="h-5 w-2/3" />
       <SkeletonBlock className="h-4 w-1/2" />
@@ -16,28 +16,28 @@ function CardSkeleton() {
 
 function StatSkeleton() {
   return (
-    <div className="bg-white border border-border rounded-card p-5 flex items-start justify-between">
-      <div className="space-y-2 flex-1">
+    <div className="cb-pane p-5 flex items-start justify-between">
+      <div className="space-y-2.5 flex-1">
         <SkeletonBlock className="h-3 w-20" />
         <SkeletonBlock className="h-7 w-24" />
         <SkeletonBlock className="h-3 w-16" />
       </div>
-      <SkeletonBlock className="h-10 w-10 rounded-full flex-shrink-0" />
+      <SkeletonBlock className="h-10 w-10 rounded-full shrink-0" />
     </div>
   );
 }
 
 function TableSkeleton() {
   return (
-    <div className="bg-white border border-border rounded-card overflow-hidden">
-      <div className="bg-surface px-4 py-3 flex gap-6">
+    <div className="cb-pane overflow-hidden">
+      <div className="bg-[var(--cb-surface-2)] px-4 py-3 flex gap-6 border-b border-[var(--cb-line)]">
         <SkeletonBlock className="h-3 w-24" />
         <SkeletonBlock className="h-3 w-32" />
         <SkeletonBlock className="h-3 w-20" />
         <SkeletonBlock className="h-3 w-16" />
       </div>
       {Array.from({ length: 5 }).map((_, i) => (
-        <div key={i} className="px-4 py-3 flex gap-6 border-t border-border">
+        <div key={i} className="px-4 py-3.5 flex gap-6 border-t border-[var(--cb-line)]">
           <SkeletonBlock className="h-4 w-24" />
           <SkeletonBlock className="h-4 w-32" />
           <SkeletonBlock className="h-4 w-20" />
@@ -50,12 +50,12 @@ function TableSkeleton() {
 
 function BannerSkeleton() {
   return (
-    <div className="bg-white border border-border rounded-card p-6 space-y-4">
+    <div className="cb-pane p-6 space-y-4">
       <SkeletonBlock className="h-6 w-1/3" />
       <SkeletonBlock className="h-4 w-2/3" />
       <div className="flex gap-3">
-        <SkeletonBlock className="h-9 w-28 rounded-btn" />
-        <SkeletonBlock className="h-9 w-28 rounded-btn" />
+        <SkeletonBlock className="h-9 w-28" />
+        <SkeletonBlock className="h-9 w-28" />
       </div>
     </div>
   );

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
+import { useLanguage } from '../context/LanguageContext';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
 import Button from './Button';
@@ -12,17 +13,13 @@ import PaidStampToast from './PaidStampToast';
 
 function PublicHeader() {
   const { isAuthenticated } = useAuth();
-  const { i18n } = useTranslation();
+  const { theme, toggleTheme } = useTheme();
+  const { language, setLanguage, t } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const currentLang = (i18n.language || 'en').startsWith('hi') ? 'hi' : 'en';
-
-  const switchLang = (lang) => {
-    i18n.changeLanguage(lang);
-    localStorage.setItem('vlt_lang', lang);
-  };
+  const currentLang = language === 'hi' ? 'hi' : 'en';
 
   const scrollToSection = (sectionId) => {
     setDrawerOpen(false);
@@ -37,54 +34,69 @@ function PublicHeader() {
   };
 
   const navItems = [
-    { id: 'features', label: 'Features' },
-    { id: 'how-it-works', label: 'How it works' },
-    { id: 'faq', label: 'FAQ' },
+    { id: 'features', label: t('public_features') },
+    { id: 'how-it-works', label: t('public_how_it_works') },
+    { id: 'faq', label: t('public_faq') },
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-border">
-      <div className="max-w-6xl mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+    <header className="sticky top-0 z-40 bg-[var(--cb-surface)] border-b border-[var(--cb-line)]">
+      <div className="max-w-7xl mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         <Link
           to="/"
           onClick={() => setDrawerOpen(false)}
-          className="flex items-center gap-2.5 text-navy font-semibold tracking-tight text-base shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo/40 rounded-btn"
+          className="text-navy font-semibold tracking-tight text-base shrink-0"
         >
-          <span className="w-8 h-8 rounded-btn bg-indigo flex items-center justify-center text-white font-bold text-sm shadow-sm">
-            V
-          </span>
-          <span>VendorLoan</span>
+          {t('app_name')}
         </Link>
 
-        <nav className="hidden md:flex items-center gap-1" aria-label="Public Navigation">
+        <nav className="hidden md:flex items-center gap-6" aria-label="Public Navigation">
           {navItems.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => scrollToSection(item.id)}
-              className="px-3 py-1.5 rounded-btn text-sm font-medium text-muted hover:text-navy hover:bg-surface transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo/40"
+              className="text-sm font-medium text-muted hover:text-navy transition-colors"
             >
               {item.label}
             </button>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="hidden sm:flex items-center rounded-btn border border-border p-0.5 bg-surface text-xs font-medium">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={(e) => toggleTheme(e.currentTarget)}
+            aria-label={theme === 'dark' ? t('header_switch_to_light') : t('header_switch_to_dark')}
+            className="hidden sm:grid h-8 w-8 place-items-center rounded-lg border border-[var(--cb-line)] bg-[var(--cb-surface)] text-muted hover:text-navy transition-colors"
+          >
+            {theme === 'dark' ? (
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+            ) : (
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+            )}
+          </button>
+
+          <div className="hidden sm:flex items-center rounded-md border border-[var(--cb-line)] cb-well p-0.5 text-xs font-medium">
             <button
               type="button"
-              onClick={() => switchLang('en')}
-              className={`px-2 py-0.5 rounded-[6px] transition-colors ${
-                currentLang === 'en' ? 'bg-white text-indigo font-semibold shadow-sm' : 'text-muted hover:text-navy'
+              onClick={() => setLanguage('en')}
+              className={`px-2 py-1 rounded transition-colors ${
+                currentLang === 'en' ? 'bg-[var(--cb-surface)] text-navy shadow-sm font-semibold' : 'text-muted hover:text-navy'
               }`}
             >
               EN
             </button>
             <button
               type="button"
-              onClick={() => switchLang('hi')}
-              className={`px-2 py-0.5 rounded-[6px] transition-colors ${
-                currentLang === 'hi' ? 'bg-white text-indigo font-semibold shadow-sm' : 'text-muted hover:text-navy'
+              onClick={() => setLanguage('hi')}
+              className={`px-2 py-1 rounded transition-colors ${
+                currentLang === 'hi' ? 'bg-[var(--cb-surface)] text-navy shadow-sm font-semibold' : 'text-muted hover:text-navy'
               }`}
             >
               हिं
@@ -93,15 +105,15 @@ function PublicHeader() {
 
           {isAuthenticated ? (
             <Link to="/dashboard">
-              <Button variant="primary" size="sm">Dashboard →</Button>
+              <Button variant="primary" size="sm">{t('nav_dashboard')} →</Button>
             </Link>
           ) : (
             <>
               <Link to="/login" className="hidden sm:inline-flex">
-                <Button variant="ghost" size="sm">Login</Button>
+                <Button variant="secondary" size="sm">{t('nav_login')}</Button>
               </Link>
               <Link to="/register">
-                <Button variant="primary" size="sm">Get started</Button>
+                <Button variant="primary" size="sm">{t('nav_register')}</Button>
               </Link>
             </>
           )}
@@ -109,9 +121,9 @@ function PublicHeader() {
           <button
             type="button"
             onClick={() => setDrawerOpen((prev) => !prev)}
-            aria-label={drawerOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label={t('common_close')}
             aria-expanded={drawerOpen}
-            className="md:hidden p-2 rounded-btn border border-border text-navy hover:bg-surface transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo/40"
+            className="md:hidden p-2 rounded-lg border border-[var(--cb-line)] bg-[var(--cb-surface)] text-navy"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               {drawerOpen ? (
@@ -131,47 +143,56 @@ function PublicHeader() {
         </div>
       </div>
 
-      {/* Mobile Drawer (360px safe) */}
+      {/* Mobile Drawer */}
       {drawerOpen && (
-        <div className="md:hidden border-t border-border bg-white px-4 py-4 space-y-2 animate-fade-in">
+        <div className="md:hidden border-t border-[var(--cb-line)] bg-[var(--cb-surface)] px-4 py-3 space-y-2 animate-slide-down">
           <div className="flex flex-col gap-1">
             {navItems.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => scrollToSection(item.id)}
-                className="w-full text-left px-3 py-2 rounded-btn text-sm font-medium text-navy hover:bg-surface transition-colors"
+                className="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-navy hover:bg-[var(--cb-well)] transition-colors"
               >
                 {item.label}
               </button>
             ))}
           </div>
 
-          <div className="pt-2 border-t border-border flex items-center justify-between gap-2">
-            <div className="flex items-center rounded-btn border border-border p-0.5 bg-surface text-xs font-medium">
+          <div className="pt-2 border-t border-[var(--cb-line)] flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div className="flex items-center rounded-md border border-[var(--cb-line)] cb-well p-0.5 text-xs font-medium">
+                <button
+                  type="button"
+                  onClick={() => setLanguage('en')}
+                  className={`px-2 py-1 rounded transition-colors ${
+                    currentLang === 'en' ? 'bg-[var(--cb-surface)] text-navy shadow-sm font-semibold' : 'text-muted hover:text-navy'
+                  }`}
+                >
+                  EN
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLanguage('hi')}
+                  className={`px-2 py-1 rounded transition-colors ${
+                    currentLang === 'hi' ? 'bg-[var(--cb-surface)] text-navy shadow-sm font-semibold' : 'text-muted hover:text-navy'
+                  }`}
+                >
+                  हिं
+                </button>
+              </div>
               <button
                 type="button"
-                onClick={() => switchLang('en')}
-                className={`px-2.5 py-1 rounded-[6px] transition-colors ${
-                  currentLang === 'en' ? 'bg-white text-indigo font-semibold shadow-sm' : 'text-muted hover:text-navy'
-                }`}
+                onClick={(e) => toggleTheme(e.currentTarget)}
+                className="px-2.5 py-1 rounded-md border border-[var(--cb-line)] text-xs font-medium text-navy"
               >
-                EN
-              </button>
-              <button
-                type="button"
-                onClick={() => switchLang('hi')}
-                className={`px-2.5 py-1 rounded-[6px] transition-colors ${
-                  currentLang === 'hi' ? 'bg-white text-indigo font-semibold shadow-sm' : 'text-muted hover:text-navy'
-                }`}
-              >
-                हिं
+                {theme === 'dark' ? t('header_light_theme') : t('header_dark_theme')}
               </button>
             </div>
 
             {!isAuthenticated && (
               <Link to="/login" onClick={() => setDrawerOpen(false)}>
-                <Button variant="secondary" size="sm">Login</Button>
+                <Button variant="secondary" size="sm">{t('nav_login')}</Button>
               </Link>
             )}
           </div>
@@ -182,58 +203,56 @@ function PublicHeader() {
 }
 
 function PublicFooter() {
+  const { t } = useLanguage();
   return (
-    <footer className="border-t border-border bg-surface/60">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <footer className="border-t border-[var(--cb-line)] bg-[var(--cb-surface)] mt-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
           <div>
-            <Link to="/" className="inline-flex items-center gap-2 text-navy font-semibold tracking-tight text-base">
-              <span className="w-7 h-7 rounded-btn bg-indigo flex items-center justify-center text-white font-bold text-xs shadow-sm">
-                V
-              </span>
-              <span>VendorLoan</span>
+            <Link to="/" className="text-navy font-semibold tracking-tight text-base">
+              {t('app_name')}
             </Link>
-            <p className="mt-3 text-xs text-muted leading-relaxed max-w-xs">
-              Simple micro-loan schedules, daily sales cashbook, and early missed-payment insights for small vendors and shop owners.
+            <p className="mt-2.5 text-xs text-muted leading-relaxed max-w-xs">
+              {t('public_footer_tagline')}
             </p>
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold text-navy uppercase tracking-wider mb-3">Product</h3>
+            <h3 className="text-xs font-semibold text-navy uppercase tracking-wider mb-3">{t('public_footer_product')}</h3>
             <ul className="space-y-2 text-xs text-muted">
               <li>
-                <Link to="/#features" className="hover:text-navy transition-colors">Features</Link>
+                <Link to="/#features" className="hover:text-navy transition-colors">{t('public_features')}</Link>
               </li>
               <li>
-                <Link to="/#how-it-works" className="hover:text-navy transition-colors">How it works</Link>
+                <Link to="/#how-it-works" className="hover:text-navy transition-colors">{t('public_how_it_works')}</Link>
               </li>
               <li>
-                <Link to="/#faq" className="hover:text-navy transition-colors">FAQ</Link>
+                <Link to="/#faq" className="hover:text-navy transition-colors">{t('public_faq')}</Link>
               </li>
               <li>
-                <Link to="/help" className="hover:text-navy transition-colors">Help guide</Link>
+                <Link to="/help" className="hover:text-navy transition-colors">{t('public_footer_help')}</Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold text-navy uppercase tracking-wider mb-3">Account</h3>
+            <h3 className="text-xs font-semibold text-navy uppercase tracking-wider mb-3">{t('public_footer_account')}</h3>
             <ul className="space-y-2 text-xs text-muted">
               <li>
-                <Link to="/login" className="hover:text-navy transition-colors">Login</Link>
+                <Link to="/login" className="hover:text-navy transition-colors">{t('nav_login')}</Link>
               </li>
               <li>
-                <Link to="/register" className="hover:text-navy transition-colors">Get started</Link>
+                <Link to="/register" className="hover:text-navy transition-colors">{t('nav_register')}</Link>
               </li>
               <li>
-                <Link to="/design-preview" className="hover:text-navy transition-colors">UI components</Link>
+                <Link to="/design-preview" className="hover:text-navy transition-colors">{t('public_footer_ui')}</Link>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-8 pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
-          <p>© {new Date().getFullYear()} VendorLoan Tracker. Built for independent shopkeepers and micro-vendors.</p>
+        <div className="mt-8 pt-5 border-t border-[var(--cb-line)] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
+          <p>{t('public_footer_copyright', { year: new Date().getFullYear() })}</p>
           <p>English · हिन्दी</p>
         </div>
       </div>
@@ -241,13 +260,10 @@ function PublicFooter() {
   );
 }
 
-/**
- * Root layout shell:
- * - Authenticated app routes -> Fixed left Sidebar (desktop) + collapsible TopBar + global "+ New" modals
- * - Public / unauthenticated pages -> Clean minimal fintech PublicHeader
- */
 export default function Layout() {
   const { isAuthenticated } = useAuth();
+  const { theme, palette } = useTheme();
+  const { t } = useLanguage();
   const location = useLocation();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -261,14 +277,18 @@ export default function Layout() {
   const isLandingPage = location.pathname === '/';
   const useAppShell = isAuthenticated && !isAuthOnlyPage && !isLandingPage;
 
-  const notifyBanner = (msg) => {
-    setActionBanner(msg);
+  const notifyBanner = (msgKey) => {
+    setActionBanner(t(msgKey));
     setTimeout(() => setActionBanner(''), 3500);
   };
 
   if (!useAppShell) {
     return (
-      <div className={`min-h-screen flex flex-col text-navy ${isAuthOnlyPage ? 'bg-surface' : 'bg-white'}`}>
+      <div
+        data-theme={theme}
+        data-palette={palette}
+        className="cb min-h-screen flex flex-col w-full min-w-0 bg-[var(--cb-bg)] text-navy"
+      >
         <PublicHeader />
         <main
           className={
@@ -285,40 +305,44 @@ export default function Layout() {
   }
 
   return (
-    <div className="min-h-screen bg-surface/40 text-navy flex flex-col">
-      <Sidebar mobileOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
+    <div
+      data-theme={theme}
+      data-palette={palette}
+      className="cb min-h-screen flex flex-col w-full min-w-0 bg-[var(--cb-bg)] text-navy"
+    >
+      <TopBar
+        onOpenAddLoan={() => setShowAddLoanModal(true)}
+        onOpenRecordPayment={() => setShowPaymentModal(true)}
+        onOpenAddSale={() => setShowSaleModal(true)}
+      />
 
-      <div className="lg:pl-64 flex-1 flex flex-col min-w-0">
-        <TopBar
-          onMenuClick={() => setMobileMenuOpen(true)}
-          onOpenAddLoan={() => setShowAddLoanModal(true)}
-          onOpenRecordPayment={() => setShowPaymentModal(true)}
-          onOpenAddSale={() => setShowSaleModal(true)}
-        />
-
-        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-          {actionBanner && (
-            <div className="mb-5 p-3 rounded-btn bg-green/10 border border-green/20 text-green text-sm font-medium animate-fade-in">
-              {actionBanner}
-            </div>
-          )}
-          <Outlet />
-        </main>
-
-        <footer className="border-t border-border py-5 px-4 sm:px-6 lg:px-8 text-center sm:text-left text-xs text-muted flex flex-col sm:flex-row items-center justify-between gap-2 max-w-6xl w-full mx-auto">
-          <span>© {new Date().getFullYear()} VendorLoan Tracker</span>
-          <div className="flex items-center gap-4">
-            <Link to="/help" className="hover:text-navy transition-colors">Help & FAQ</Link>
-            <Link to="/design-preview" className="hover:text-navy transition-colors">Design System</Link>
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-10">
+        {actionBanner && (
+          <div
+            className="mb-5 px-4 py-2.5 rounded-lg border text-sm font-medium animate-fade-in inline-flex items-center gap-2"
+            style={{
+              background: 'var(--cb-up-soft)',
+              color: 'var(--cb-up)',
+              borderColor: 'rgba(21, 128, 61, 0.25)',
+            }}
+          >
+            <span>✓</span>
+            <span>{actionBanner}</span>
           </div>
-        </footer>
-      </div>
+        )}
+        <Outlet />
+      </main>
 
-      {/* Global "+ New" Quick Action Modals */}
+      <Sidebar
+        mobileOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        onToggleMobile={() => setMobileMenuOpen((prev) => !prev)}
+      />
+
       <AddLoanModal
         isOpen={showAddLoanModal}
         onClose={() => setShowAddLoanModal(false)}
-        onCreated={() => notifyBanner('New micro-loan added and schedule generated.')}
+        onCreated={() => notifyBanner('banner_loan_created')}
       />
 
       <RecordPaymentModal
@@ -330,7 +354,7 @@ export default function Layout() {
       <AddSaleModal
         isOpen={showSaleModal}
         onClose={() => setShowSaleModal(false)}
-        onSaved={() => notifyBanner("Today's sales entry recorded successfully.")}
+        onSaved={() => notifyBanner('banner_sale_saved')}
       />
 
       {paymentToast && (

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import PageHeader from '../components/PageHeader';
 import Card from '../components/Card';
 import StatCard from '../components/StatCard';
@@ -14,6 +15,7 @@ import PaymentsHistoryPanel from '../components/PaymentsHistoryPanel';
 
 export default function Loans() {
   const { token } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   const [loans, setLoans] = useState([]);
@@ -30,7 +32,7 @@ export default function Loans() {
       const res = await fetch('/api/loans', {
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) throw new Error('Failed to load loans');
+      if (!res.ok) throw new Error(t('loans_load_err'));
       const data = await res.json();
       setLoans(data.loans || []);
       hasLoaded.current = true;
@@ -39,7 +41,7 @@ export default function Loans() {
     } finally {
       setLoading(false);
     }
-  }, [token]);
+  }, [token, t]);
 
   useEffect(() => {
     fetchLoans();
@@ -52,22 +54,25 @@ export default function Loans() {
   const totalBalance = loans.reduce((sum, l) => sum + (parseFloat(l.balance) || 0), 0);
   const activeLoansCount = loans.filter((l) => l.status === 'active' || l.status === 'overdue').length;
 
+  const getLenderLabel = (type) => t(`lender_${type}`) || type;
+  const getInterestShort = (type) => t(`interest_${type}_short`) || type;
+
   const loanColumns = [
     {
       key: 'lender_name',
-      label: 'Lender',
+      label: t('loans_col_lender'),
       render: (val, row) => (
         <div>
           <span className="font-semibold text-navy block">{val}</span>
-          <span className="text-xs text-muted uppercase">
-            {row.lender_type} · {row.interest_rate}% {row.interest_type}
+          <span className="text-xs text-muted">
+            {getLenderLabel(row.lender_type)} · {row.interest_rate}% {getInterestShort(row.interest_type)}
           </span>
         </div>
       ),
     },
     {
       key: 'principal',
-      label: 'Amount',
+      label: t('loans_col_amount'),
       align: 'right',
       render: (val) => (
         <span className="font-medium text-navy tabular-nums">
@@ -77,7 +82,7 @@ export default function Loans() {
     },
     {
       key: 'balance',
-      label: 'Balance',
+      label: t('loans_col_balance'),
       align: 'right',
       render: (val) => (
         <span className={`font-semibold tabular-nums ${val > 0 ? 'text-navy' : 'text-green'}`}>
@@ -87,7 +92,7 @@ export default function Loans() {
     },
     {
       key: 'next_due_date',
-      label: 'Next due',
+      label: t('loans_col_next_due'),
       render: (val, row) =>
         val ? (
           <div>
@@ -97,12 +102,12 @@ export default function Loans() {
             </span>
           </div>
         ) : (
-          <span className="text-xs text-green font-medium">Settled</span>
+          <span className="text-xs text-green font-medium">{t('loans_settled')}</span>
         ),
     },
     {
       key: 'status',
-      label: 'Status',
+      label: t('loans_col_status'),
       render: (val, row) => {
         const displayStatus =
           val === 'active' && row.next_due_status === 'overdue' ? 'overdue' : val;
@@ -111,7 +116,7 @@ export default function Loans() {
     },
     {
       key: 'progress_percent',
-      label: 'Progress',
+      label: t('loans_col_progress'),
       render: (val, row) => (
         <div className="min-w-[110px]">
           <div className="flex items-center justify-between text-xs text-muted mb-1">
@@ -120,10 +125,10 @@ export default function Loans() {
             </span>
             <span className="font-medium text-navy tabular-nums">{val}%</span>
           </div>
-          <div className="w-full h-1.5 bg-surface rounded-full border border-border overflow-hidden">
+          <div className="w-full h-1.5 cb-well rounded-full overflow-hidden">
             <div
-              className="h-full bg-indigo rounded-full transition-all"
-              style={{ width: `${val || 0}%` }}
+              className="h-full rounded-full transition-all"
+              style={{ width: `${val || 0}%`, background: 'var(--cb-primary)' }}
             />
           </div>
         </div>
@@ -136,19 +141,19 @@ export default function Loans() {
       {loans.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <StatCard
-            label="Active Loans"
+            label={t('loans_active_loans')}
             value={activeLoansCount}
-            sub={`${loans.length} total recorded`}
+            sub={t('loans_total_recorded', { count: loans.length })}
           />
           <StatCard
-            label="Total Borrowed"
+            label={t('loans_total_borrowed')}
             value={`₹${totalPrincipal.toLocaleString('en-IN')}`}
-            sub="Principal sum"
+            sub={t('loans_principal_sum')}
           />
           <StatCard
-            label="Outstanding Balance"
+            label={t('loans_outstanding_balance')}
             value={`₹${totalBalance.toLocaleString('en-IN')}`}
-            sub="Remaining payable"
+            sub={t('loans_remaining_payable')}
           />
         </div>
       )}
@@ -156,7 +161,7 @@ export default function Loans() {
       {loading && loans.length === 0 && <LoadingSkeleton variant="table" count={1} />}
 
       {error && (
-        <div className="p-4 rounded-btn bg-red/8 border border-red/20 text-red text-sm font-medium">
+        <div className="p-4 rounded-lg bg-[var(--cb-down-soft)] border border-red/20 text-red text-sm font-medium">
           {error}
         </div>
       )}
@@ -164,9 +169,9 @@ export default function Loans() {
       {!loading && !error && loans.length === 0 && (
         <Card>
           <EmptyState
-            title="No micro-loans yet"
-            message="Add your first loan from a bank, SHG, MFI, or moneylender to automatically generate a repayment schedule."
-            actionLabel="Add loan"
+            title={t('loans_empty_title')}
+            message={t('loans_empty_msg')}
+            actionLabel={t('loans_add_btn')}
             onAction={() => setShowAddModal(true)}
           />
         </Card>
@@ -184,20 +189,20 @@ export default function Loans() {
 
   const tabs = [
     {
-      label: `Loans (${loans.length})`,
+      label: t('loans_tab_loans', { count: loans.length }),
       content: loansTabContent,
     },
     {
-      label: 'All payments',
+      label: t('loans_tab_all_payments'),
       content: <PaymentsHistoryPanel onPaymentsChanged={fetchLoans} />,
     },
   ];
 
   return (
-    <div className="space-y-6 pb-8 animate-fade-in">
+    <div className="space-y-5 pb-8 animate-fade-in">
       <PageHeader
-        title="Loans"
-        subtitle="Manage active micro-loans, lender terms, schedules, and all payment receipts."
+        title={t('loans_title')}
+        subtitle={t('loans_subtitle')}
       />
 
       <Tabs tabs={tabs} />

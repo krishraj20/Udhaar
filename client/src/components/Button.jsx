@@ -1,38 +1,31 @@
 import { forwardRef } from 'react';
 
 const variants = {
-  primary:
-    'bg-indigo text-white hover:bg-indigo-hover shadow-sm hover:shadow-md hover:-translate-y-px',
-  secondary:
-    'bg-white text-navy border border-border hover:border-navy/30 hover:shadow-sm hover:-translate-y-px',
+  primary: 'cb-btn cb-btn-ink',
+  secondary: 'cb-btn',
   danger:
-    'bg-red text-white hover:bg-red/90 shadow-sm hover:shadow-md hover:-translate-y-px',
-  ghost:
-    'bg-transparent text-muted hover:text-navy hover:bg-surface',
+    'inline-flex items-center justify-center gap-2 rounded-lg font-medium whitespace-nowrap bg-red text-white hover:opacity-90 transition-colors duration-150',
+  ghost: 'cb-btn cb-btn-ghost',
 };
 
 const sizes = {
-  sm: 'px-3 py-1.5 text-[13px]',
-  md: 'px-4 py-2 text-sm',
-  lg: 'px-5 py-2.5 text-base',
+  sm: 'h-[34px] px-3 text-[13px]',
+  md: 'h-9 px-4 text-sm',
+  lg: 'h-10 px-5 text-sm',
 };
 
 const Button = forwardRef(function Button(
   { variant = 'primary', size = 'md', className = '', children, disabled, ...props },
-  ref,
+  ref
 ) {
   const base =
-    'inline-flex items-center justify-center gap-2 rounded-btn ' +
-    'font-semibold normal-case transition-all duration-150 ' +
-    'disabled:opacity-50 disabled:pointer-events-none ' +
-    'focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo focus-visible:outline-offset-2 ' +
-    'select-none';
+    'normal-case select-none disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2';
 
   return (
     <button
       ref={ref}
       disabled={disabled}
-      className={`${base} ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`${base} ${variants[variant] || variants.primary} ${sizes[size] || sizes.md} ${className}`}
       {...props}
     >
       {children}

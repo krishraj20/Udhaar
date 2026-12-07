@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 
+/**
+ * Clean underline tabs separated by a subtle 1px bottom border.
+ */
 export default function Tabs({ tabs = [], defaultIndex = 0 }) {
   const [activeIndex, setActiveIndex] = useState(defaultIndex);
 
@@ -7,34 +10,34 @@ export default function Tabs({ tabs = [], defaultIndex = 0 }) {
 
   return (
     <div>
-      {/* Tab headers */}
-      <div className="flex overflow-x-auto border-b border-border" role="tablist">
-        {tabs.map((tab, index) => {
-          const isActive = index === activeIndex;
-          return (
-            <button
-              key={index}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => setActiveIndex(index)}
-              className={`
-                whitespace-nowrap shrink-0 px-4 py-2.5 text-sm font-medium transition-colors relative focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo/40
-                ${
+      <div className="cb-noscroll overflow-x-auto border-b border-[var(--cb-line)]">
+        <div
+          className="flex items-center gap-6 min-w-max"
+          role="tablist"
+        >
+          {tabs.map((tab, index) => {
+            const isActive = index === activeIndex;
+            return (
+              <button
+                key={index}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveIndex(index)}
+                className={`whitespace-nowrap shrink-0 py-2.5 px-0.5 text-sm border-b-2 -mb-px transition-colors duration-150 ${
                   isActive
-                    ? 'text-indigo border-b-2 border-indigo -mb-px'
-                    : 'text-muted hover:text-navy'
-                }
-              `}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
+                    ? 'border-[var(--cb-primary)] text-navy font-semibold'
+                    : 'border-transparent text-muted font-medium hover:text-navy hover:border-[var(--cb-line-2)]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Tab content */}
-      <div className="pt-4">{tabs[activeIndex]?.content}</div>
+      <div className="pt-5">{tabs[activeIndex]?.content}</div>
     </div>
   );
 }

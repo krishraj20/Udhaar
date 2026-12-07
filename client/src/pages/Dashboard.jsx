@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import PageHeader from '../components/PageHeader';
 import Card from '../components/Card';
 import StatCard from '../components/StatCard';
@@ -26,29 +27,24 @@ import {
 } from 'recharts';
 
 function CustomSalesTooltip({ active, payload, label }) {
+  const { t } = useLanguage();
   if (active && payload && payload.length) {
     const data = payload[0].payload;
     return (
-      <div className="bg-white p-3 border border-border rounded-card shadow-dropdown text-xs">
-        <p className="font-semibold text-navy mb-1.5">{label}</p>
+      <div className="rounded-lg bg-[var(--cb-pill)] text-[var(--cb-on-pill)] px-3.5 py-2.5 shadow-lg text-xs min-w-[160px]">
+        <p className="font-bold mb-1.5">{label}</p>
         <div className="space-y-1">
           <div className="flex items-center justify-between gap-4">
-            <span className="flex items-center gap-1.5 text-muted">
-              <span className="w-2 h-2 rounded-full bg-indigo inline-block" />
-              <span>Sales</span>
-            </span>
-            <span className="font-semibold text-navy tabular-nums">₹{data.sales?.toLocaleString('en-IN')}</span>
+            <span className="opacity-75">{t('dash_legend_sales')}</span>
+            <span className="font-semibold tabular-nums">₹{data.sales?.toLocaleString('en-IN')}</span>
           </div>
           <div className="flex items-center justify-between gap-4">
-            <span className="flex items-center gap-1.5 text-muted">
-              <span className="w-2 h-2 rounded-full bg-sage inline-block" />
-              <span>Expenses</span>
-            </span>
-            <span className="font-semibold text-navy tabular-nums">₹{data.expenses?.toLocaleString('en-IN')}</span>
+            <span className="opacity-75">{t('dash_legend_expenses')}</span>
+            <span className="font-semibold tabular-nums">₹{data.expenses?.toLocaleString('en-IN')}</span>
           </div>
-          <div className="flex items-center justify-between gap-4 border-t border-border pt-1 mt-1 font-semibold">
-            <span className="text-navy">Net Profit</span>
-            <span className={`tabular-nums ${data.profit >= 0 ? 'text-green' : 'text-red'}`}>
+          <div className="flex items-center justify-between gap-4 border-t border-white/15 pt-1 mt-1 font-semibold">
+            <span>{t('dash_tooltip_net_profit')}</span>
+            <span className="tabular-nums">
               ₹{data.profit?.toLocaleString('en-IN')}
             </span>
           </div>
@@ -63,17 +59,93 @@ function CustomDonutTooltip({ active, payload }) {
   if (active && payload && payload.length) {
     const item = payload[0];
     return (
-      <div className="bg-white p-2.5 border border-border rounded-card shadow-dropdown text-xs">
-        <p className="font-medium text-muted">{item.name}</p>
-        <p className="text-navy font-semibold tabular-nums mt-0.5">₹{Number(item.value).toLocaleString('en-IN')}</p>
+      <div className="rounded-lg bg-[var(--cb-pill)] text-[var(--cb-on-pill)] px-3 py-2 shadow-lg text-xs">
+        <p className="opacity-75">{item.name}</p>
+        <p className="font-semibold tabular-nums mt-0.5">₹{Number(item.value).toLocaleString('en-IN')}</p>
       </div>
     );
   }
   return null;
 }
 
+function MiniBarsTile() {
+  return (
+    <span className="flex h-[38px] items-end gap-[5px]" aria-hidden="true">
+      {[55, 76, 94].map((h, i) => (
+        <span
+          key={i}
+          className="w-[10px] rounded-sm"
+          style={{
+            height: `${h}%`,
+            background: i === 2 ? 'var(--cb-primary)' : 'var(--cb-c2)',
+          }}
+        />
+      ))}
+    </span>
+  );
+}
+
+function MiniSparkTile() {
+  return (
+    <svg viewBox="0 0 72 34" className="h-9 w-[72px]" aria-hidden="true">
+      <path
+        d="M4 26 L16 20 L28 22 L42 12 L54 14 L68 6"
+        fill="none"
+        stroke="var(--cb-c1)"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="68" cy="6" r="3" fill="var(--cb-surface)" stroke="var(--cb-c1)" strokeWidth="2.2" />
+    </svg>
+  );
+}
+
+function MiniRingTile({ pct }) {
+  const safe = Math.min(100, Math.max(0, Number(pct) || 0));
+  return (
+    <span className="relative h-11 w-11 shrink-0" aria-hidden="true">
+      <svg viewBox="0 0 44 44" className="h-full w-full -rotate-90">
+        <circle cx="22" cy="22" r="16" fill="none" strokeWidth="5" stroke="var(--cb-well)" />
+        <circle
+          cx="22"
+          cy="22"
+          r="16"
+          fill="none"
+          strokeWidth="5"
+          stroke="var(--cb-c3)"
+          strokeLinecap="round"
+          pathLength={100}
+          strokeDasharray={`${safe} 100`}
+        />
+      </svg>
+      <b className="absolute inset-0 grid place-items-center text-[10px] font-bold tabular-nums">
+        {`${safe}%`}
+      </b>
+    </span>
+  );
+}
+
+function MiniEqualiserTile() {
+  return (
+    <span className="flex h-[38px] items-end gap-[3px]" aria-hidden="true">
+      {[42, 60, 50, 74, 62, 85, 96].map((h, i) => (
+        <span
+          key={i}
+          className="w-[4.5px] rounded-sm"
+          style={{
+            height: `${h}%`,
+            background: i === 6 ? 'var(--cb-primary)' : 'var(--cb-c2)',
+          }}
+        />
+      ))}
+    </span>
+  );
+}
+
 export default function Dashboard() {
   const { token, user } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   const [dashboardData, setDashboardData] = useState(null);
@@ -101,7 +173,7 @@ export default function Dashboard() {
 
       const data = await dashRes.json();
       if (!dashRes.ok) {
-        throw new Error(data.error || 'Failed to load dashboard data.');
+        throw new Error(data.error || t('common_unable_connect'));
       }
       setDashboardData(data);
 
@@ -113,12 +185,12 @@ export default function Dashboard() {
       }
     } catch (err) {
       console.error('Dashboard load error:', err);
-      setError(err.message || 'Unable to connect to server.');
+      setError(err.message || t('common_unable_connect'));
     } finally {
       setLoading(false);
       setRiskLoading(false);
     }
-  }, [token]);
+  }, [token, t]);
 
   useEffect(() => {
     fetchDashboard();
@@ -139,9 +211,9 @@ export default function Dashboard() {
 
   if (loading && !dashboardData) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-5">
         <LoadingSkeleton variant="stat" count={4} />
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div className="lg:col-span-2">
             <LoadingSkeleton variant="card" count={1} />
           </div>
@@ -155,9 +227,9 @@ export default function Dashboard() {
     return (
       <div className="py-12">
         <EmptyState
-          title="Could Not Load Dashboard"
+          title={t('dash_load_error')}
           message={error}
-          actionLabel="Retry"
+          actionLabel={t('common_retry')}
           onAction={fetchDashboard}
         />
       </div>
@@ -230,99 +302,122 @@ export default function Dashboard() {
   const donutData =
     totalPayableCalc > 0
       ? [
-          { name: 'Repaid', value: stats.total_repaid || 0, color: '#9CAF88' },
-          { name: 'Remaining', value: stats.total_outstanding || 0, color: '#4F46E5' },
+          { name: t('dash_repaid'), value: stats.total_repaid || 0, color: 'var(--cb-c1)' },
+          { name: t('dash_remaining'), value: stats.total_outstanding || 0, color: 'var(--cb-c2)' },
         ]
-      : [{ name: 'No Active Debt', value: 1, color: '#E3E8EE' }];
+      : [{ name: t('dash_no_active_debt'), value: 1, color: 'var(--cb-line-2)' }];
+
+  const activeCount = stats.active_loans_count || 0;
+  const overdueCount = activeOverdueInstallments.length;
+
+  const formatActivity = (act) => {
+    if (act.type === 'payment') {
+      const lender = String(act.title || '').replace(/^Repayment to\s+/i, '');
+      const [rawModePart, rawRefPart] = String(act.subtitle || '').split('• Ref:');
+      const rawMode = (rawModePart || '').trim();
+      const modeKey = rawMode.toUpperCase() === 'UPI' ? 'mode_UPI' : `mode_${rawMode.toLowerCase()}`;
+      const localizedMode = t(modeKey) || rawMode;
+      const localizedSub = rawRefPart
+        ? `${localizedMode} · ${t('dash_act_ref', { ref: rawRefPart.trim() })}`
+        : localizedMode;
+      return {
+        title: t('dash_act_repayment_to', { lender }),
+        subtitle: localizedSub,
+      };
+    }
+    const netProfit = Math.round(((act.amount || 0) - (act.expense || 0)) * 100) / 100;
+    return {
+      title: t('dash_act_daily_sales'),
+      subtitle: t('dash_act_net_profit', { amount: netProfit.toLocaleString('en-IN') }),
+    };
+  };
 
   return (
-    <div className="space-y-6 pb-8 animate-fade-in">
+    <div className="space-y-4 pb-6 animate-fade-in">
       <PageHeader
-        title={`Welcome back, ${user?.name || 'Vendor'}`}
-        subtitle="Overview of your loan balances, upcoming dues, and business cashflow."
-      />
+        title={t('dash_welcome', { name: user?.name || t('header_vendor_fallback') })}
+        subtitle={t('dash_subtitle')}
+      >
+        <div
+          className="inline-flex h-8 items-center gap-2 rounded-md border border-[var(--cb-line)] bg-[var(--cb-surface)] px-3 text-xs font-medium text-navy"
+        >
+          <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'var(--cb-up)' }} aria-hidden="true" />
+          <span>{t('dash_active_loans_pill', { count: activeCount })}</span>
+        </div>
+      </PageHeader>
 
-      {/* 1. Row of 4 StatCards: Total outstanding, Next due, Overdue amount, This month's sales & profit */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
-          label="Total outstanding"
+          label={t('dash_total_outstanding')}
           value={`₹${(stats.total_outstanding || 0).toLocaleString('en-IN')}`}
-          sub={`${stats.active_loans_count || 0} active ${
-            stats.active_loans_count === 1 ? 'loan' : 'loans'
-          }`}
-          icon={
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <rect x="2" y="5" width="20" height="14" rx="2" />
-              <line x1="2" y1="10" x2="22" y2="10" />
-            </svg>
-          }
+          sub={t('dash_active_loan_sub', {
+            count: activeCount,
+            word: activeCount === 1 ? t('dash_loan_singular') : t('dash_loan_plural'),
+          })}
+          icon={<MiniBarsTile />}
+          actionLabel={t('dash_see_loans')}
+          onAction={() => navigate('/loans')}
         />
 
         <StatCard
-          label="Next due"
+          label={t('dash_next_due')}
           value={resolvedNextDue ? `₹${(resolvedNextDue.amount || 0).toLocaleString('en-IN')}` : '₹0'}
           sub={
             resolvedNextDue
               ? `${resolvedNextDue.due_date} · ${resolvedNextDue.lender_name}`
-              : 'No upcoming dues'
+              : t('dash_no_upcoming_dues')
           }
-          icon={
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <rect x="3" y="4" width="18" height="18" rx="2" />
-              <line x1="16" y1="2" x2="16" y2="6" />
-              <line x1="8" y1="2" x2="8" y2="6" />
-              <line x1="3" y1="10" x2="21" y2="10" />
-            </svg>
-          }
+          icon={<MiniSparkTile />}
+          actionLabel={resolvedNextDue ? t('dash_view_schedule') : t('dash_open_loans')}
+          onAction={() => navigate(resolvedNextDue ? `/loans/${resolvedNextDue.loan_id}` : '/loans')}
         />
 
         <StatCard
-          label="Overdue amount"
+          label={t('dash_overdue_amount')}
           value={`₹${Math.round(overdueTotal).toLocaleString('en-IN')}`}
           sub={
-            activeOverdueInstallments.length > 0
-              ? `${activeOverdueInstallments.length} overdue installment${
-                  activeOverdueInstallments.length === 1 ? '' : 's'
-                }`
-              : 'All dues on track'
+            overdueCount > 0
+              ? t('dash_overdue_inst_sub', {
+                  count: overdueCount,
+                  word: overdueCount === 1 ? t('common_installment') : t('common_installments'),
+                })
+              : t('dash_all_on_track')
           }
-          icon={
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
-          }
+          icon={<MiniRingTile pct={repaidPercent} />}
+          actionLabel={t('dash_see_insights')}
+          onAction={() => navigate('/insights')}
         />
 
         <StatCard
-          label="This month's sales & profit"
+          label={t('dash_month_sales_profit')}
           value={`₹${(monthSummary?.sales_total || 0).toLocaleString('en-IN')}`}
-          sub={`Profit: ₹${(monthSummary?.profit_total || 0).toLocaleString('en-IN')}`}
-          icon={
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <path d="M3 3v18h18" />
-              <path d="m19 9-5 5-4-4-3 3" />
-            </svg>
-          }
+          sub={t('dash_profit_sub', {
+            amount: (monthSummary?.profit_total || 0).toLocaleString('en-IN'),
+          })}
+          icon={<MiniEqualiserTile />}
+          actionLabel={t('dash_open_daily_sales')}
+          onAction={() => navigate('/sales')}
         />
       </div>
 
-      {/* 2. Conditional Overdue Alert Banner with "Record payment" action */}
-      {activeOverdueInstallments.length > 0 && (
-        <div className="p-5 bg-red/8 border border-red/20 rounded-card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      {overdueCount > 0 && (
+        <div
+          className="p-4 sm:p-5 rounded-xl border border-red/25 bg-[var(--cb-down-soft)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+        >
           <div className="flex items-start gap-3">
             <Badge status="overdue" lateDays={activeOverdueInstallments[0].late_days} className="shrink-0 mt-0.5" />
             <div>
-              <h3 className="text-sm font-semibold text-red">Overdue Payment Alert</h3>
+              <h3 className="text-sm font-semibold text-red">{t('dash_overdue_alert_title')}</h3>
               <p className="text-sm text-navy mt-0.5">
-                {activeOverdueInstallments.length} installment
-                {activeOverdueInstallments.length > 1 ? 's are' : ' is'} past due totaling{' '}
+                {overdueCount === 1
+                  ? t('dash_overdue_alert_single')
+                  : t('dash_overdue_alert_multi', { count: overdueCount })}{' '}
                 <strong className="tabular-nums text-red">
                   ₹{Math.round(overdueTotal).toLocaleString('en-IN')}
                 </strong>
-                . Oldest due is for <span className="font-medium">{activeOverdueInstallments[0].lender_name}</span> (
-                {activeOverdueInstallments[0].late_days}d late).
+                . {t('dash_overdue_oldest')}{' '}
+                <span className="font-semibold">{activeOverdueInstallments[0].lender_name}</span> (
+                {t('dash_late_suffix', { days: activeOverdueInstallments[0].late_days })}).
               </p>
             </div>
           </div>
@@ -332,29 +427,28 @@ export default function Dashboard() {
             onClick={() => handleOpenPayModal(activeOverdueInstallments[0].loan_id)}
             className="w-full sm:w-auto shrink-0"
           >
-            Record payment
+            {t('dash_record_payment')}
           </Button>
         </div>
       )}
 
-      {/* 3. Main Chart (Sales vs Expenses, Last 30 Days) beside Repayment Progress Chart */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <Card className="lg:col-span-2">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
             <div>
-              <h3 className="text-section-title text-navy">Sales vs. Expenses (Last 30 Days)</h3>
+              <h3 className="text-section-title text-navy">{t('dash_sales_vs_expenses')}</h3>
               <p className="text-xs text-muted mt-0.5">
-                Daily sales revenue and operating expenses over the past month.
+                {t('dash_sales_vs_expenses_sub')}
               </p>
             </div>
             <div className="flex items-center gap-4 text-xs font-medium shrink-0">
               <span className="flex items-center gap-1.5 text-muted">
-                <span className="w-2.5 h-2.5 rounded-full bg-indigo" />
-                Sales
+                <span className="w-2.5 h-2.5 rounded-sm" style={{ background: 'var(--cb-c1)' }} />
+                {t('dash_legend_sales')}
               </span>
               <span className="flex items-center gap-1.5 text-muted">
-                <span className="w-2.5 h-2.5 rounded-full bg-sage" />
-                Expenses
+                <span className="w-2.5 h-2.5 rounded-sm" style={{ background: 'var(--cb-c3)' }} />
+                {t('dash_legend_expenses')}
               </span>
             </div>
           </div>
@@ -366,25 +460,25 @@ export default function Dashboard() {
                 margin={{ top: 10, right: 10, left: -15, bottom: 0 }}
               >
                 <defs>
-                  <linearGradient id="indigoGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#4F46E5" stopOpacity={0.28} />
-                    <stop offset="95%" stopColor="#4F46E5" stopOpacity={0.02} />
+                  <linearGradient id="cbSalesGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" style={{ stopColor: 'var(--cb-c1)', stopOpacity: 0.25 }} />
+                    <stop offset="95%" style={{ stopColor: 'var(--cb-c1)', stopOpacity: 0.02 }} />
                   </linearGradient>
-                  <linearGradient id="sageGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#9CAF88" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#9CAF88" stopOpacity={0.02} />
+                  <linearGradient id="cbExpenseGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" style={{ stopColor: 'var(--cb-c3)', stopOpacity: 0.25 }} />
+                    <stop offset="95%" style={{ stopColor: 'var(--cb-c3)', stopOpacity: 0.02 }} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E3E8EE" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--cb-line)" vertical={false} />
                 <XAxis
                   dataKey="label"
-                  tick={{ fill: '#5B6B7F', fontSize: 11 }}
+                  tick={{ fill: 'var(--cb-faint)', fontSize: 11 }}
                   tickLine={false}
-                  axisLine={{ stroke: '#E3E8EE' }}
+                  axisLine={{ stroke: 'var(--cb-line-2)' }}
                   interval={4}
                 />
                 <YAxis
-                  tick={{ fill: '#5B6B7F', fontSize: 11 }}
+                  tick={{ fill: 'var(--cb-faint)', fontSize: 11 }}
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={(v) => (v >= 1000 ? `₹${(v / 1000).toFixed(0)}k` : `₹${v}`)}
@@ -393,18 +487,18 @@ export default function Dashboard() {
                 <Area
                   type="monotone"
                   dataKey="sales"
-                  name="Sales"
-                  stroke="#4F46E5"
-                  strokeWidth={2}
-                  fill="url(#indigoGradient)"
+                  name={t('dash_legend_sales')}
+                  stroke="var(--cb-c1)"
+                  strokeWidth={2.2}
+                  fill="url(#cbSalesGrad)"
                 />
                 <Area
                   type="monotone"
                   dataKey="expenses"
-                  name="Expenses"
-                  stroke="#9CAF88"
-                  strokeWidth={2}
-                  fill="url(#sageGradient)"
+                  name={t('dash_legend_expenses')}
+                  stroke="var(--cb-c3)"
+                  strokeWidth={2.2}
+                  fill="url(#cbExpenseGrad)"
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -413,9 +507,9 @@ export default function Dashboard() {
 
         <Card className="flex flex-col justify-between">
           <div>
-            <h3 className="text-section-title text-navy">Repayment Progress</h3>
+            <h3 className="text-section-title text-navy">{t('dash_repayment_progress')}</h3>
             <p className="text-xs text-muted mt-0.5 mb-3">
-              Total repaid vs remaining loan balance.
+              {t('dash_repayment_progress_sub')}
             </p>
           </div>
 
@@ -433,7 +527,12 @@ export default function Dashboard() {
                     dataKey="value"
                   >
                     {donutData.map((entry, index) => (
-                      <Cell key={`donut-cell-${index}`} fill={entry.color} stroke="#FFFFFF" strokeWidth={2} />
+                      <Cell
+                        key={`donut-cell-${index}`}
+                        fill={entry.color}
+                        stroke="var(--cb-surface)"
+                        strokeWidth={2}
+                      />
                     ))}
                   </Pie>
                   <Tooltip content={<CustomDonutTooltip />} />
@@ -441,25 +540,25 @@ export default function Dashboard() {
               </ResponsiveContainer>
             </div>
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-2xl font-semibold text-navy tabular-nums">{repaidPercent}%</span>
-              <span className="text-xs text-muted">Repaid</span>
+              <span className="text-3xl font-semibold text-navy tabular-nums">{`${repaidPercent}%`}</span>
+              <span className="text-xs text-muted">{t('dash_repaid')}</span>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 border-t border-border pt-3 text-xs">
-            <div className="text-center p-2.5 rounded-btn bg-surface">
+          <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-[var(--cb-line)] text-xs">
+            <div className="text-center p-2.5 rounded-lg border border-[var(--cb-line)] bg-[var(--cb-surface-2)]">
               <div className="flex items-center justify-center gap-1.5 text-muted">
-                <span className="w-2 h-2 rounded-full bg-sage" />
-                <span>Repaid</span>
+                <span className="w-2 h-2 rounded-full" style={{ background: 'var(--cb-c1)' }} />
+                <span>{t('dash_repaid')}</span>
               </div>
               <p className="font-semibold text-navy tabular-nums mt-0.5 text-sm">
                 ₹{(stats.total_repaid || 0).toLocaleString('en-IN')}
               </p>
             </div>
-            <div className="text-center p-2.5 rounded-btn bg-surface">
+            <div className="text-center p-2.5 rounded-lg border border-[var(--cb-line)] bg-[var(--cb-surface-2)]">
               <div className="flex items-center justify-center gap-1.5 text-muted">
-                <span className="w-2 h-2 rounded-full bg-indigo" />
-                <span>Remaining</span>
+                <span className="w-2 h-2 rounded-full" style={{ background: 'var(--cb-c2)' }} />
+                <span>{t('dash_remaining')}</span>
               </div>
               <p className="font-semibold text-navy tabular-nums mt-0.5 text-sm">
                 ₹{(stats.total_outstanding || 0).toLocaleString('en-IN')}
@@ -469,15 +568,16 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      {/* 4. Upcoming dues (next 7 days) & Recent activity lists */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card>
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-section-title text-navy">Upcoming dues (next 7 days)</h3>
-              <p className="text-xs text-muted mt-0.5">Installments due within the next week.</p>
+              <h3 className="text-section-title text-navy">{t('dash_upcoming_7d')}</h3>
+              <p className="text-xs text-muted mt-0.5">{t('dash_upcoming_7d_sub')}</p>
             </div>
-            <InfoChip color="amber">{upcoming_7_days?.length || 0} Scheduled</InfoChip>
+            <InfoChip color="amber">
+              {t('dash_scheduled_count', { count: upcoming_7_days?.length || 0 })}
+            </InfoChip>
           </div>
 
           {upcoming_7_days && upcoming_7_days.length > 0 ? (
@@ -486,7 +586,7 @@ export default function Dashboard() {
                 <div
                   key={item.id}
                   onClick={() => navigate(`/loans/${item.loan_id}`)}
-                  className="p-3.5 bg-surface/60 rounded-btn border border-border flex items-center justify-between gap-3 hover:border-indigo/30 transition-colors cursor-pointer"
+                  className="cb-row p-3.5 rounded-lg border border-[var(--cb-line)] bg-[var(--cb-surface)] flex items-center justify-between gap-3 cursor-pointer"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
@@ -494,7 +594,7 @@ export default function Dashboard() {
                       <span className="text-xs text-muted tabular-nums">#{item.installment_no}</span>
                     </div>
                     <div className="flex items-center gap-2 mt-1 text-xs text-muted">
-                      <span className="tabular-nums">Due {item.due_date}</span>
+                      <span className="tabular-nums">{t('dash_due_date_prefix', { date: item.due_date })}</span>
                       <Badge status={item.status} />
                     </div>
                   </div>
@@ -505,7 +605,7 @@ export default function Dashboard() {
                     </p>
                     {item.amount_paid > 0 && (
                       <p className="text-[11px] text-muted tabular-nums">
-                        ₹{item.amount_paid?.toLocaleString('en-IN')} paid
+                        {t('dash_paid_amt_suffix', { amount: item.amount_paid?.toLocaleString('en-IN') })}
                       </p>
                     )}
                   </div>
@@ -514,8 +614,8 @@ export default function Dashboard() {
             </div>
           ) : (
             <EmptyState
-              title="No dues in next 7 days"
-              message="You are up to date with upcoming weekly installments."
+              title={t('dash_no_dues_7d_title')}
+              message={t('dash_no_dues_7d_msg')}
               className="py-8"
             />
           )}
@@ -524,29 +624,26 @@ export default function Dashboard() {
         <Card>
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-section-title text-navy">Recent activity</h3>
-              <p className="text-xs text-muted mt-0.5">Latest recorded repayments and daily sales.</p>
+              <h3 className="text-section-title text-navy">{t('dash_recent_activity')}</h3>
+              <p className="text-xs text-muted mt-0.5">{t('dash_recent_activity_sub')}</p>
             </div>
-            <InfoChip color="muted">Live Feed</InfoChip>
+            <InfoChip color="muted">{t('dash_live_feed')}</InfoChip>
           </div>
 
           {recent_activities && recent_activities.length > 0 ? (
-            <div className="divide-y divide-border max-h-[380px] overflow-y-auto pr-1">
+            <div className="cb-scroll divide-y divide-[var(--cb-line)] max-h-[380px] overflow-y-auto pr-1">
               {recent_activities.map((act) => {
                 const isPayment = act.type === 'payment';
+                const localized = formatActivity(act);
                 return (
                   <div key={act.id} className="py-3 flex items-center justify-between gap-3 text-sm">
                     <div className="flex items-center gap-3 min-w-0">
-                      <span
-                        className={`shrink-0 w-8 h-8 rounded-btn flex items-center justify-center font-semibold text-xs ${
-                          isPayment ? 'bg-green/10 text-green' : 'bg-indigo-tint text-indigo'
-                        }`}
-                      >
+                      <span className="cb-av shrink-0 w-9 h-9 text-xs">
                         {isPayment ? '₹' : '+'}
                       </span>
                       <div className="min-w-0 truncate">
-                        <p className="font-medium text-navy truncate">{act.title}</p>
-                        <p className="text-xs text-muted truncate">{act.subtitle}</p>
+                        <p className="font-semibold text-navy truncate">{localized.title}</p>
+                        <p className="text-xs text-muted truncate">{localized.subtitle}</p>
                       </div>
                     </div>
 
@@ -554,7 +651,7 @@ export default function Dashboard() {
                       <p className={`font-semibold tabular-nums ${isPayment ? 'text-green' : 'text-navy'}`}>
                         {isPayment ? '-' : '+'}₹{act.amount?.toLocaleString('en-IN')}
                       </p>
-                      <p className="text-xs text-muted tabular-nums">{act.date}</p>
+                      <p className="text-xs text-[var(--cb-faint)] tabular-nums">{act.date}</p>
                     </div>
                   </div>
                 );
@@ -562,15 +659,14 @@ export default function Dashboard() {
             </div>
           ) : (
             <EmptyState
-              title="No recent activity"
-              message="Use + New in the top bar to record a repayment or log today's sales."
+              title={t('dash_no_activity_title')}
+              message={t('dash_no_activity_msg')}
               className="py-8"
             />
           )}
         </Card>
       </div>
 
-      {/* 5. Compact Missed-Payment Risk Card with "View details" link to Insights */}
       <MissedPaymentRiskCard
         risk={riskData}
         loading={riskLoading}

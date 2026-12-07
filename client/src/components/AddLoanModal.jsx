@@ -1,22 +1,12 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import Modal from './Modal';
 import Input from './Input';
 import Button from './Button';
 
-const lenderTypes = [
-  { id: 'bank', label: 'Commercial / Co-op Bank' },
-  { id: 'SHG', label: 'Self-Help Group (SHG)' },
-  { id: 'MFI', label: 'Microfinance Institution (MFI)' },
-  { id: 'moneylender', label: 'Local Moneylender' },
-  { id: 'friend', label: 'Friends & Family' },
-  { id: 'other', label: 'Other Micro-Credit' },
-];
+const lenderTypeIds = ['bank', 'SHG', 'MFI', 'moneylender', 'friend', 'other'];
 
-/**
- * Dual-purpose Add / Edit Micro-Loan modal.
- * Pass `initialLoan` + `totalPaid` to edit an existing loan (calls PUT /api/loans/:id).
- */
 export default function AddLoanModal({
   isOpen,
   onClose,
@@ -26,6 +16,7 @@ export default function AddLoanModal({
   totalPaid = 0,
 }) {
   const { token } = useAuth();
+  const { t } = useLanguage();
   const todayStr = new Date().toISOString().split('T')[0];
   const isEdit = Boolean(initialLoan);
   const termsLocked = isEdit && Number(totalPaid) > 0;
@@ -131,15 +122,15 @@ export default function AddLoanModal({
     setFormError('');
 
     if (!formData.lender_name.trim()) {
-      setFormError('Please enter the lender name.');
+      setFormError(t('loan_lender_name'));
       return;
     }
     if (!formData.principal || parseFloat(formData.principal) <= 0) {
-      setFormError('Please enter a valid loan principal amount.');
+      setFormError(t('loan_principal'));
       return;
     }
     if (!formData.tenure_count || parseInt(formData.tenure_count, 10) < 1) {
-      setFormError('Tenure count must be at least 1 installment.');
+      setFormError(t('loan_tenure'));
       return;
     }
 
@@ -167,7 +158,7 @@ export default function AddLoanModal({
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || `Failed to ${isEdit ? 'update' : 'create'} loan.`);
+        throw new Error(data.error || t('common_unable_connect'));
       }
 
       if (isEdit) {
@@ -200,51 +191,47 @@ export default function AddLoanModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={isEdit ? 'Edit Micro-Loan' : 'Add Micro-Loan'}
-      subtitle={
-        isEdit
-          ? 'Update lender details, notes, or terms.'
-          : 'Enter lender details to generate your repayment schedule automatically.'
-      }
+      title={isEdit ? t('loan_modal_edit_title') : t('loan_modal_add_title')}
+      subtitle={isEdit ? t('loan_modal_edit_sub') : t('loan_modal_add_sub')}
       size="xl"
     >
       {formError && (
-        <div className="mb-4 p-3 rounded-btn bg-red/8 border border-red/20 text-red text-sm font-medium">
+        <div className="mb-4 p-3 rounded-lg bg-[var(--cb-down-soft)] border border-red/20 text-red text-sm font-medium">
           {formError}
         </div>
       )}
 
       {termsLocked && (
-        <div className="mb-4 p-3 rounded-btn bg-surface border border-border text-xs text-muted">
-          Principal, interest rate, and tenure cannot be edited because repayments have already been recorded. You can still update the lender name, type, and notes.
+        <div className="mb-4 p-3 rounded-lg bg-[var(--cb-surface-2)] border border-[var(--cb-line)] text-xs text-muted">
+          {t('loan_terms_locked')}
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input
-            label="Lender Name"
+            label={t('loan_lender_name')}
             name="lender_name"
             required
             value={formData.lender_name}
             onChange={handleInputChange}
-            placeholder="e.g. Canara Bank, Gramin SHG"
+            placeholder={t('loan_lender_placeholder')}
           />
 
           <div>
             <label htmlFor="loan-lender-type" className="block text-sm font-medium text-navy mb-1.5">
-              Lender Type <span className="text-red">*</span>
+              {t('loan_lender_type')} <span className="text-red">*</span>
             </label>
             <select
               id="loan-lender-type"
               name="lender_type"
               value={formData.lender_type}
               onChange={handleInputChange}
-              className="w-full rounded-btn border border-border bg-white px-3.5 py-2 text-sm text-navy hover:border-navy/30 focus:border-indigo focus:ring-1 focus:ring-indigo/30 focus:outline-none transition-colors"
+              className="cb-input h-10 px-3.5 text-sm"
             >
-              {lenderTypes.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.label}
+              {lenderTypeIds.map((typeId) => (
+                <option key={typeId} value={typeId}>
+                  {t(`lender_${typeId}`)}
                 </option>
               ))}
             </select>
@@ -253,7 +240,7 @@ export default function AddLoanModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Input
-            label="Principal (₹)"
+            label={t('loan_principal')}
             name="principal"
             type="number"
             required
@@ -262,10 +249,10 @@ export default function AddLoanModal({
             step={100}
             value={formData.principal}
             onChange={handleInputChange}
-            className={`tabular-nums ${termsLocked ? 'bg-surface text-muted cursor-not-allowed' : ''}`}
+            className={`tabular-nums ${termsLocked ? 'bg-[var(--cb-surface-2)] text-muted cursor-not-allowed' : ''}`}
           />
           <Input
-            label="Annual Interest (%)"
+            label={t('loan_interest_rate')}
             name="interest_rate"
             type="number"
             disabled={termsLocked}
@@ -273,12 +260,12 @@ export default function AddLoanModal({
             step={0.1}
             value={formData.interest_rate}
             onChange={handleInputChange}
-            placeholder="e.g. 12"
-            className={`tabular-nums ${termsLocked ? 'bg-surface text-muted cursor-not-allowed' : ''}`}
+            placeholder="12"
+            className={`tabular-nums ${termsLocked ? 'bg-[var(--cb-surface-2)] text-muted cursor-not-allowed' : ''}`}
           />
           <div>
             <label htmlFor="loan-interest-type" className="block text-sm font-medium text-navy mb-1.5">
-              Interest Method
+              {t('loan_interest_method')}
             </label>
             <select
               id="loan-interest-type"
@@ -286,12 +273,12 @@ export default function AddLoanModal({
               disabled={termsLocked}
               value={formData.interest_type}
               onChange={handleInputChange}
-              className={`w-full rounded-btn border border-border px-3.5 py-2 text-sm focus:border-indigo focus:outline-none transition-colors ${
-                termsLocked ? 'bg-surface text-muted cursor-not-allowed' : 'bg-white text-navy hover:border-navy/30'
+              className={`cb-input h-10 px-3.5 text-sm ${
+                termsLocked ? 'opacity-60 cursor-not-allowed' : ''
               }`}
             >
-              <option value="flat">Flat Interest</option>
-              <option value="reducing">Reducing Balance</option>
+              <option value="flat">{t('interest_flat')}</option>
+              <option value="reducing">{t('interest_reducing')}</option>
             </select>
           </div>
         </div>
@@ -299,7 +286,7 @@ export default function AddLoanModal({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label htmlFor="loan-frequency" className="block text-sm font-medium text-navy mb-1.5">
-              Frequency
+              {t('loan_frequency')}
             </label>
             <select
               id="loan-frequency"
@@ -307,18 +294,18 @@ export default function AddLoanModal({
               disabled={termsLocked}
               value={formData.frequency}
               onChange={handleInputChange}
-              className={`w-full rounded-btn border border-border px-3.5 py-2 text-sm focus:border-indigo focus:outline-none transition-colors ${
-                termsLocked ? 'bg-surface text-muted cursor-not-allowed' : 'bg-white text-navy hover:border-navy/30'
+              className={`cb-input h-10 px-3.5 text-sm ${
+                termsLocked ? 'opacity-60 cursor-not-allowed' : ''
               }`}
             >
-              <option value="monthly">Monthly</option>
-              <option value="weekly">Weekly</option>
-              <option value="daily">Daily</option>
+              <option value="monthly">{t('freq_monthly')}</option>
+              <option value="weekly">{t('freq_weekly')}</option>
+              <option value="daily">{t('freq_daily')}</option>
             </select>
           </div>
 
           <Input
-            label="Total Installments"
+            label={t('loan_tenure')}
             name="tenure_count"
             type="number"
             required
@@ -327,62 +314,62 @@ export default function AddLoanModal({
             max={365}
             value={formData.tenure_count}
             onChange={handleInputChange}
-            className={`tabular-nums ${termsLocked ? 'bg-surface text-muted cursor-not-allowed' : ''}`}
+            className={`tabular-nums ${termsLocked ? 'bg-[var(--cb-surface-2)] text-muted cursor-not-allowed' : ''}`}
           />
 
           <Input
-            label="First Start Date"
+            label={t('loan_start_date')}
             name="start_date"
             type="date"
             required
             disabled={termsLocked}
             value={formData.start_date}
             onChange={handleInputChange}
-            className={termsLocked ? 'bg-surface text-muted cursor-not-allowed' : ''}
+            className={termsLocked ? 'bg-[var(--cb-surface-2)] text-muted cursor-not-allowed' : ''}
           />
         </div>
 
         <Input
-          label="Notes / Terms (Optional)"
+          label={t('loan_notes')}
           name="notes"
           type="text"
           value={formData.notes}
           onChange={handleInputChange}
-          placeholder="e.g. SHG meeting on 5th"
+          placeholder={t('loan_notes_placeholder')}
         />
 
         {livePreview && !termsLocked && (
-          <div className="p-4 bg-surface border border-border rounded-card">
+          <div className="p-4 rounded-lg border border-[var(--cb-line)] bg-[var(--cb-surface-2)]">
             <span className="text-xs font-semibold text-muted uppercase tracking-wider block mb-3">
-              Schedule Preview
+              {t('loan_sched_preview')}
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="p-3 bg-white rounded-btn border border-border">
-                <span className="text-xs text-muted block">Installment</span>
+              <div className="p-3 bg-[var(--cb-surface)] rounded-lg border border-[var(--cb-line)]">
+                <span className="text-xs text-muted block">{t('loan_installment_title')}</span>
                 <span className="text-base font-semibold text-navy tabular-nums">
                   ₹{livePreview.installment_amount?.toLocaleString('en-IN')}
                 </span>
-                <span className="text-[11px] text-muted block">/{formData.frequency}</span>
+                <span className="text-[11px] text-muted block">/{t(`freq_${formData.frequency}_lower`)}</span>
               </div>
 
-              <div className="p-3 bg-white rounded-btn border border-border">
-                <span className="text-xs text-muted block">Total Interest</span>
+              <div className="p-3 bg-[var(--cb-surface)] rounded-lg border border-[var(--cb-line)]">
+                <span className="text-xs text-muted block">{t('ld_total_interest')}</span>
                 <span className="text-base font-semibold text-amber tabular-nums">
                   ₹{livePreview.total_interest?.toLocaleString('en-IN')}
                 </span>
-                <span className="text-[11px] text-muted block">{formData.interest_type}</span>
+                <span className="text-[11px] text-muted block">{t(`interest_${formData.interest_type}_short`)}</span>
               </div>
 
-              <div className="p-3 bg-white rounded-btn border border-border">
-                <span className="text-xs text-muted block">Total Payable</span>
+              <div className="p-3 bg-[var(--cb-surface)] rounded-lg border border-[var(--cb-line)]">
+                <span className="text-xs text-muted block">{t('ld_total_payable')}</span>
                 <span className="text-base font-semibold text-navy tabular-nums">
                   ₹{livePreview.total_payable?.toLocaleString('en-IN')}
                 </span>
-                <span className="text-[11px] text-muted block">{formData.tenure_count} terms</span>
+                <span className="text-[11px] text-muted block">{t('loan_terms_count', { count: formData.tenure_count })}</span>
               </div>
 
-              <div className="p-3 bg-white rounded-btn border border-border">
-                <span className="text-xs text-muted block">Final Due Date</span>
+              <div className="p-3 bg-[var(--cb-surface)] rounded-lg border border-[var(--cb-line)]">
+                <span className="text-xs text-muted block">{t('loan_final_due')}</span>
                 <span className="text-sm font-semibold text-navy tabular-nums mt-1 block">
                   {livePreview.end_date}
                 </span>
@@ -393,16 +380,16 @@ export default function AddLoanModal({
 
         <div className="pt-2 flex items-center justify-end gap-3">
           <Button variant="secondary" size="sm" type="button" onClick={onClose}>
-            Cancel
+            {t('common_cancel')}
           </Button>
           <Button variant="primary" size="md" type="submit" disabled={submitting}>
             {submitting
               ? isEdit
-                ? 'Saving Changes…'
-                : 'Generating Schedule…'
+                ? t('loan_saving_changes')
+                : t('loan_generating')
               : isEdit
-                ? 'Save Changes'
-                : 'Save Loan & Generate Schedule'}
+                ? t('loan_save_changes')
+                : t('loan_save_generate')}
           </Button>
         </div>
       </form>
