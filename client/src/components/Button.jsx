@@ -19,7 +19,7 @@ const Button = forwardRef(function Button(
   ref
 ) {
   const base =
-    'normal-case select-none disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2';
+    'normal-case select-none active:scale-[0.98] transition-[background-color,border-color,color,transform,opacity] duration-150 disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2';
 
   return (
     <button

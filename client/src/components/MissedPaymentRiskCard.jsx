@@ -214,7 +214,7 @@ export default function MissedPaymentRiskCard({
 
   if (compact) {
     return (
-      <Card>
+      <Card hover>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4 min-w-0">
             <div className="px-3.5 py-2 rounded-lg border border-[var(--cb-line)] bg-[var(--cb-surface-2)] text-center shrink-0">

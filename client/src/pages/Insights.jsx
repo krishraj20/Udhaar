@@ -2,10 +2,10 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import PageHeader from '../components/PageHeader';
 import Card from '../components/Card';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
+import Select from '../components/Select';
 import Tabs from '../components/Tabs';
 import EmptyState from '../components/EmptyState';
 import LoadingSkeleton from '../components/LoadingSkeleton';
@@ -574,7 +574,7 @@ export default function Insights() {
             step="100"
             value={extraDailySales}
             onChange={(e) => handleSliderChange(e.target.value)}
-            className="w-full accent-[var(--cb-primary)] cursor-pointer h-2 rounded-lg"
+            className="w-full accent-[var(--cb-pill)] cursor-pointer h-2 rounded-lg"
           />
 
           <div className="flex justify-between text-xs text-muted tabular-nums">
@@ -633,11 +633,11 @@ export default function Insights() {
             <label htmlFor="early-loan-select" className="block text-sm font-medium text-navy mb-1.5">
               {t('ins_select_loan')}
             </label>
-            <select
+            <Select
               id="early-loan-select"
               value={selectedLoanId}
               onChange={(e) => setSelectedLoanId(e.target.value)}
-              className="cb-input h-10 px-3 text-sm"
+              className="h-10 px-3 text-sm"
             >
               {active_loans && active_loans.length > 0 ? (
                 active_loans.map((l) => (
@@ -648,16 +648,21 @@ export default function Insights() {
               ) : (
                 <option value="">{t('ins_no_active_loans')}</option>
               )}
-            </select>
+            </Select>
           </div>
 
-          <div className="flex rounded-lg p-1 bg-[var(--cb-well)] border border-[var(--cb-line)]">
+          <div className="grid grid-cols-2 relative rounded-lg p-1 bg-[var(--cb-well)] border border-[var(--cb-line)]">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-1 left-1 w-[calc((100%-8px)/2)] rounded-lg bg-[var(--cb-surface)] shadow-card transition-transform duration-200 ease-out"
+              style={{ transform: `translateX(${repayMode === 'lump_sum' ? 100 : 0}%)` }}
+            />
             <button
               type="button"
               onClick={() => setRepayMode('extra')}
-              className={`flex-1 py-1.5 text-xs rounded-lg transition-colors ${
+              className={`relative z-10 py-1.5 text-xs rounded-lg text-center transition-colors duration-150 ${
                 repayMode === 'extra'
-                  ? 'bg-[var(--cb-surface)] text-navy font-semibold'
+                  ? 'text-navy font-semibold'
                   : 'text-muted font-medium hover:text-navy'
               }`}
             >
@@ -666,9 +671,9 @@ export default function Insights() {
             <button
               type="button"
               onClick={() => setRepayMode('lump_sum')}
-              className={`flex-1 py-1.5 text-xs rounded-lg transition-colors ${
+              className={`relative z-10 py-1.5 text-xs rounded-lg text-center transition-colors duration-150 ${
                 repayMode === 'lump_sum'
-                  ? 'bg-[var(--cb-surface)] text-navy font-semibold'
+                  ? 'text-navy font-semibold'
                   : 'text-muted font-medium hover:text-navy'
               }`}
             >
@@ -756,86 +761,8 @@ export default function Insights() {
     { label: t('ins_tab_whatif'), content: whatIfAndEarlyTab },
   ];
 
-  const riskDotColor =
-    riskData?.level === 'High'
-      ? 'var(--cb-down)'
-      : riskData?.level === 'Medium'
-        ? 'var(--cb-warn)'
-        : 'var(--cb-up)';
-
-  const riskLevelText =
-    riskData?.level === 'High'
-      ? t('status_high')
-      : riskData?.level === 'Medium'
-        ? t('status_medium')
-        : t('status_low');
-
-  const affordDotColor =
-    affordability?.level === 'risky'
-      ? 'var(--cb-down)'
-      : affordability?.level === 'watch'
-        ? 'var(--cb-warn)'
-        : 'var(--cb-up)';
-
   return (
     <div className="space-y-5 pb-8">
-      <PageHeader
-        title={t('insights_title')}
-        subtitle={t('insights_subtitle')}
-      />
-
-      <div className="flex flex-wrap items-center gap-2.5">
-        {riskData?.status === 'ok' && (
-          <div className="inline-flex items-center gap-2 rounded-lg border border-[var(--cb-line)] bg-[var(--cb-surface)] px-2.5 py-1 text-xs font-medium text-navy">
-            <span
-              className="w-1.5 h-1.5 rounded-full shrink-0"
-              style={{ background: riskDotColor }}
-              aria-hidden="true"
-            />
-            <span>
-              {t('ins_repayment_risk')} <strong className="font-semibold">{riskLevelText}</strong>{' '}
-              <span className="text-muted tabular-nums">({riskData.percent}%)</span>
-            </span>
-          </div>
-        )}
-
-        {isAffordabilityMissing ? (
-          <div className="inline-flex flex-wrap items-center gap-2 rounded-lg border border-[var(--cb-line)] bg-[var(--cb-surface)] px-3 py-1 text-xs text-muted">
-            <span>{t('ins_afford_pending')}</span>
-            <span aria-hidden="true">·</span>
-            <button
-              type="button"
-              onClick={() => navigate('/sales')}
-              className="font-semibold text-indigo hover:underline"
-            >
-              {t('ins_log_sales_cta')} →
-            </button>
-          </div>
-        ) : affordability?.has_loans ? (
-          <div className="inline-flex items-center gap-2 rounded-lg border border-[var(--cb-line)] bg-[var(--cb-surface)] px-2.5 py-1 text-xs font-medium text-navy">
-            <span
-              className="w-1.5 h-1.5 rounded-full shrink-0"
-              style={{ background: affordDotColor }}
-              aria-hidden="true"
-            />
-            <span>
-              {t('ins_weekly_loan_load')}{' '}
-              <strong className="font-semibold tabular-nums">{affordability.ratio}%</strong>{' '}
-              <span className="text-muted">{t('ins_of_net_profit')}</span>
-            </span>
-          </div>
-        ) : debt_free_countdown?.is_debt_free ? (
-          <div className="inline-flex items-center gap-2 rounded-lg border border-[var(--cb-line)] bg-[var(--cb-surface)] px-2.5 py-1 text-xs font-medium text-navy">
-            <span
-              className="w-1.5 h-1.5 rounded-full shrink-0"
-              style={{ background: 'var(--cb-up)' }}
-              aria-hidden="true"
-            />
-            <span>{t('ins_no_active_debt')}</span>
-          </div>
-        ) : null}
-      </div>
-
       <Tabs tabs={tabs} />
     </div>
   );

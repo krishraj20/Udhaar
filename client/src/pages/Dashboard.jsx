@@ -491,7 +491,7 @@ export default function Dashboard() {
                 <div
                   key={item.id}
                   onClick={() => navigate(`/loans/${item.loan_id}`)}
-                  className="cb-row p-3.5 rounded-lg border border-[var(--cb-line)] bg-[var(--cb-surface)] flex items-center justify-between gap-3 cursor-pointer"
+                  className="cb-row p-3.5 rounded-lg border border-[var(--cb-line)] hover:border-[var(--cb-line-2)] hover:-translate-y-0.5 transition-[transform,background-color,border-color] duration-150 bg-[var(--cb-surface)] flex items-center justify-between gap-3 cursor-pointer"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">

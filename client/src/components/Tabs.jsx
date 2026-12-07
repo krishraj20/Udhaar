@@ -26,7 +26,7 @@ export default function Tabs({ tabs = [], defaultIndex = 0 }) {
                 onClick={() => setActiveIndex(index)}
                 className={`whitespace-nowrap shrink-0 py-2.5 px-0.5 text-sm border-b-2 -mb-px transition-colors duration-150 ${
                   isActive
-                    ? 'border-[var(--cb-primary)] text-navy font-semibold'
+                    ? 'border-[var(--cb-pill)] text-navy font-semibold'
                     : 'border-transparent text-muted font-medium hover:text-navy hover:border-[var(--cb-line-2)]'
                 }`}
               >

@@ -42,13 +42,27 @@ export default function Help() {
                   </span>
                   <h4 className="text-sm font-semibold text-navy">{faq.q}</h4>
                 </div>
-                <span className="shrink-0 text-xs font-semibold text-muted">
-                  {isOpen ? t('help_hide') : t('help_view')}
+                <span className="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-muted">
+                  <span>{isOpen ? t('help_hide') : t('help_view')}</span>
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                    aria-hidden="true"
+                  >
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
                 </span>
               </button>
 
               {isOpen && (
-                <div className="px-5 pb-5 pt-3 text-sm text-muted leading-relaxed border-t border-[var(--cb-line)] bg-[var(--cb-surface-2)]">
+                <div className="px-5 pb-5 pt-3 text-sm text-muted leading-relaxed border-t border-[var(--cb-line)] bg-[var(--cb-surface-2)] animate-fade-in">
                   {faq.a}
                 </div>
               )}

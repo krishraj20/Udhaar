@@ -14,7 +14,7 @@
   --cb-line-2: #D1D5DB;
 
   --cb-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
-  --cb-shadow-lift: 0 1px 2px rgba(17, 24, 39, 0.04);
+  --cb-shadow-lift: 0 4px 12px rgba(17, 24, 39, 0.06);
   --cb-shadow-pop: 0 4px 12px rgba(17, 24, 39, 0.08);
 
   --cb-text: #111827;
@@ -72,7 +72,7 @@
   --cb-line-2: #374151;
 
   --cb-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --cb-shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --cb-shadow-lift: 0 4px 12px rgba(0, 0, 0, 0.35);
   --cb-shadow-pop: 0 4px 12px rgba(0, 0, 0, 0.35);
 
   --cb-text: #F9FAFB;
@@ -151,7 +151,7 @@
   }
 
   .cb *:focus-visible {
-    outline: 2px solid var(--cb-primary);
+    outline: 2px solid var(--cb-pill);
     outline-offset: 2px;
   }
 
@@ -251,7 +251,7 @@
   }
   .cb-input:focus {
     outline: none;
-    border-color: var(--cb-primary);
+    border-color: var(--cb-pill);
   }
 
   /* Crisp neutral KPI cards */
@@ -311,10 +311,26 @@
   }
 
   .cb-row {
-    transition: background-color 0.12s;
+    transition: background-color 0.15s, border-color 0.15s;
   }
   .cb-row:hover {
     background: var(--cb-surface-2);
+  }
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  .animate-fade-in {
+    animation: fade-in 0.15s ease-out both;
+  }
+
+  @keyframes slide-down {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: none; }
+  }
+  .animate-slide-down {
+    animation: slide-down 0.15s ease-out both;
   }
 }
 

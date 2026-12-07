@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import Card from './Card';
 import Button from './Button';
+import Select from './Select';
 import InfoChip from './InfoChip';
 import EmptyState from './EmptyState';
 import ConfirmModal from './ConfirmModal';
@@ -168,11 +169,11 @@ export default function PaymentsHistoryPanel({
               <label htmlFor="pay-filter-loan" className="block text-xs font-semibold text-muted mb-1">
                 {t('ph_filter_loan')}
               </label>
-              <select
+              <Select
                 id="pay-filter-loan"
                 value={selectedLoanId}
                 onChange={(e) => setSelectedLoanId(e.target.value)}
-                className="cb-input h-10 px-3 text-sm"
+                className="h-10 px-3 text-sm"
               >
                 <option value="">{t('ph_all_loans', { count: loans.length })}</option>
                 {loans.map((l) => (
@@ -180,7 +181,7 @@ export default function PaymentsHistoryPanel({
                     {l.lender_name} (₹{l.principal?.toLocaleString('en-IN')})
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           )}
 
@@ -188,18 +189,18 @@ export default function PaymentsHistoryPanel({
             <label htmlFor="pay-filter-mode" className="block text-xs font-semibold text-muted mb-1">
               {t('ph_filter_mode')}
             </label>
-            <select
+            <Select
               id="pay-filter-mode"
               value={selectedMode}
               onChange={(e) => setSelectedMode(e.target.value)}
-              className="cb-input h-10 px-3 text-sm"
+              className="h-10 px-3 text-sm"
             >
               <option value="">{t('ph_all_modes')}</option>
               <option value="UPI">{t('mode_UPI')}</option>
               <option value="cash">{t('mode_cash')}</option>
               <option value="bank">{t('mode_bank')}</option>
               <option value="other">{t('mode_other')}</option>
-            </select>
+            </Select>
           </div>
 
           <div>

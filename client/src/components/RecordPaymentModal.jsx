@@ -5,6 +5,7 @@ import Modal from './Modal';
 import Input from './Input';
 import Button from './Button';
 import Badge from './Badge';
+import Select from './Select';
 
 export default function RecordPaymentModal({
   isOpen,
@@ -184,19 +185,19 @@ export default function RecordPaymentModal({
             <label htmlFor="pay-loan-select" className="block text-sm font-medium text-navy mb-1.5">
               {t('pay_select_loan')} <span className="text-red">*</span>
             </label>
-            <select
+            <Select
               id="pay-loan-select"
               value={selectedLoanId}
               onChange={(e) => setSelectedLoanId(e.target.value)}
               required
-              className="cb-input h-10 px-3.5 text-sm"
+              className="h-10 px-3.5 text-sm"
             >
               {loans.map((l) => (
                 <option key={l.id} value={l.id}>
                   {l.lender_name} ({t('pay_bal_prefix')} ₹{l.balance?.toLocaleString('en-IN')})
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           {dueInfo && dueInfo.has_due && (
@@ -252,17 +253,17 @@ export default function RecordPaymentModal({
               <label htmlFor="pay-mode-select" className="block text-sm font-medium text-navy mb-1.5">
                 {t('pay_mode')} <span className="text-red">*</span>
               </label>
-              <select
+              <Select
                 id="pay-mode-select"
                 value={mode}
                 onChange={(e) => setMode(e.target.value)}
-                className="cb-input h-10 px-3.5 text-sm"
+                className="h-10 px-3.5 text-sm"
               >
                 <option value="UPI">{t('mode_UPI_full')}</option>
                 <option value="cash">{t('mode_cash_full')}</option>
                 <option value="bank">{t('mode_bank_full')}</option>
                 <option value="other">{t('mode_other_full')}</option>
-              </select>
+              </Select>
             </div>
 
             <Input

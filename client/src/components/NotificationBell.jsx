@@ -115,7 +115,7 @@ export default function NotificationBell() {
       </button>
 
       {isOpen && (
-        <div className="cb-float absolute -right-12 sm:right-0 top-11 w-[min(22rem,calc(100vw-2rem))] sm:w-96 rounded-xl overflow-hidden z-50">
+        <div className="cb-float absolute -right-12 sm:right-0 top-11 w-[min(22rem,calc(100vw-2rem))] sm:w-96 rounded-xl overflow-hidden z-50 animate-slide-down">
           <div className="px-4 py-3.5 border-b border-[var(--cb-line)] flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="text-sm font-semibold text-navy">{t('notif_title')}</span>

@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import Modal from './Modal';
 import Input from './Input';
 import Button from './Button';
+import Select from './Select';
 
 const lenderTypeIds = ['bank', 'SHG', 'MFI', 'moneylender', 'friend', 'other'];
 
@@ -222,19 +223,19 @@ export default function AddLoanModal({
             <label htmlFor="loan-lender-type" className="block text-sm font-medium text-navy mb-1.5">
               {t('loan_lender_type')} <span className="text-red">*</span>
             </label>
-            <select
+            <Select
               id="loan-lender-type"
               name="lender_type"
               value={formData.lender_type}
               onChange={handleInputChange}
-              className="cb-input h-10 px-3.5 text-sm"
+              className="h-10 px-3.5 text-sm"
             >
               {lenderTypeIds.map((typeId) => (
                 <option key={typeId} value={typeId}>
                   {t(`lender_${typeId}`)}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
 
@@ -267,19 +268,17 @@ export default function AddLoanModal({
             <label htmlFor="loan-interest-type" className="block text-sm font-medium text-navy mb-1.5">
               {t('loan_interest_method')}
             </label>
-            <select
+            <Select
               id="loan-interest-type"
               name="interest_type"
               disabled={termsLocked}
               value={formData.interest_type}
               onChange={handleInputChange}
-              className={`cb-input h-10 px-3.5 text-sm ${
-                termsLocked ? 'opacity-60 cursor-not-allowed' : ''
-              }`}
+              className="h-10 px-3.5 text-sm"
             >
               <option value="flat">{t('interest_flat')}</option>
               <option value="reducing">{t('interest_reducing')}</option>
-            </select>
+            </Select>
           </div>
         </div>
 
@@ -288,20 +287,18 @@ export default function AddLoanModal({
             <label htmlFor="loan-frequency" className="block text-sm font-medium text-navy mb-1.5">
               {t('loan_frequency')}
             </label>
-            <select
+            <Select
               id="loan-frequency"
               name="frequency"
               disabled={termsLocked}
               value={formData.frequency}
               onChange={handleInputChange}
-              className={`cb-input h-10 px-3.5 text-sm ${
-                termsLocked ? 'opacity-60 cursor-not-allowed' : ''
-              }`}
+              className="h-10 px-3.5 text-sm"
             >
               <option value="monthly">{t('freq_monthly')}</option>
               <option value="weekly">{t('freq_weekly')}</option>
               <option value="daily">{t('freq_daily')}</option>
-            </select>
+            </Select>
           </div>
 
           <Input

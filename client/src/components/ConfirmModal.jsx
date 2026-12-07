@@ -55,7 +55,7 @@ export default function ConfirmModal({
     <div
       data-theme={theme}
       data-palette={palette}
-      className="cb fixed inset-0 z-[70] flex justify-center items-start p-4 bg-[rgba(14,24,32,0.35)] overflow-y-auto overscroll-contain"
+      className="cb fixed inset-0 z-[70] flex justify-center items-start p-4 bg-[rgba(14,24,32,0.35)] overflow-y-auto overscroll-contain animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-modal-title"
@@ -63,7 +63,7 @@ export default function ConfirmModal({
         if (e.target === e.currentTarget && !loading) onCancel?.();
       }}
     >
-      <div className="cb-float my-auto rounded-xl w-full max-w-md p-6">
+      <div className="cb-float my-auto rounded-xl w-full max-w-md p-6 animate-slide-down">
         <h2 id="confirm-modal-title" className="text-lg font-semibold tracking-tight text-navy mb-2">
           {resolvedTitle}
         </h2>

@@ -5,6 +5,7 @@ import PageHeader from '../components/PageHeader';
 import Card from '../components/Card';
 import Input from '../components/Input';
 import Button from '../components/Button';
+import Select from '../components/Select';
 
 export default function Profile() {
   const { user, updateProfile } = useAuth();
@@ -150,19 +151,19 @@ export default function Profile() {
                 <label htmlFor="shop_type" className="block text-sm font-medium text-navy mb-1.5">
                   {t('profile_shop_type')}
                 </label>
-                <select
+                <Select
                   id="shop_type"
                   name="shop_type"
                   value={formData.shop_type}
                   onChange={handleChange}
-                  className="cb-input h-10 px-3.5 text-sm"
+                  className="h-10 px-3.5 text-sm"
                 >
                   {shopOptions.map((st) => (
                     <option key={st} value={st}>
                       {st}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <Input
@@ -191,17 +192,17 @@ export default function Profile() {
                 <label htmlFor="language" className="block text-sm font-medium text-navy mb-1.5">
                   {t('profile_lang')}
                 </label>
-                <select
+                <Select
                   id="language"
                   name="language"
                   value={formData.language}
                   onChange={handleChange}
-                  className="cb-input h-10 px-3.5 text-sm"
+                  className="h-10 px-3.5 text-sm"
                 >
                   <option value="en">English (English)</option>
                   <option value="hi">हिन्दी (Hindi)</option>
                   <option value="kn">ಕನ್ನಡ (Kannada)</option>
-                </select>
+                </Select>
               </div>
 
               <div className="pt-2 flex justify-end">

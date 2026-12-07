@@ -5,6 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 import Card from '../components/Card';
 import Input from '../components/Input';
 import Button from '../components/Button';
+import Select from '../components/Select';
 
 export default function Register() {
   const { register } = useAuth();
@@ -162,36 +163,36 @@ export default function Register() {
                 <label htmlFor="shop_type" className="text-sm font-medium text-navy">
                   {t('auth_shop_stall')}
                 </label>
-                <select
+                <Select
                   id="shop_type"
                   name="shop_type"
                   value={formData.shop_type}
                   onChange={handleChange}
-                  className="cb-input w-full h-11 px-4 text-sm"
+                  className="w-full h-11 px-4 text-sm"
                 >
                   {shopTypes.map((st) => (
                     <option key={st} value={st}>
                       {st}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="language" className="text-sm font-medium text-navy">
                   {t('auth_pref_lang')}
                 </label>
-                <select
+                <Select
                   id="language"
                   name="language"
                   value={formData.language}
                   onChange={handleChange}
-                  className="cb-input w-full h-11 px-4 text-sm"
+                  className="w-full h-11 px-4 text-sm"
                 >
                   <option value="en">English (English)</option>
                   <option value="hi">हिन्दी (Hindi)</option>
                   <option value="kn">ಕನ್ನಡ (Kannada)</option>
-                </select>
+                </Select>
               </div>
             </div>
 

@@ -6,6 +6,7 @@ import Card from '../components/Card';
 import StatCard from '../components/StatCard';
 import Input from '../components/Input';
 import Button from '../components/Button';
+import Select from '../components/Select';
 import EmptyState from '../components/EmptyState';
 import ConfirmModal from '../components/ConfirmModal';
 import LoadingSkeleton from '../components/LoadingSkeleton';
@@ -460,20 +461,20 @@ export default function Sales() {
                           />
                         </td>
                         <td className="py-2.5 px-3">
-                          <select
+                          <Select
                             aria-label={t('sales_col_category')}
                             value={inlineDraft.expense_category}
                             onChange={(e) =>
                               setInlineDraft((d) => ({ ...d, expense_category: e.target.value }))
                             }
-                            className="cb-input h-8 px-2 text-xs"
+                            className="h-8 px-2 text-xs min-w-[130px]"
                           >
                             {categoryIds.map((catId) => (
                               <option key={catId} value={catId}>
                                 {t(`cat_${catId}`)}
                               </option>
                             ))}
-                          </select>
+                          </Select>
                         </td>
                         <td className="py-2.5 px-4 text-right font-semibold tabular-nums whitespace-nowrap">
                           <span className={draftProfit >= 0 ? 'text-green' : 'text-red'}>
@@ -519,7 +520,7 @@ export default function Sales() {
                       <td className="py-3 px-4 font-medium text-navy whitespace-nowrap tabular-nums">
                         {item.entry_date}
                         {item.entry_date === todayStr && (
-                          <span className="ml-2 px-1.5 py-0.5 rounded-lg bg-indigo-tint text-indigo text-xs font-semibold">
+                          <span className="ml-2 px-1.5 py-0.5 rounded-lg bg-[var(--cb-well)] text-navy border border-[var(--cb-line)] text-xs font-semibold">
                             {t('common_today')}
                           </span>
                         )}

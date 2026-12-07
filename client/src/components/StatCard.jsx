@@ -19,7 +19,7 @@ export default function StatCard({
 
   return (
     <div
-      className={`cb-pane p-5 flex flex-col justify-between gap-2.5 min-w-0 ${className}`}
+      className={`cb-pane p-5 flex flex-col justify-between gap-2.5 min-w-0 transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--cb-line-2)] hover:shadow-card-hover ${className}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1 min-w-0">

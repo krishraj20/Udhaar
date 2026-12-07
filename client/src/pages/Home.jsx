@@ -239,7 +239,7 @@ export default function Home() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {featureBlocks.map((feat) => (
-              <Card key={feat.id} className="flex flex-col gap-2.5">
+              <Card key={feat.id} hover className="flex flex-col gap-2.5">
                 <div className="flex items-center gap-3">
                   <span
                     className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
@@ -295,12 +295,26 @@ export default function Home() {
                     className="w-full p-5 text-left flex items-center justify-between gap-4 cb-row"
                   >
                     <span className="text-sm font-semibold text-navy">{faq.q}</span>
-                    <span className="text-xs font-semibold shrink-0" style={{ color: 'var(--cb-primary-ink)' }}>
-                      {isOpen ? t('home_hide') : t('home_show')}
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold shrink-0" style={{ color: 'var(--cb-primary-ink)' }}>
+                      <span>{isOpen ? t('home_hide') : t('home_show')}</span>
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                        aria-hidden="true"
+                      >
+                        <polyline points="6 9 12 15 18 9" />
+                      </svg>
                     </span>
                   </button>
                   {isOpen && (
-                    <div className="px-5 pb-5 pt-3 text-sm text-muted leading-relaxed border-t border-[var(--cb-line)] bg-[var(--cb-surface-2)]">
+                    <div className="px-5 pb-5 pt-3 text-sm text-muted leading-relaxed border-t border-[var(--cb-line)] bg-[var(--cb-surface-2)] animate-fade-in">
                       {faq.a}
                     </div>
                   )}

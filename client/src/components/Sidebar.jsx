@@ -41,7 +41,7 @@ export default function Sidebar({ mobileOpen, onClose, onToggleMobile }) {
         role="dialog"
         aria-modal="true"
         aria-label={t('mobile_more')}
-        className="cb-float cb-scroll fixed inset-x-3 bottom-[calc(max(8px,env(safe-area-inset-bottom))+64px)] z-[60] mx-auto max-h-[calc(100dvh-110px)] max-w-[380px] overflow-y-auto rounded-xl p-2.5"
+        className="cb-float cb-scroll fixed inset-x-3 bottom-[calc(max(8px,env(safe-area-inset-bottom))+64px)] z-[60] mx-auto max-h-[calc(100dvh-110px)] max-w-[380px] overflow-y-auto rounded-xl p-2.5 animate-slide-down"
       >
         <div className="flex items-center justify-between px-2.5 pb-2 pt-1 border-b border-[var(--cb-line)]">
           <p className="text-sm font-semibold text-navy">{t('mobile_more')}</p>
@@ -77,7 +77,7 @@ export default function Sidebar({ mobileOpen, onClose, onToggleMobile }) {
                       className={({ isActive }) =>
                         `flex h-10 w-full items-center rounded-lg px-2.5 text-sm font-medium transition-colors ${
                           isActive
-                            ? 'bg-[var(--cb-primary-soft)] text-[var(--cb-primary-ink)] font-semibold'
+                            ? 'bg-[var(--cb-pill)] text-[var(--cb-on-pill)] font-semibold'
                             : 'text-navy hover:bg-[var(--cb-well)]'
                         }`
                       }
@@ -93,7 +93,16 @@ export default function Sidebar({ mobileOpen, onClose, onToggleMobile }) {
         <div className="mt-2 pt-2 border-t border-[var(--cb-line)] space-y-2 px-2.5 py-1">
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-navy">{t('header_language')}</span>
-            <div className="cb-well flex items-center rounded-lg border border-[var(--cb-line)] p-0.5 text-xs font-medium">
+            <div className="cb-well grid grid-cols-3 relative items-center rounded-lg border border-[var(--cb-line)] p-0.5 text-xs font-medium">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc((100%-4px)/3)] rounded-lg bg-[var(--cb-surface)] shadow-card transition-transform duration-200 ease-out"
+                style={{
+                  transform: `translateX(${
+                    (language === 'hi' ? 1 : language === 'kn' ? 2 : 0) * 100
+                  }%)`,
+                }}
+              />
               {[
                 { code: 'en', short: 'EN', title: 'English' },
                 { code: 'hi', short: 'हिं', title: 'हिन्दी (Hindi)' },
@@ -104,8 +113,8 @@ export default function Sidebar({ mobileOpen, onClose, onToggleMobile }) {
                   type="button"
                   title={opt.title}
                   onClick={() => setLanguage(opt.code)}
-                  className={`px-2 py-0.5 rounded-lg transition-colors ${
-                    language === opt.code ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted'
+                  className={`relative z-10 min-w-[28px] px-2 py-0.5 rounded-lg text-center transition-colors duration-150 active:scale-[0.96] ${
+                    language === opt.code ? 'text-navy font-semibold' : 'text-muted'
                   }`}
                 >
                   {opt.short}
@@ -139,7 +148,7 @@ export default function Sidebar({ mobileOpen, onClose, onToggleMobile }) {
           to="/dashboard"
           className={({ isActive }) =>
             `flex flex-col items-center justify-center py-2 text-xs font-medium border-t-2 -mt-px transition-colors ${
-              isActive ? 'border-[var(--cb-primary)] text-navy font-semibold' : 'border-transparent text-muted'
+              isActive ? 'border-[var(--cb-pill)] text-navy font-semibold' : 'border-transparent text-muted'
             }`
           }
         >
@@ -156,7 +165,7 @@ export default function Sidebar({ mobileOpen, onClose, onToggleMobile }) {
           to="/loans"
           className={({ isActive }) =>
             `flex flex-col items-center justify-center py-2 text-xs font-medium border-t-2 -mt-px transition-colors ${
-              isActive ? 'border-[var(--cb-primary)] text-navy font-semibold' : 'border-transparent text-muted'
+              isActive ? 'border-[var(--cb-pill)] text-navy font-semibold' : 'border-transparent text-muted'
             }`
           }
         >
@@ -171,7 +180,7 @@ export default function Sidebar({ mobileOpen, onClose, onToggleMobile }) {
           to="/sales"
           className={({ isActive }) =>
             `flex flex-col items-center justify-center py-2 text-xs font-medium border-t-2 -mt-px transition-colors ${
-              isActive ? 'border-[var(--cb-primary)] text-navy font-semibold' : 'border-transparent text-muted'
+              isActive ? 'border-[var(--cb-pill)] text-navy font-semibold' : 'border-transparent text-muted'
             }`
           }
         >
@@ -187,7 +196,7 @@ export default function Sidebar({ mobileOpen, onClose, onToggleMobile }) {
           onClick={onToggleMobile}
           aria-expanded={mobileOpen}
           className={`flex flex-col items-center justify-center py-2 text-xs font-medium border-t-2 -mt-px transition-colors ${
-            isMoreRoute || mobileOpen ? 'border-[var(--cb-primary)] text-navy font-semibold' : 'border-transparent text-muted'
+            isMoreRoute || mobileOpen ? 'border-[var(--cb-pill)] text-navy font-semibold' : 'border-transparent text-muted'
           }`}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="mb-0.5">

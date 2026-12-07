@@ -6,6 +6,7 @@ import PageHeader from '../components/PageHeader';
 import Card from '../components/Card';
 import Input from '../components/Input';
 import Button from '../components/Button';
+import Select from '../components/Select';
 
 export default function Settings() {
   const { user, token, updateProfile } = useAuth();
@@ -193,7 +194,12 @@ export default function Settings() {
               <span className="text-sm font-semibold text-navy block">{t('set_theme')}</span>
               <span className="text-xs text-muted">{t('set_theme_sub')}</span>
             </div>
-            <div className="cb-well inline-flex rounded-lg border border-[var(--cb-line)] p-0.5" role="group" aria-label={t('set_theme')}>
+            <div className="cb-well grid grid-cols-2 relative rounded-lg border border-[var(--cb-line)] p-0.5" role="group" aria-label={t('set_theme')}>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc((100%-4px)/2)] rounded-lg bg-[var(--cb-surface)] shadow-card transition-transform duration-200 ease-out"
+                style={{ transform: `translateX(${theme === 'dark' ? 100 : 0}%)` }}
+              />
               {[
                 { id: 'light', label: t('header_light_theme') },
                 { id: 'dark', label: t('header_dark_theme') },
@@ -205,10 +211,8 @@ export default function Settings() {
                     type="button"
                     aria-pressed={on}
                     onClick={(e) => setTheme(opt.id, e.currentTarget)}
-                    className={`h-8 px-4 rounded-lg text-xs font-semibold transition-colors ${
-                      on
-                        ? 'bg-[var(--cb-surface)] text-navy'
-                        : 'text-muted hover:text-navy'
+                    className={`relative z-10 h-8 px-4 rounded-lg text-xs font-semibold text-center transition-colors duration-150 active:scale-[0.97] ${
+                      on ? 'text-navy' : 'text-muted hover:text-navy'
                     }`}
                   >
                     {opt.label}
@@ -260,19 +264,19 @@ export default function Settings() {
                 <label htmlFor="settings-lang" className="block text-sm font-medium text-navy mb-1.5">
                   {t('profile_lang')}
                 </label>
-                <select
+                <Select
                   id="settings-lang"
                   value={language}
                   onChange={(e) => {
                     setLanguage(e.target.value);
                     setAppLanguage(e.target.value);
                   }}
-                  className="cb-input h-10 px-3.5 text-sm"
+                  className="h-10 px-3.5 text-sm"
                 >
                   <option value="en">English (English)</option>
                   <option value="hi">हिन्दी (Hindi)</option>
                   <option value="kn">ಕನ್ನಡ (Kannada)</option>
-                </select>
+                </Select>
               </div>
 
               <div className="pt-2">
@@ -307,7 +311,7 @@ export default function Settings() {
                       type="checkbox"
                       checked={emailEnabled}
                       onChange={(e) => setEmailEnabled(e.target.checked)}
-                      className="w-4 h-4 accent-[var(--cb-primary)] cursor-pointer"
+                      className="w-4 h-4 accent-[var(--cb-pill)] cursor-pointer"
                     />
                   </label>
 
@@ -322,7 +326,7 @@ export default function Settings() {
                       type="checkbox"
                       checked={smsEnabled}
                       onChange={(e) => setSmsEnabled(e.target.checked)}
-                      className="w-4 h-4 accent-[var(--cb-primary)] cursor-pointer"
+                      className="w-4 h-4 accent-[var(--cb-pill)] cursor-pointer"
                     />
                   </label>
                 </div>
@@ -343,7 +347,7 @@ export default function Settings() {
                         type="checkbox"
                         checked={opt.checked}
                         onChange={(e) => opt.set(e.target.checked)}
-                        className="w-4 h-4 accent-indigo"
+                        className="w-4 h-4 accent-[var(--cb-pill)] cursor-pointer"
                       />
                       <span>{opt.label}</span>
                     </label>

@@ -20,6 +20,12 @@ function PublicHeader() {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const currentLang = language === 'hi' || language === 'kn' ? language : 'en';
+  const langOptions = [
+    { code: 'en', short: 'EN', title: 'English' },
+    { code: 'hi', short: 'हिं', title: 'हिन्दी (Hindi)' },
+    { code: 'kn', short: 'ಕ', title: 'ಕನ್ನಡ (Kannada)' },
+  ];
+  const activeLangIndex = Math.max(0, langOptions.findIndex((o) => o.code === currentLang));
 
   const scrollToSection = (sectionId) => {
     setDrawerOpen(false);
@@ -41,7 +47,7 @@ function PublicHeader() {
 
   return (
     <header className="sticky top-0 z-40 bg-[var(--cb-surface)] border-b border-[var(--cb-line)]">
-      <div className="max-w-7xl mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+      <div className="relative max-w-7xl mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         <Link
           to="/"
           onClick={() => setDrawerOpen(false)}
@@ -50,7 +56,10 @@ function PublicHeader() {
           {t('app_name')}
         </Link>
 
-        <nav className="hidden md:flex items-center gap-6" aria-label="Public Navigation">
+        <nav
+          className="hidden md:flex items-center gap-6 lg:absolute lg:left-1/2 lg:-translate-x-1/2"
+          aria-label="Public Navigation"
+        >
           {navItems.map((item) => (
             <button
               key={item.id}
@@ -82,19 +91,20 @@ function PublicHeader() {
             )}
           </button>
 
-          <div className="hidden sm:flex items-center rounded-lg border border-[var(--cb-line)] cb-well p-0.5 text-xs font-medium">
-            {[
-              { code: 'en', short: 'EN', title: 'English' },
-              { code: 'hi', short: 'हिं', title: 'हिन्दी (Hindi)' },
-              { code: 'kn', short: 'ಕ', title: 'ಕನ್ನಡ (Kannada)' },
-            ].map((opt) => (
+          <div className="hidden sm:grid grid-cols-3 relative items-center rounded-lg border border-[var(--cb-line)] cb-well p-0.5 text-xs font-medium">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc((100%-4px)/3)] rounded-lg bg-[var(--cb-surface)] shadow-card transition-transform duration-200 ease-out"
+              style={{ transform: `translateX(${activeLangIndex * 100}%)` }}
+            />
+            {langOptions.map((opt) => (
               <button
                 key={opt.code}
                 type="button"
                 title={opt.title}
                 onClick={() => setLanguage(opt.code)}
-                className={`px-2 py-1 rounded-lg transition-colors ${
-                  currentLang === opt.code ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted hover:text-navy'
+                className={`relative z-10 min-w-[30px] px-2 py-1 rounded-lg text-center transition-colors duration-150 active:scale-[0.96] ${
+                  currentLang === opt.code ? 'text-navy font-semibold' : 'text-muted hover:text-navy'
                 }`}
               >
                 {opt.short}
@@ -144,7 +154,7 @@ function PublicHeader() {
 
       {/* Mobile Drawer */}
       {drawerOpen && (
-        <div className="md:hidden border-t border-[var(--cb-line)] bg-[var(--cb-surface)] px-4 py-3 space-y-2">
+        <div className="md:hidden border-t border-[var(--cb-line)] bg-[var(--cb-surface)] px-4 py-3 space-y-2 animate-slide-down">
           <div className="flex flex-col gap-1">
             {navItems.map((item) => (
               <button
@@ -160,19 +170,20 @@ function PublicHeader() {
 
           <div className="pt-2 border-t border-[var(--cb-line)] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <div className="flex items-center rounded-lg border border-[var(--cb-line)] cb-well p-0.5 text-xs font-medium">
-                {[
-                  { code: 'en', short: 'EN', title: 'English' },
-                  { code: 'hi', short: 'हिं', title: 'हिन्दी (Hindi)' },
-                  { code: 'kn', short: 'ಕ', title: 'ಕನ್ನಡ (Kannada)' },
-                ].map((opt) => (
+              <div className="grid grid-cols-3 relative items-center rounded-lg border border-[var(--cb-line)] cb-well p-0.5 text-xs font-medium">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc((100%-4px)/3)] rounded-lg bg-[var(--cb-surface)] shadow-card transition-transform duration-200 ease-out"
+                  style={{ transform: `translateX(${activeLangIndex * 100}%)` }}
+                />
+                {langOptions.map((opt) => (
                   <button
                     key={opt.code}
                     type="button"
                     title={opt.title}
                     onClick={() => setLanguage(opt.code)}
-                    className={`px-2 py-1 rounded-lg transition-colors ${
-                      currentLang === opt.code ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted hover:text-navy'
+                    className={`relative z-10 min-w-[30px] px-2 py-1 rounded-lg text-center transition-colors duration-150 active:scale-[0.96] ${
+                      currentLang === opt.code ? 'text-navy font-semibold' : 'text-muted hover:text-navy'
                     }`}
                   >
                     {opt.short}

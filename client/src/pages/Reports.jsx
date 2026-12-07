@@ -5,6 +5,7 @@ import PageHeader from '../components/PageHeader';
 import Card from '../components/Card';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
+import Select from '../components/Select';
 import LoadingSkeleton from '../components/LoadingSkeleton';
 
 export default function Reports() {
@@ -172,16 +173,16 @@ export default function Reports() {
               <label htmlFor="report-type" className="block text-sm font-medium text-navy mb-1.5">
                 {t('rep_type_label')}
               </label>
-              <select
+              <Select
                 id="report-type"
                 value={reportType}
                 onChange={(e) => setReportType(e.target.value)}
-                className="cb-input h-10 px-3.5 text-sm"
+                className="h-10 px-3.5 text-sm"
               >
                 <option value="loan">{t('rep_type_loan')}</option>
                 <option value="sales">{t('rep_type_sales')}</option>
                 <option value="proof">{t('rep_type_proof')}</option>
-              </select>
+              </Select>
             </div>
 
             {reportType === 'loan' && (
@@ -189,18 +190,18 @@ export default function Reports() {
                 <label htmlFor="report-loan-select" className="block text-sm font-medium text-navy mb-1.5">
                   {t('rep_loan_account')}
                 </label>
-                <select
+                <Select
                   id="report-loan-select"
                   value={selectedLoanId}
                   onChange={(e) => setSelectedLoanId(e.target.value)}
-                  className="cb-input h-10 px-3.5 text-sm"
+                  className="h-10 px-3.5 text-sm"
                 >
                   {loans.map((l) => (
                     <option key={l.id} value={l.id}>
                       {l.lender_name} (₹{l.principal?.toLocaleString('en-IN')} · {getStatusLabel(l.status)})
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
             )}
 
@@ -245,18 +246,16 @@ export default function Reports() {
               <label htmlFor="report-format" className="block text-sm font-medium text-navy mb-1.5">
                 {t('rep_format')}
               </label>
-              <select
+              <Select
                 id="report-format"
                 value={reportType === 'proof' ? 'pdf' : format}
                 disabled={reportType === 'proof'}
                 onChange={(e) => setFormat(e.target.value)}
-                className={`cb-input h-10 px-3.5 text-sm ${
-                  reportType === 'proof' ? 'opacity-60 cursor-not-allowed' : ''
-                }`}
+                className="h-10 px-3.5 text-sm"
               >
                 <option value="pdf">{t('rep_format_pdf')}</option>
                 {reportType !== 'proof' && <option value="excel">{t('rep_format_excel')}</option>}
-              </select>
+              </Select>
             </div>
           </div>
 
