@@ -4,13 +4,12 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import Card from '../components/Card';
 import Button from '../components/Button';
-import InfoChip from '../components/InfoChip';
 import StatCard from '../components/StatCard';
 import Badge from '../components/Badge';
 import Table from '../components/Table';
 
 export default function Home() {
-  const { user, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
   const { t } = useLanguage();
   const location = useLocation();
   const [openFaq, setOpenFaq] = useState(0);
@@ -153,36 +152,19 @@ export default function Home() {
   ];
 
   return (
-    <div className="animate-fade-in">
-      <section className="pt-8 pb-14 sm:pt-12 sm:pb-16">
+    <div>
+      <section className="pt-8 pb-10 sm:pt-10 sm:pb-12">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          {isAuthenticated && (
-            <Card className="mb-8 !py-3 !px-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm font-medium text-navy">
-                {t('home_signed_in_as')} <span className="font-semibold">{user?.name}</span>{' '}
-                {user?.shop_type ? `(${user.shop_type})` : ''}
-              </p>
-              <Link to="/dashboard">
-                <Button variant="primary" size="sm">{t('home_open_dash')}</Button>
-              </Link>
-            </Card>
-          )}
-
-          <div className="text-center max-w-3xl mx-auto">
-            <div className="inline-flex flex-wrap items-center justify-center gap-2 mb-5">
-              <InfoChip color="indigo">{t('home_chip_built')}</InfoChip>
-              <InfoChip color="green">{t('home_chip_cost')}</InfoChip>
-            </div>
-
-            <h1 className="text-3xl sm:text-5xl font-semibold text-navy tracking-tight leading-[1.15]">
+          <div className="text-center max-w-2xl mx-auto">
+            <h1 className="text-3xl sm:text-4xl font-semibold text-navy tracking-tight leading-tight">
               {t('home_hero_title')}
             </h1>
 
-            <p className="mt-4 text-base sm:text-lg text-muted max-w-2xl mx-auto leading-relaxed">
+            <p className="mt-3 text-base text-muted max-w-xl mx-auto leading-relaxed">
               {t('home_hero_sub')}
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <Link to={isAuthenticated ? '/dashboard' : '/register'}>
                 <Button variant="primary" size="lg">
                   {isAuthenticated ? t('home_cta_dash') : t('home_cta_start')}
@@ -194,15 +176,12 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="mt-12 max-w-5xl mx-auto">
+          <div className="mt-10 max-w-5xl mx-auto">
             <Card className="!p-0 overflow-hidden">
-              <div className="px-5 py-3.5 bg-[var(--cb-surface-2)] border-b border-[var(--cb-line)] flex flex-wrap items-center justify-between gap-3">
+              <div className="px-5 py-3.5 bg-[var(--cb-surface-2)] border-b border-[var(--cb-line)] flex items-center justify-between gap-3">
                 <span className="text-sm font-semibold text-navy truncate">
                   {t('home_preview_title')}
                 </span>
-                <div className="flex items-center gap-2">
-                  <Badge status="paid" label={t('home_preview_badge')} />
-                </div>
               </div>
 
               <div className="p-5 sm:p-6 space-y-5">
@@ -235,11 +214,10 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-20">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-12">
         <section id="features" className="scroll-mt-20">
-          <div className="text-center mb-10">
-            <InfoChip color="indigo" className="mb-3">{t('public_features')}</InfoChip>
-            <h2 className="text-2xl sm:text-3xl font-semibold text-navy">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl font-semibold text-navy">
               {t('home_feat_heading')}
             </h2>
             <p className="mt-2 text-sm text-muted max-w-lg mx-auto">
@@ -247,19 +225,18 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {featureBlocks.map((feat) => (
-              <Card key={feat.id} hover className="flex flex-col gap-3">
-                <div className="flex items-center justify-between gap-2">
+              <Card key={feat.id} className="flex flex-col gap-2.5">
+                <div className="flex items-center gap-3">
                   <span
-                    className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
+                    className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
                     style={{ background: 'var(--cb-primary-soft)', color: 'var(--cb-primary-ink)' }}
                   >
                     {feat.icon}
                   </span>
-                  <InfoChip color="indigo">{feat.tag}</InfoChip>
+                  <h3 className="text-section-title text-navy">{feat.title}</h3>
                 </div>
-                <h3 className="text-section-title text-navy mt-1">{feat.title}</h3>
                 <p className="text-sm text-muted leading-relaxed">{feat.desc}</p>
               </Card>
             ))}
@@ -267,34 +244,29 @@ export default function Home() {
         </section>
 
         <section id="how-it-works" className="scroll-mt-20">
-          <div className="text-center mb-10">
-            <InfoChip color="indigo" className="mb-3">{t('home_workflow_tag')}</InfoChip>
-            <h2 className="text-2xl sm:text-3xl font-semibold text-navy">{t('public_how_it_works')}</h2>
+          <div className="text-center mb-8">
+            <h2 className="text-2xl font-semibold text-navy">{t('public_how_it_works')}</h2>
             <p className="mt-2 text-sm text-muted max-w-lg mx-auto">
               {t('home_workflow_sub')}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <ol className="grid grid-cols-1 md:grid-cols-3 gap-6 border-t border-[var(--cb-line)] pt-6">
             {howItWorksSteps.map((item) => (
-              <Card key={item.step}>
-                <span
-                  className="inline-flex items-center justify-center px-2.5 py-1 rounded-md text-xs font-semibold tabular-nums mb-4"
-                  style={{ background: 'var(--cb-primary-soft)', color: 'var(--cb-primary-ink)' }}
-                >
+              <li key={item.step} className="space-y-1.5">
+                <span className="text-xs font-semibold tabular-nums" style={{ color: 'var(--cb-primary-ink)' }}>
                   {t('home_step_prefix', { num: item.step })}
                 </span>
-                <h3 className="text-section-title text-navy mb-2">{item.title}</h3>
+                <h3 className="text-section-title text-navy">{item.title}</h3>
                 <p className="text-sm text-muted leading-relaxed">{item.desc}</p>
-              </Card>
+              </li>
             ))}
-          </div>
+          </ol>
         </section>
 
         <section id="faq" className="scroll-mt-20 max-w-3xl mx-auto">
-          <div className="text-center mb-8">
-            <InfoChip color="indigo" className="mb-3">{t('home_questions_tag')}</InfoChip>
-            <h2 className="text-2xl sm:text-3xl font-semibold text-navy">
+          <div className="text-center mb-6">
+            <h2 className="text-2xl font-semibold text-navy">
               {t('home_faq_heading')}
             </h2>
           </div>
@@ -324,29 +296,6 @@ export default function Home() {
               );
             })}
           </div>
-        </section>
-
-        <section>
-          <Card className="text-center py-10 px-6 max-w-4xl mx-auto">
-            <h2 className="text-2xl sm:text-3xl font-semibold text-navy mb-2">
-              {t('home_bottom_title')}
-            </h2>
-            <p className="text-sm text-muted max-w-md mx-auto mb-6">
-              {t('home_bottom_sub')}
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <Link to={isAuthenticated ? '/dashboard' : '/register'}>
-                <Button variant="primary" size="lg">
-                  {isAuthenticated ? t('home_open_dash') : t('home_bottom_start')}
-                </Button>
-              </Link>
-              {!isAuthenticated && (
-                <Link to="/login">
-                  <Button variant="secondary" size="lg">{t('nav_login')}</Button>
-                </Link>
-              )}
-            </div>
-          </Card>
         </section>
       </div>
     </div>

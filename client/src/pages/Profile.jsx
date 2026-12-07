@@ -5,7 +5,6 @@ import PageHeader from '../components/PageHeader';
 import Card from '../components/Card';
 import Input from '../components/Input';
 import Button from '../components/Button';
-import InfoChip from '../components/InfoChip';
 
 export default function Profile() {
   const { user, updateProfile } = useAuth();
@@ -88,7 +87,7 @@ export default function Profile() {
     : [formData.shop_type, ...shopTypes];
 
   return (
-    <div className="max-w-4xl mx-auto pb-8 animate-fade-in">
+    <div className="max-w-4xl mx-auto pb-8">
       <PageHeader
         title={t('profile_title')}
         subtitle={t('profile_sub')}
@@ -106,7 +105,7 @@ export default function Profile() {
             <div className="w-full pt-4 border-t border-border flex flex-col gap-3 text-left text-xs">
               <div>
                 <span className="text-muted block mb-0.5">{t('profile_reg_phone')}</span>
-                <span className="font-semibold text-navy tabular-nums">+91 {user?.phone || '—'}</span>
+                <span className="font-semibold text-navy tabular-nums">+91 {user?.phone || '-'}</span>
               </div>
               <div>
                 <span className="text-muted block mb-0.5">{t('profile_created')}</span>
@@ -114,10 +113,6 @@ export default function Profile() {
                   {user?.created_at ? new Date(user.created_at).toLocaleDateString() : t('status_active')}
                 </span>
               </div>
-            </div>
-
-            <div className="mt-4 pt-4 border-t border-border w-full flex justify-center">
-              <InfoChip color="green">{t('profile_verified')}</InfoChip>
             </div>
           </Card>
         </div>

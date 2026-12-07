@@ -137,7 +137,7 @@ export default function Loans() {
   ];
 
   const loansTabContent = (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {loans.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <StatCard
@@ -199,7 +199,7 @@ export default function Loans() {
   ];
 
   return (
-    <div className="space-y-5 pb-8 animate-fade-in">
+    <div className="space-y-5 pb-8">
       <PageHeader
         title={t('loans_title')}
         subtitle={t('loans_subtitle')}

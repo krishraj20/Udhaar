@@ -111,7 +111,7 @@ export default function Repayments() {
   const getLenderLabel = (type) => t(`lender_${type}`) || type;
 
   return (
-    <div className="space-y-6 pb-8 animate-fade-in">
+    <div className="space-y-5 pb-8">
       <PageHeader
         title={t('rep_page_title')}
         subtitle={t('rep_page_sub')}
@@ -274,8 +274,8 @@ export default function Repayments() {
                     <td className="py-3 px-4">
                       <InfoChip color="muted">{getModeLabel(p.mode)}</InfoChip>
                     </td>
-                    <td className="py-3 px-4 text-muted">{p.reference_no || '—'}</td>
-                    <td className="py-3 px-4 text-muted max-w-xs truncate">{p.note || '—'}</td>
+                    <td className="py-3 px-4 text-muted">{p.reference_no || '-'}</td>
+                    <td className="py-3 px-4 text-muted max-w-xs truncate">{p.note || '-'}</td>
                     <td className="py-3 px-4 text-right">
                       <button
                         onClick={() => setDeletingPaymentId(p.id)}

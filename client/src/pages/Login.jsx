@@ -5,7 +5,6 @@ import { useLanguage } from '../context/LanguageContext';
 import Card from '../components/Card';
 import Input from '../components/Input';
 import Button from '../components/Button';
-import InfoChip from '../components/InfoChip';
 
 export default function Login() {
   const { login } = useAuth();
@@ -50,11 +49,10 @@ export default function Login() {
   };
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center py-6 sm:py-10 animate-fade-in">
+    <div className="flex-1 flex flex-col items-center justify-center py-6 sm:py-10">
       <div className="w-full max-w-md">
         <Card className="p-6 sm:p-8">
           <div className="text-center mb-6">
-            <InfoChip color="indigo" className="mb-3">{t('auth_login_badge')}</InfoChip>
             <h1 className="text-page-title text-navy">{t('auth_login_title')}</h1>
             <p className="text-sm text-muted mt-1">
               {t('auth_login_sub')}

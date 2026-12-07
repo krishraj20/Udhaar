@@ -107,10 +107,10 @@ export default function TopBar({
         <div className="flex items-center min-w-0">
           <Link
             to="/dashboard"
-            className="flex flex-col min-w-0 rounded-md focus-visible:outline-2"
-            aria-label={`${businessName} — ${t('nav_dashboard')}`}
+            className="flex flex-col min-w-0 rounded-lg focus-visible:outline-2"
+            aria-label={`${businessName} - ${t('nav_dashboard')}`}
           >
-            <span className="truncate text-[15px] sm:text-base font-semibold tracking-tight text-navy leading-tight">
+            <span className="truncate text-base font-semibold tracking-tight text-navy leading-tight">
               {businessName}
             </span>
             <span className="truncate text-xs font-medium text-muted leading-tight mt-0.5">
@@ -166,7 +166,7 @@ export default function TopBar({
             {newOpen && (
               <div
                 role="menu"
-                className="cb-float absolute right-0 top-11 w-64 rounded-xl p-1.5 z-50 animate-slide-down"
+                className="cb-float absolute right-0 top-11 w-64 rounded-xl p-1.5 z-50"
               >
                 <button
                   type="button"
@@ -251,8 +251,8 @@ export default function TopBar({
             <button
               type="button"
               onClick={() => handleLanguageToggle('en')}
-              className={`px-2 py-1 rounded-md transition-colors ${
-                currentLang === 'en' ? 'bg-[var(--cb-surface)] text-navy shadow-sm font-semibold' : 'text-muted hover:text-navy'
+              className={`px-2 py-1 rounded-lg transition-colors ${
+                currentLang === 'en' ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted hover:text-navy'
               }`}
             >
               EN
@@ -260,8 +260,8 @@ export default function TopBar({
             <button
               type="button"
               onClick={() => handleLanguageToggle('hi')}
-              className={`px-2 py-1 rounded-md transition-colors ${
-                currentLang === 'hi' ? 'bg-[var(--cb-surface)] text-navy shadow-sm font-semibold' : 'text-muted hover:text-navy'
+              className={`px-2 py-1 rounded-lg transition-colors ${
+                currentLang === 'hi' ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted hover:text-navy'
               }`}
             >
               हिं
@@ -300,7 +300,7 @@ export default function TopBar({
               aria-haspopup="menu"
               className="flex items-center gap-2 h-9 px-2.5 rounded-lg border border-[var(--cb-line)] bg-[var(--cb-surface)] hover:bg-[var(--cb-surface-2)] transition-colors"
             >
-              <span className="cb-av w-6 h-6 text-[11px]">
+              <span className="cb-av w-6 h-6 text-xs">
                 {getInitials(user?.name)}
               </span>
               <span className="hidden sm:inline text-sm font-medium text-navy max-w-[110px] truncate">
@@ -314,7 +314,7 @@ export default function TopBar({
             {profileOpen && (
               <div
                 role="menu"
-                className="cb-float absolute right-0 top-11 w-64 rounded-xl p-1.5 z-50 animate-slide-down"
+                className="cb-float absolute right-0 top-11 w-64 rounded-xl p-1.5 z-50"
               >
                 <div className="px-3 py-2.5 border-b border-[var(--cb-line)]">
                   <p className="text-sm font-semibold text-navy truncate">{user?.name || t('header_vendor_fallback')}</p>
@@ -372,12 +372,12 @@ export default function TopBar({
                       </svg>
                       <span>{t('header_language')}</span>
                     </div>
-                    <div className="cb-well flex items-center rounded-md border border-[var(--cb-line)] p-0.5 text-xs font-medium">
+                    <div className="cb-well flex items-center rounded-lg border border-[var(--cb-line)] p-0.5 text-xs font-medium">
                       <button
                         type="button"
                         onClick={() => handleLanguageToggle('en')}
-                        className={`px-2 py-0.5 rounded transition-colors ${
-                          currentLang === 'en' ? 'bg-[var(--cb-surface)] text-navy shadow-sm font-semibold' : 'text-muted hover:text-navy'
+                        className={`px-2 py-0.5 rounded-lg transition-colors ${
+                          currentLang === 'en' ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted hover:text-navy'
                         }`}
                       >
                         EN
@@ -385,8 +385,8 @@ export default function TopBar({
                       <button
                         type="button"
                         onClick={() => handleLanguageToggle('hi')}
-                        className={`px-2 py-0.5 rounded transition-colors ${
-                          currentLang === 'hi' ? 'bg-[var(--cb-surface)] text-navy shadow-sm font-semibold' : 'text-muted hover:text-navy'
+                        className={`px-2 py-0.5 rounded-lg transition-colors ${
+                          currentLang === 'hi' ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted hover:text-navy'
                         }`}
                       >
                         हिं

@@ -7,7 +7,6 @@ import Card from '../components/Card';
 import StatCard from '../components/StatCard';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
-import InfoChip from '../components/InfoChip';
 import EmptyState from '../components/EmptyState';
 import LoadingSkeleton from '../components/LoadingSkeleton';
 import RecordPaymentModal from '../components/RecordPaymentModal';
@@ -31,8 +30,8 @@ function CustomSalesTooltip({ active, payload, label }) {
   if (active && payload && payload.length) {
     const data = payload[0].payload;
     return (
-      <div className="rounded-lg bg-[var(--cb-pill)] text-[var(--cb-on-pill)] px-3.5 py-2.5 shadow-lg text-xs min-w-[160px]">
-        <p className="font-bold mb-1.5">{label}</p>
+      <div className="rounded-lg bg-[var(--cb-pill)] text-[var(--cb-on-pill)] px-3.5 py-2.5 border border-[var(--cb-line)] shadow-card text-xs min-w-[160px]">
+        <p className="font-semibold mb-1.5">{label}</p>
         <div className="space-y-1">
           <div className="flex items-center justify-between gap-4">
             <span className="opacity-75">{t('dash_legend_sales')}</span>
@@ -59,88 +58,13 @@ function CustomDonutTooltip({ active, payload }) {
   if (active && payload && payload.length) {
     const item = payload[0];
     return (
-      <div className="rounded-lg bg-[var(--cb-pill)] text-[var(--cb-on-pill)] px-3 py-2 shadow-lg text-xs">
+      <div className="rounded-lg bg-[var(--cb-pill)] text-[var(--cb-on-pill)] px-3 py-2 border border-[var(--cb-line)] shadow-card text-xs">
         <p className="opacity-75">{item.name}</p>
         <p className="font-semibold tabular-nums mt-0.5">₹{Number(item.value).toLocaleString('en-IN')}</p>
       </div>
     );
   }
   return null;
-}
-
-function MiniBarsTile() {
-  return (
-    <span className="flex h-[38px] items-end gap-[5px]" aria-hidden="true">
-      {[55, 76, 94].map((h, i) => (
-        <span
-          key={i}
-          className="w-[10px] rounded-sm"
-          style={{
-            height: `${h}%`,
-            background: i === 2 ? 'var(--cb-primary)' : 'var(--cb-c2)',
-          }}
-        />
-      ))}
-    </span>
-  );
-}
-
-function MiniSparkTile() {
-  return (
-    <svg viewBox="0 0 72 34" className="h-9 w-[72px]" aria-hidden="true">
-      <path
-        d="M4 26 L16 20 L28 22 L42 12 L54 14 L68 6"
-        fill="none"
-        stroke="var(--cb-c1)"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="68" cy="6" r="3" fill="var(--cb-surface)" stroke="var(--cb-c1)" strokeWidth="2.2" />
-    </svg>
-  );
-}
-
-function MiniRingTile({ pct }) {
-  const safe = Math.min(100, Math.max(0, Number(pct) || 0));
-  return (
-    <span className="relative h-11 w-11 shrink-0" aria-hidden="true">
-      <svg viewBox="0 0 44 44" className="h-full w-full -rotate-90">
-        <circle cx="22" cy="22" r="16" fill="none" strokeWidth="5" stroke="var(--cb-well)" />
-        <circle
-          cx="22"
-          cy="22"
-          r="16"
-          fill="none"
-          strokeWidth="5"
-          stroke="var(--cb-c3)"
-          strokeLinecap="round"
-          pathLength={100}
-          strokeDasharray={`${safe} 100`}
-        />
-      </svg>
-      <b className="absolute inset-0 grid place-items-center text-[10px] font-bold tabular-nums">
-        {`${safe}%`}
-      </b>
-    </span>
-  );
-}
-
-function MiniEqualiserTile() {
-  return (
-    <span className="flex h-[38px] items-end gap-[3px]" aria-hidden="true">
-      {[42, 60, 50, 74, 62, 85, 96].map((h, i) => (
-        <span
-          key={i}
-          className="w-[4.5px] rounded-sm"
-          style={{
-            height: `${h}%`,
-            background: i === 6 ? 'var(--cb-primary)' : 'var(--cb-c2)',
-          }}
-        />
-      ))}
-    </span>
-  );
 }
 
 export default function Dashboard() {
@@ -333,18 +257,11 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="space-y-4 pb-6 animate-fade-in">
+    <div className="space-y-5 pb-8">
       <PageHeader
         title={t('dash_welcome', { name: user?.name || t('header_vendor_fallback') })}
         subtitle={t('dash_subtitle')}
-      >
-        <div
-          className="inline-flex h-8 items-center gap-2 rounded-md border border-[var(--cb-line)] bg-[var(--cb-surface)] px-3 text-xs font-medium text-navy"
-        >
-          <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'var(--cb-up)' }} aria-hidden="true" />
-          <span>{t('dash_active_loans_pill', { count: activeCount })}</span>
-        </div>
-      </PageHeader>
+      />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
@@ -354,7 +271,6 @@ export default function Dashboard() {
             count: activeCount,
             word: activeCount === 1 ? t('dash_loan_singular') : t('dash_loan_plural'),
           })}
-          icon={<MiniBarsTile />}
           actionLabel={t('dash_see_loans')}
           onAction={() => navigate('/loans')}
         />
@@ -367,7 +283,6 @@ export default function Dashboard() {
               ? `${resolvedNextDue.due_date} · ${resolvedNextDue.lender_name}`
               : t('dash_no_upcoming_dues')
           }
-          icon={<MiniSparkTile />}
           actionLabel={resolvedNextDue ? t('dash_view_schedule') : t('dash_open_loans')}
           onAction={() => navigate(resolvedNextDue ? `/loans/${resolvedNextDue.loan_id}` : '/loans')}
         />
@@ -383,7 +298,6 @@ export default function Dashboard() {
                 })
               : t('dash_all_on_track')
           }
-          icon={<MiniRingTile pct={repaidPercent} />}
           actionLabel={t('dash_see_insights')}
           onAction={() => navigate('/insights')}
         />
@@ -394,7 +308,6 @@ export default function Dashboard() {
           sub={t('dash_profit_sub', {
             amount: (monthSummary?.profit_total || 0).toLocaleString('en-IN'),
           })}
-          icon={<MiniEqualiserTile />}
           actionLabel={t('dash_open_daily_sales')}
           onAction={() => navigate('/sales')}
         />
@@ -443,11 +356,11 @@ export default function Dashboard() {
             </div>
             <div className="flex items-center gap-4 text-xs font-medium shrink-0">
               <span className="flex items-center gap-1.5 text-muted">
-                <span className="w-2.5 h-2.5 rounded-sm" style={{ background: 'var(--cb-c1)' }} />
+                <span className="w-2 h-2 rounded-full" style={{ background: 'var(--cb-c1)' }} />
                 {t('dash_legend_sales')}
               </span>
               <span className="flex items-center gap-1.5 text-muted">
-                <span className="w-2.5 h-2.5 rounded-sm" style={{ background: 'var(--cb-c3)' }} />
+                <span className="w-2 h-2 rounded-full" style={{ background: 'var(--cb-c3)' }} />
                 {t('dash_legend_expenses')}
               </span>
             </div>
@@ -459,16 +372,6 @@ export default function Dashboard() {
                 data={charts.last_30_days_sales || []}
                 margin={{ top: 10, right: 10, left: -15, bottom: 0 }}
               >
-                <defs>
-                  <linearGradient id="cbSalesGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" style={{ stopColor: 'var(--cb-c1)', stopOpacity: 0.25 }} />
-                    <stop offset="95%" style={{ stopColor: 'var(--cb-c1)', stopOpacity: 0.02 }} />
-                  </linearGradient>
-                  <linearGradient id="cbExpenseGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" style={{ stopColor: 'var(--cb-c3)', stopOpacity: 0.25 }} />
-                    <stop offset="95%" style={{ stopColor: 'var(--cb-c3)', stopOpacity: 0.02 }} />
-                  </linearGradient>
-                </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--cb-line)" vertical={false} />
                 <XAxis
                   dataKey="label"
@@ -489,16 +392,18 @@ export default function Dashboard() {
                   dataKey="sales"
                   name={t('dash_legend_sales')}
                   stroke="var(--cb-c1)"
-                  strokeWidth={2.2}
-                  fill="url(#cbSalesGrad)"
+                  strokeWidth={2}
+                  fill="var(--cb-c1)"
+                  fillOpacity={0.08}
                 />
                 <Area
                   type="monotone"
                   dataKey="expenses"
                   name={t('dash_legend_expenses')}
                   stroke="var(--cb-c3)"
-                  strokeWidth={2.2}
-                  fill="url(#cbExpenseGrad)"
+                  strokeWidth={2}
+                  fill="var(--cb-c3)"
+                  fillOpacity={0.08}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -575,9 +480,9 @@ export default function Dashboard() {
               <h3 className="text-section-title text-navy">{t('dash_upcoming_7d')}</h3>
               <p className="text-xs text-muted mt-0.5">{t('dash_upcoming_7d_sub')}</p>
             </div>
-            <InfoChip color="amber">
+            <span className="text-xs font-medium text-muted">
               {t('dash_scheduled_count', { count: upcoming_7_days?.length || 0 })}
-            </InfoChip>
+            </span>
           </div>
 
           {upcoming_7_days && upcoming_7_days.length > 0 ? (
@@ -604,7 +509,7 @@ export default function Dashboard() {
                       ₹{item.balance_due?.toLocaleString('en-IN')}
                     </p>
                     {item.amount_paid > 0 && (
-                      <p className="text-[11px] text-muted tabular-nums">
+                      <p className="text-xs text-muted tabular-nums">
                         {t('dash_paid_amt_suffix', { amount: item.amount_paid?.toLocaleString('en-IN') })}
                       </p>
                     )}
@@ -622,12 +527,9 @@ export default function Dashboard() {
         </Card>
 
         <Card>
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="text-section-title text-navy">{t('dash_recent_activity')}</h3>
-              <p className="text-xs text-muted mt-0.5">{t('dash_recent_activity_sub')}</p>
-            </div>
-            <InfoChip color="muted">{t('dash_live_feed')}</InfoChip>
+          <div className="mb-4">
+            <h3 className="text-section-title text-navy">{t('dash_recent_activity')}</h3>
+            <p className="text-xs text-muted mt-0.5">{t('dash_recent_activity_sub')}</p>
           </div>
 
           {recent_activities && recent_activities.length > 0 ? (

@@ -100,7 +100,7 @@ export default function AddLoanModal({
         endDate = `${targetYear}-${String(targetMonth + 1).padStart(2, '0')}-${String(finalDay).padStart(2, '0')}`;
       }
     } catch {
-      endDate = '—';
+      endDate = '-';
     }
 
     return {
@@ -349,7 +349,7 @@ export default function AddLoanModal({
                 <span className="text-base font-semibold text-navy tabular-nums">
                   ₹{livePreview.installment_amount?.toLocaleString('en-IN')}
                 </span>
-                <span className="text-[11px] text-muted block">/{t(`freq_${formData.frequency}_lower`)}</span>
+                <span className="text-xs text-muted block">/{t(`freq_${formData.frequency}_lower`)}</span>
               </div>
 
               <div className="p-3 bg-[var(--cb-surface)] rounded-lg border border-[var(--cb-line)]">
@@ -357,7 +357,7 @@ export default function AddLoanModal({
                 <span className="text-base font-semibold text-amber tabular-nums">
                   ₹{livePreview.total_interest?.toLocaleString('en-IN')}
                 </span>
-                <span className="text-[11px] text-muted block">{t(`interest_${formData.interest_type}_short`)}</span>
+                <span className="text-xs text-muted block">{t(`interest_${formData.interest_type}_short`)}</span>
               </div>
 
               <div className="p-3 bg-[var(--cb-surface)] rounded-lg border border-[var(--cb-line)]">
@@ -365,7 +365,7 @@ export default function AddLoanModal({
                 <span className="text-base font-semibold text-navy tabular-nums">
                   ₹{livePreview.total_payable?.toLocaleString('en-IN')}
                 </span>
-                <span className="text-[11px] text-muted block">{t('loan_terms_count', { count: formData.tenure_count })}</span>
+                <span className="text-xs text-muted block">{t('loan_terms_count', { count: formData.tenure_count })}</span>
               </div>
 
               <div className="p-3 bg-[var(--cb-surface)] rounded-lg border border-[var(--cb-line)]">

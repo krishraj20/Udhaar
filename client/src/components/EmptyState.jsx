@@ -16,7 +16,7 @@ export default function EmptyState({
   const renderIcon = () => {
     if (!IconOrNode) {
       return (
-        <div className="cb-well w-12 h-12 rounded-xl flex items-center justify-center mb-3.5 border border-[var(--cb-line)]">
+        <div className="cb-well w-12 h-12 rounded-lg flex items-center justify-center mb-3.5 border border-[var(--cb-line)]">
           <svg
             className="w-6 h-6 text-muted"
             fill="none"
@@ -37,21 +37,21 @@ export default function EmptyState({
     if (typeof IconOrNode === 'function') {
       const IconComponent = IconOrNode;
       return (
-        <div className="cb-well w-12 h-12 rounded-xl flex items-center justify-center mb-3.5 border border-[var(--cb-line)]">
+        <div className="cb-well w-12 h-12 rounded-lg flex items-center justify-center mb-3.5 border border-[var(--cb-line)]">
           <IconComponent className="w-6 h-6 text-muted" />
         </div>
       );
     }
 
     return (
-      <div className="cb-well w-12 h-12 rounded-xl flex items-center justify-center mb-3.5 text-2xl border border-[var(--cb-line)]" aria-hidden="true">
+      <div className="cb-well w-12 h-12 rounded-lg flex items-center justify-center mb-3.5 text-2xl border border-[var(--cb-line)]" aria-hidden="true">
         {IconOrNode}
       </div>
     );
   };
 
   return (
-    <div className={`flex flex-col items-center justify-center text-center py-10 px-4 animate-fade-in ${className}`}>
+    <div className={`flex flex-col items-center justify-center text-center py-10 px-4 ${className}`}>
       {renderIcon()}
       <h3 className="text-base font-semibold text-navy mb-1.5">{displayTitle}</h3>
       {message && <p className="text-sm text-muted max-w-sm mb-5">{message}</p>}

@@ -252,7 +252,7 @@ export default function PaymentsHistoryPanel({
       {!loading && payments.length > 0 && (
         <Card className="!p-0 overflow-hidden">
           <div className="cb-scroll overflow-x-auto max-h-[520px]">
-            <table className="w-full text-[13.5px] border-collapse">
+            <table className="w-full text-sm border-collapse">
               <thead className="bg-[var(--cb-surface-2)] border-b border-[var(--cb-line)] sticky top-0 z-10">
                 <tr>
                   <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">{t('ph_col_date')}</th>
@@ -282,8 +282,8 @@ export default function PaymentsHistoryPanel({
                     <td className="py-3 px-4 whitespace-nowrap">
                       <InfoChip color="muted">{getModeLabel(p.mode)}</InfoChip>
                     </td>
-                    <td className="py-3 px-4 text-muted whitespace-nowrap">{p.reference_no || '—'}</td>
-                    <td className="py-3 px-4 text-muted max-w-xs truncate">{p.note || '—'}</td>
+                    <td className="py-3 px-4 text-muted whitespace-nowrap">{p.reference_no || '-'}</td>
+                    <td className="py-3 px-4 text-muted max-w-xs truncate">{p.note || '-'}</td>
                     <td className="py-3 px-4 text-right whitespace-nowrap">
                       <button
                         type="button"

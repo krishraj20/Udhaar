@@ -2,7 +2,7 @@ import React, { forwardRef } from 'react';
 
 const SIZE_CLASSES = {
   md: 'h-10 px-3.5 text-sm',
-  lg: 'h-11 px-4 text-[15px]',
+  lg: 'h-11 px-4 text-sm',
 };
 
 const Input = forwardRef(
@@ -12,7 +12,7 @@ const Input = forwardRef(
     const baseClasses = [
       'cb-input',
       type === 'textarea' ? 'px-3.5 py-2.5 text-sm min-h-[88px] resize-y' : (SIZE_CLASSES[size] || SIZE_CLASSES.md),
-      error && '!shadow-[inset_0_0_0_1.5px_var(--cb-down)]',
+      error && '!border-[var(--cb-down)]',
       className,
     ]
       .filter(Boolean)
@@ -21,7 +21,7 @@ const Input = forwardRef(
     return (
       <div className="flex flex-col gap-1.5 min-w-0">
         {label && (
-          <label htmlFor={inputId} className="text-[12.5px] font-semibold text-muted">
+          <label htmlFor={inputId} className="text-xs font-semibold text-muted">
             {label}
             {required && <span className="text-red ml-0.5">*</span>}
           </label>

@@ -12,7 +12,7 @@ export default function Table({
   return (
     <div className="cb-pane overflow-hidden">
       <div className="cb-scroll overflow-x-auto">
-        <table className="w-full text-[13.5px] border-collapse">
+        <table className="w-full text-sm border-collapse">
           <thead className="bg-[var(--cb-surface-2)] sticky top-0 z-10">
             <tr>
               {columns.map((col) => (

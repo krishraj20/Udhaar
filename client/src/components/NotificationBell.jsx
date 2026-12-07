@@ -107,7 +107,7 @@ export default function NotificationBell() {
         </svg>
         {unreadCount > 0 && (
           <span
-            className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 text-[10px] font-bold rounded-full flex items-center justify-center bg-red text-white shadow-[0_0_0_2px_var(--cb-surface)]"
+            className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 text-xs font-semibold rounded-full flex items-center justify-center bg-red text-white border-2 border-[var(--cb-surface)]"
           >
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
@@ -115,13 +115,13 @@ export default function NotificationBell() {
       </button>
 
       {isOpen && (
-        <div className="cb-float absolute -right-12 sm:right-0 top-11 w-[min(22rem,calc(100vw-2rem))] sm:w-96 rounded-xl overflow-hidden z-50 animate-slide-down">
+        <div className="cb-float absolute -right-12 sm:right-0 top-11 w-[min(22rem,calc(100vw-2rem))] sm:w-96 rounded-xl overflow-hidden z-50">
           <div className="px-4 py-3.5 border-b border-[var(--cb-line)] flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-navy">{t('notif_title')}</span>
+              <span className="text-sm font-semibold text-navy">{t('notif_title')}</span>
               {unreadCount > 0 && (
                 <span
-                  className="px-2 py-0.5 rounded-md text-[11px] font-semibold"
+                  className="px-2 py-0.5 rounded-lg text-xs font-semibold"
                   style={{ background: 'var(--cb-primary-soft)', color: 'var(--cb-primary-ink)' }}
                 >
                   {t('notif_new', { count: unreadCount })}
@@ -157,11 +157,11 @@ export default function NotificationBell() {
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <div className="flex items-center gap-2">
                         <Badge status={typeInfo.status} label={typeInfo.label} />
-                        <span className="text-[11px] text-muted font-medium">{getChannelLabel(notif.channel)}</span>
+                        <span className="text-xs text-muted font-medium">{getChannelLabel(notif.channel)}</span>
                       </div>
-                      <span className="text-[11px] text-[var(--cb-faint)] tabular-nums">{notif.sent_at?.slice(0, 10)}</span>
+                      <span className="text-xs text-[var(--cb-faint)] tabular-nums">{notif.sent_at?.slice(0, 10)}</span>
                     </div>
-                    <p className="text-[13.5px] text-navy leading-relaxed">{notif.message}</p>
+                    <p className="text-sm text-navy leading-relaxed">{notif.message}</p>
                     <div className="flex items-center justify-between mt-1.5">
                       <span className="text-xs text-muted">
                         {notif.lender_name ? t('notif_loan_prefix', { name: notif.lender_name }) : t('notif_alert')}

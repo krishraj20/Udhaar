@@ -55,7 +55,7 @@ export default function ConfirmModal({
     <div
       data-theme={theme}
       data-palette={palette}
-      className="cb fixed inset-0 z-[70] flex justify-center items-start p-4 bg-[rgba(14,24,32,0.28)] backdrop-blur-[6px] overflow-y-auto overscroll-contain animate-fade-in"
+      className="cb fixed inset-0 z-[70] flex justify-center items-start p-4 bg-[rgba(14,24,32,0.35)] overflow-y-auto overscroll-contain"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-modal-title"
@@ -63,7 +63,7 @@ export default function ConfirmModal({
         if (e.target === e.currentTarget && !loading) onCancel?.();
       }}
     >
-      <div className="cb-float my-auto rounded-xl w-full max-w-md p-6 animate-slide-down">
+      <div className="cb-float my-auto rounded-xl w-full max-w-md p-6">
         <h2 id="confirm-modal-title" className="text-lg font-semibold tracking-tight text-navy mb-2">
           {resolvedTitle}
         </h2>
@@ -77,7 +77,7 @@ export default function ConfirmModal({
             type="button"
             onClick={onConfirm}
             disabled={loading}
-            className={`inline-flex items-center justify-center gap-2 h-[34px] px-4 text-[13px] font-medium rounded-lg transition-all duration-150 disabled:opacity-50 ${
+            className={`inline-flex items-center justify-center gap-2 h-9 px-4 text-sm font-medium rounded-lg transition-colors duration-150 disabled:opacity-50 ${
               variantStyles[variant] || variantStyles.danger
             }`}
           >

@@ -6,7 +6,6 @@ import Card from '../components/Card';
 import StatCard from '../components/StatCard';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
-import InfoChip from '../components/InfoChip';
 import Tabs from '../components/Tabs';
 import ConfirmModal from '../components/ConfirmModal';
 import EmptyState from '../components/EmptyState';
@@ -113,7 +112,7 @@ export default function LoanDetail() {
   const lenderLabel = t(`lender_${loan.lender_type}`) || loan.lender_type;
 
   const overviewTab = (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {isOverdue && (
         <div
           className="p-4 sm:p-5 rounded-xl border border-red/25 bg-[var(--cb-down-soft)] flex flex-wrap items-center justify-between gap-3"
@@ -160,10 +159,9 @@ export default function LoanDetail() {
 
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-2.5">
-            <span className="text-sm font-semibold text-navy">{t('ld_repayment_progress')}</span>
-            <InfoChip color="indigo">{t('ld_repaid_pct', { pct: totals.progress_percent })}</InfoChip>
-          </div>
+          <span className="text-sm font-semibold text-navy">
+            {t('ld_repayment_progress')} · {t('ld_repaid_pct', { pct: totals.progress_percent })}
+          </span>
           <span className="text-xs text-muted tabular-nums">
             {t('ld_paid_of', {
               paid: totals.total_paid?.toLocaleString('en-IN'),
@@ -215,7 +213,7 @@ export default function LoanDetail() {
             {t('ld_schedule_sub', { freq: freqLabel, type: interestShort })}
           </p>
         </div>
-        <InfoChip color="muted">{t('ld_schedule_count', { count: schedule.length })}</InfoChip>
+        <span className="text-xs font-medium text-muted">{t('ld_schedule_count', { count: schedule.length })}</span>
       </div>
 
       {schedule.length === 0 ? (
@@ -229,7 +227,7 @@ export default function LoanDetail() {
         </div>
       ) : (
         <div className="cb-scroll overflow-x-auto max-h-[540px]">
-          <table className="w-full text-[13.5px] border-collapse">
+          <table className="w-full text-sm border-collapse">
             <thead className="bg-[var(--cb-surface-2)] border-b border-[var(--cb-line)] sticky top-0 z-10">
               <tr>
                 <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">#</th>
@@ -273,7 +271,7 @@ export default function LoanDetail() {
               ))}
             </tbody>
             <tfoot>
-              <tr className="border-t border-[var(--cb-line)] bg-[var(--cb-surface-2)] text-xs font-bold text-navy">
+              <tr className="border-t border-[var(--cb-line)] bg-[var(--cb-surface-2)] text-xs font-semibold text-navy">
                 <td className="py-3.5 px-4" colSpan={2}>{t('ld_totals')}</td>
                 <td className="py-3.5 px-4 text-right tabular-nums">
                   ₹{totals.total_payable?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
@@ -315,7 +313,7 @@ export default function LoanDetail() {
   ];
 
   return (
-    <div className="space-y-6 pb-8 animate-fade-in">
+    <div className="space-y-5 pb-8">
       <div>
         <Link
           to="/loans"
@@ -333,9 +331,9 @@ export default function LoanDetail() {
               ) : (
                 <Badge status={loan.status} />
               )}
-              <InfoChip color="indigo">{lenderLabel}</InfoChip>
             </div>
             <p className="text-sm text-muted">
+              {lenderLabel} ·{' '}
               {t('ld_started_summary', {
                 date: new Date(loan.start_date).toLocaleDateString(),
                 tenure: loan.tenure_count,

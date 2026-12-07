@@ -8,17 +8,14 @@
   --cb-surface: #FFFFFF;
   --cb-surface-2: #F9FAFB;
   --cb-float: #FFFFFF;
-  --cb-glass: #FFFFFF;
-  --cb-glass-2: #FFFFFF;
-  --cb-glass-3: #FFFFFF;
   --cb-rim: #E5E7EB;
   --cb-well: #F3F4F6;
   --cb-line: #E5E7EB;
   --cb-line-2: #D1D5DB;
 
   --cb-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
-  --cb-shadow-lift: 0 2px 6px rgba(17, 24, 39, 0.06);
-  --cb-shadow-pop: 0 12px 28px -6px rgba(17, 24, 39, 0.14), 0 0 0 1px #E5E7EB;
+  --cb-shadow-lift: 0 1px 2px rgba(17, 24, 39, 0.04);
+  --cb-shadow-pop: 0 4px 12px rgba(17, 24, 39, 0.08);
 
   --cb-text: #111827;
   --cb-text-rgb: 17 24 39;
@@ -36,15 +33,6 @@
   --cb-on-pill: #FFFFFF;
   --cb-dock: #111827;
   --cb-on-dock: #FFFFFF;
-
-  --cb-sky: #FFFFFF;
-  --cb-mint: #FFFFFF;
-  --cb-coral: #FFFFFF;
-  --cb-lemon: #FFFFFF;
-  --cb-ocean: #FFFFFF;
-  --cb-oc-1: #4F46E5;
-  --cb-oc-2: #CBD5E1;
-  --cb-oc-3: #D97706;
   --cb-sat: 1;
 
   --cb-c1: #4F46E5;
@@ -53,9 +41,6 @@
   --cb-c3-rgb: 21 128 61;
   --cb-c4: #B91C1C;
   --cb-c5: #D97706;
-
-  --cb-hatch: rgba(79, 70, 229, 0.14);
-  --cb-hatch-bg: #F9FAFB;
 
   --cb-up: #15803D;
   --cb-up-rgb: 21 128 61;
@@ -81,17 +66,14 @@
   --cb-surface: #111827;
   --cb-surface-2: #161F30;
   --cb-float: #111827;
-  --cb-glass: #111827;
-  --cb-glass-2: #111827;
-  --cb-glass-3: #1F2937;
   --cb-rim: #1F2937;
   --cb-well: #1F2937;
   --cb-line: #1F2937;
   --cb-line-2: #374151;
 
   --cb-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --cb-shadow-lift: 0 4px 12px rgba(0, 0, 0, 0.45);
-  --cb-shadow-pop: 0 16px 36px -8px rgba(0, 0, 0, 0.65), 0 0 0 1px #374151;
+  --cb-shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --cb-shadow-pop: 0 4px 12px rgba(0, 0, 0, 0.35);
 
   --cb-text: #F9FAFB;
   --cb-text-rgb: 249 250 251;
@@ -109,11 +91,6 @@
   --cb-on-pill: #111827;
   --cb-dock: #1F2937;
   --cb-on-dock: #F9FAFB;
-  --cb-sky: #111827;
-  --cb-mint: #111827;
-  --cb-coral: #111827;
-  --cb-lemon: #111827;
-  --cb-ocean: #111827;
 
   --cb-c1: #818CF8;
   --cb-c2: #475569;
@@ -121,9 +98,6 @@
   --cb-c3-rgb: 52 211 153;
   --cb-c4: #F87171;
   --cb-c5: #FBBF24;
-
-  --cb-hatch: rgba(129, 140, 248, 0.2);
-  --cb-hatch-bg: #161F30;
 
   --cb-up: #34D399;
   --cb-up-rgb: 52 211 153;
@@ -270,7 +244,7 @@
     border: 1px solid var(--cb-line-2);
     color: var(--cb-text);
     font: inherit;
-    transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+    transition: border-color 0.15s, background-color 0.15s;
   }
   .cb-input::placeholder {
     color: var(--cb-faint);
@@ -278,22 +252,16 @@
   .cb-input:focus {
     outline: none;
     border-color: var(--cb-primary);
-    box-shadow: 0 0 0 3px var(--cb-primary-soft);
   }
 
-  /* Crisp neutral KPI cards (semantic colors used sparingly inside data only) */
-  .cb-tile,
-  .cb-sky,
-  .cb-mint,
-  .cb-lemon,
-  .cb-coral,
-  .cb-ocean {
+  /* Crisp neutral KPI cards */
+  .cb-tile {
     background: var(--cb-surface);
     color: var(--cb-text);
     border-radius: 12px;
     border: 1px solid var(--cb-line);
     box-shadow: var(--cb-shadow);
-    transition: border-color 0.15s, box-shadow 0.15s;
+    transition: border-color 0.15s;
   }
 
   .cb-callout {
@@ -309,7 +277,7 @@
     gap: 3px;
     height: 20px;
     padding: 0 6px;
-    border-radius: 6px;
+    border-radius: 8px;
     background: var(--cb-up-soft);
     color: var(--cb-up);
     font-size: 11px;
@@ -320,25 +288,15 @@
     color: var(--cb-down);
   }
 
-  .cb-hatch {
-    background:
-      repeating-linear-gradient(-45deg, var(--cb-hatch) 0 2px, transparent 2px 7px),
-      var(--cb-hatch-bg);
-  }
-
   .cb-av {
     display: inline-grid;
     place-items: center;
     flex: none;
-    border-radius: 6px;
+    border-radius: 8px;
     font-weight: 600;
     background: var(--cb-well);
     color: var(--cb-text);
     border: 1px solid var(--cb-line);
-  }
-
-  .cb-mesh {
-    display: none;
   }
 
   .cb-scroll {
@@ -357,22 +315,6 @@
   }
   .cb-row:hover {
     background: var(--cb-surface-2);
-  }
-
-  @keyframes fade-in {
-    from { opacity: 0; }
-    to   { opacity: 1; }
-  }
-  .animate-fade-in {
-    animation: fade-in 0.16s ease-out both;
-  }
-
-  @keyframes slide-down {
-    from { opacity: 0; transform: translateY(-4px); }
-    to   { opacity: 1; transform: none; }
-  }
-  .animate-slide-down {
-    animation: slide-down 0.15s ease-out both;
   }
 }
 

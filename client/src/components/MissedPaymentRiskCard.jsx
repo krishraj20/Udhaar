@@ -14,7 +14,7 @@ const FEATURE_REASON_KEYS = {
 };
 
 function formatFeatureValue(name, value, t) {
-  if (value === undefined || value === null) return '—';
+  if (value === undefined || value === null) return '-';
   switch (name) {
     case 'ratio':
       return t('risk_val_of_profit', { val: Math.round(value * 100) });
@@ -221,7 +221,7 @@ export default function MissedPaymentRiskCard({
               <span className="text-2xl font-semibold text-navy tabular-nums leading-none block">
                 {`${risk.percent}%`}
               </span>
-              <span className="text-[11px] text-muted block mt-1">{t('risk_short')}</span>
+              <span className="text-xs text-muted block mt-1">{t('risk_short')}</span>
             </div>
 
             <div className="min-w-0">
@@ -350,7 +350,7 @@ export default function MissedPaymentRiskCard({
           </div>
 
           <div className="cb-scroll overflow-x-auto">
-            <table className="w-full text-[13.5px] border-collapse">
+            <table className="w-full text-sm border-collapse">
               <thead className="bg-[var(--cb-surface-2)] border-b border-[var(--cb-line)] sticky top-0">
                 <tr>
                   <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">
@@ -384,7 +384,7 @@ export default function MissedPaymentRiskCard({
                       </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap">
                         <span
-                          className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold tabular-nums"
+                          className="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-semibold tabular-nums"
                           style={{
                             background: isRiskUp ? 'var(--cb-down-soft)' : 'var(--cb-up-soft)',
                             color: isRiskUp ? 'var(--cb-down)' : 'var(--cb-up)',

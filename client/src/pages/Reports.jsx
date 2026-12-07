@@ -5,7 +5,6 @@ import PageHeader from '../components/PageHeader';
 import Card from '../components/Card';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
-import InfoChip from '../components/InfoChip';
 import LoadingSkeleton from '../components/LoadingSkeleton';
 
 export default function Reports() {
@@ -136,7 +135,7 @@ export default function Reports() {
 
   const getStatusLabel = (status) => t(`status_${status}`) || status;
   const getFreqLabel = (freq) => t(`freq_${freq}`) || freq;
-  const getCategoryLabel = (cat) => (cat ? t(`cat_${cat}`) || cat : '—');
+  const getCategoryLabel = (cat) => (cat ? t(`cat_${cat}`) || cat : '-');
   const getScoreRating = (raw) => {
     const low = String(raw || '').toLowerCase();
     if (low === 'excellent') return t('score_excellent');
@@ -146,14 +145,22 @@ export default function Reports() {
   };
 
   return (
-    <div className="space-y-6 pb-8 animate-fade-in">
+    <div className="space-y-5 pb-8">
       <PageHeader title={t('reports_title')} subtitle={t('reports_subtitle')} />
 
       {error && (
-        <div className="p-3.5 rounded-lg bg-[var(--cb-down-soft)] border border-red/20 text-red text-sm font-medium flex items-center justify-between">
+        <div className="p-3.5 rounded-lg bg-[var(--cb-down-soft)] border border-red/20 text-red text-sm font-medium flex items-center justify-between gap-2">
           <span>{error}</span>
-          <button type="button" onClick={() => setError('')} className="text-red/60 hover:text-red text-sm">
-            ✕
+          <button
+            type="button"
+            onClick={() => setError('')}
+            aria-label={t('common_close')}
+            className="text-red/70 hover:text-red p-1 rounded-lg"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
           </button>
         </div>
       )}
@@ -277,11 +284,7 @@ export default function Reports() {
 
       <Card className="min-h-[300px]">
         <div className="flex items-center justify-between border-b border-border pb-3 mb-5">
-          <div className="flex items-center gap-2.5">
-            <span className="text-section-title text-navy">{t('rep_live_preview')}</span>
-            <InfoChip color="indigo">{t('rep_official_format')}</InfoChip>
-          </div>
-          <span className="text-xs text-muted">{t('rep_realtime')}</span>
+          <span className="text-section-title text-navy">{t('rep_live_preview')}</span>
         </div>
 
         {loadingPreview ? (
@@ -322,7 +325,7 @@ export default function Reports() {
                   {t('rep_schedule_header', { count: previewData.total_installments || 0 })}
                 </h4>
                 <div className="cb-scroll overflow-x-auto border border-[var(--cb-line)] rounded-lg max-h-[420px]">
-                  <table className="w-full text-[13.5px]">
+                  <table className="w-full text-sm">
                     <thead className="bg-[var(--cb-surface-2)] border-b border-[var(--cb-line)] sticky top-0">
                       <tr>
                         <th className="py-2.5 px-4 text-left text-xs font-semibold text-muted uppercase">#</th>
@@ -387,7 +390,7 @@ export default function Reports() {
                   {t('rep_daily_breakdown', { count: previewData.total_rows || 0 })}
                 </h4>
                 <div className="cb-scroll overflow-x-auto border border-[var(--cb-line)] rounded-lg max-h-[420px]">
-                  <table className="w-full text-[13.5px]">
+                  <table className="w-full text-sm">
                     <thead className="bg-[var(--cb-surface-2)] border-b border-[var(--cb-line)] sticky top-0">
                       <tr>
                         <th className="py-2.5 px-4 text-left text-xs font-semibold text-muted uppercase">{t('ph_col_date')}</th>

@@ -37,13 +37,13 @@ export default function Modal({ isOpen, onClose, title, subtitle, children, size
     <div
       data-theme={theme}
       data-palette={palette}
-      className="cb fixed inset-0 z-[70] flex justify-center items-start p-3 sm:p-4 bg-[rgba(14,24,32,0.28)] backdrop-blur-[6px] overflow-y-auto overscroll-contain animate-fade-in"
+      className="cb fixed inset-0 z-[70] flex justify-center items-start p-3 sm:p-4 bg-[rgba(14,24,32,0.35)] overflow-y-auto overscroll-contain"
       role="dialog"
       aria-modal="true"
       onClick={onClose}
     >
       <div
-        className={`${sizeMap[size] || sizeMap.md} cb-float w-full my-auto rounded-xl animate-slide-down max-h-[calc(100vh-1.5rem)] sm:max-h-[calc(100vh-2rem)] flex flex-col overflow-hidden`}
+        className={`${sizeMap[size] || sizeMap.md} cb-float w-full my-auto rounded-xl max-h-[calc(100vh-1.5rem)] sm:max-h-[calc(100vh-2rem)] flex flex-col overflow-hidden`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Title bar */}

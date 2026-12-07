@@ -29,7 +29,7 @@ export default function InfoChip({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-medium border ${className}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-medium border ${className}`}
       style={{
         background: palette.bg,
         color: palette.color,

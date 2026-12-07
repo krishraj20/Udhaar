@@ -82,12 +82,12 @@ function PublicHeader() {
             )}
           </button>
 
-          <div className="hidden sm:flex items-center rounded-md border border-[var(--cb-line)] cb-well p-0.5 text-xs font-medium">
+          <div className="hidden sm:flex items-center rounded-lg border border-[var(--cb-line)] cb-well p-0.5 text-xs font-medium">
             <button
               type="button"
               onClick={() => setLanguage('en')}
-              className={`px-2 py-1 rounded transition-colors ${
-                currentLang === 'en' ? 'bg-[var(--cb-surface)] text-navy shadow-sm font-semibold' : 'text-muted hover:text-navy'
+              className={`px-2 py-1 rounded-lg transition-colors ${
+                currentLang === 'en' ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted hover:text-navy'
               }`}
             >
               EN
@@ -95,8 +95,8 @@ function PublicHeader() {
             <button
               type="button"
               onClick={() => setLanguage('hi')}
-              className={`px-2 py-1 rounded transition-colors ${
-                currentLang === 'hi' ? 'bg-[var(--cb-surface)] text-navy shadow-sm font-semibold' : 'text-muted hover:text-navy'
+              className={`px-2 py-1 rounded-lg transition-colors ${
+                currentLang === 'hi' ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted hover:text-navy'
               }`}
             >
               हिं
@@ -145,7 +145,7 @@ function PublicHeader() {
 
       {/* Mobile Drawer */}
       {drawerOpen && (
-        <div className="md:hidden border-t border-[var(--cb-line)] bg-[var(--cb-surface)] px-4 py-3 space-y-2 animate-slide-down">
+        <div className="md:hidden border-t border-[var(--cb-line)] bg-[var(--cb-surface)] px-4 py-3 space-y-2">
           <div className="flex flex-col gap-1">
             {navItems.map((item) => (
               <button
@@ -161,12 +161,12 @@ function PublicHeader() {
 
           <div className="pt-2 border-t border-[var(--cb-line)] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <div className="flex items-center rounded-md border border-[var(--cb-line)] cb-well p-0.5 text-xs font-medium">
+              <div className="flex items-center rounded-lg border border-[var(--cb-line)] cb-well p-0.5 text-xs font-medium">
                 <button
                   type="button"
                   onClick={() => setLanguage('en')}
-                  className={`px-2 py-1 rounded transition-colors ${
-                    currentLang === 'en' ? 'bg-[var(--cb-surface)] text-navy shadow-sm font-semibold' : 'text-muted hover:text-navy'
+                  className={`px-2 py-1 rounded-lg transition-colors ${
+                    currentLang === 'en' ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted hover:text-navy'
                   }`}
                 >
                   EN
@@ -174,8 +174,8 @@ function PublicHeader() {
                 <button
                   type="button"
                   onClick={() => setLanguage('hi')}
-                  className={`px-2 py-1 rounded transition-colors ${
-                    currentLang === 'hi' ? 'bg-[var(--cb-surface)] text-navy shadow-sm font-semibold' : 'text-muted hover:text-navy'
+                  className={`px-2 py-1 rounded-lg transition-colors ${
+                    currentLang === 'hi' ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted hover:text-navy'
                   }`}
                 >
                   हिं
@@ -184,7 +184,7 @@ function PublicHeader() {
               <button
                 type="button"
                 onClick={(e) => toggleTheme(e.currentTarget)}
-                className="px-2.5 py-1 rounded-md border border-[var(--cb-line)] text-xs font-medium text-navy"
+                className="px-2.5 py-1 rounded-lg border border-[var(--cb-line)] text-xs font-medium text-navy"
               >
                 {theme === 'dark' ? t('header_light_theme') : t('header_dark_theme')}
               </button>
@@ -319,14 +319,16 @@ export default function Layout() {
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-10">
         {actionBanner && (
           <div
-            className="mb-5 px-4 py-2.5 rounded-lg border text-sm font-medium animate-fade-in inline-flex items-center gap-2"
+            className="mb-5 px-4 py-2.5 rounded-lg border text-sm font-medium inline-flex items-center gap-2"
             style={{
               background: 'var(--cb-up-soft)',
               color: 'var(--cb-up)',
               borderColor: 'rgba(21, 128, 61, 0.25)',
             }}
           >
-            <span>✓</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
             <span>{actionBanner}</span>
           </div>
         )}

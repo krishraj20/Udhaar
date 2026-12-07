@@ -6,7 +6,6 @@ import PageHeader from '../components/PageHeader';
 import Card from '../components/Card';
 import Input from '../components/Input';
 import Button from '../components/Button';
-import InfoChip from '../components/InfoChip';
 
 const PALETTE_OPTIONS = [
   { id: 'pastel', key: 'set_pal_pastel', sw: ['#a9d2f1', '#a7e1ca', '#f1e08f', '#f6b4a3'] },
@@ -147,40 +146,53 @@ export default function Settings() {
   };
 
   return (
-    <div className="space-y-6 pb-8 animate-fade-in">
+    <div className="space-y-5 pb-8">
       <PageHeader
         title={t('settings_title')}
         subtitle={t('settings_subtitle')}
       />
 
       {msg && (
-        <div className="p-3.5 rounded-lg bg-[var(--cb-up-soft)] border border-green/20 text-green text-sm font-medium flex items-center justify-between">
+        <div className="p-3.5 rounded-lg bg-[var(--cb-up-soft)] border border-green/20 text-green text-sm font-medium flex items-center justify-between gap-2">
           <span>{msg}</span>
-          <button onClick={() => setMsg('')} className="text-green/70 hover:text-green text-sm">
-            ✕
+          <button
+            type="button"
+            onClick={() => setMsg('')}
+            aria-label={t('common_close')}
+            className="text-green/70 hover:text-green p-1 rounded-lg"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
           </button>
         </div>
       )}
 
       {err && (
-        <div className="p-3.5 rounded-lg bg-[var(--cb-down-soft)] border border-red/20 text-red text-sm font-medium flex items-center justify-between">
+        <div className="p-3.5 rounded-lg bg-[var(--cb-down-soft)] border border-red/20 text-red text-sm font-medium flex items-center justify-between gap-2">
           <span>{err}</span>
-          <button onClick={() => setErr('')} className="text-red/70 hover:text-red text-sm">
-            ✕
+          <button
+            type="button"
+            onClick={() => setErr('')}
+            aria-label={t('common_close')}
+            className="text-red/70 hover:text-red p-1 rounded-lg"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
           </button>
         </div>
       )}
 
       <div className="space-y-5">
         <Card>
-          <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-            <div>
-              <h3 className="text-section-title text-navy">{t('set_appearance')}</h3>
-              <p className="text-xs text-muted mt-0.5">
-                {t('set_appearance_sub')}
-              </p>
-            </div>
-            <InfoChip color="indigo">{theme === 'dark' ? t('set_mode_dark') : t('set_mode_light')}</InfoChip>
+          <div className="mb-4">
+            <h3 className="text-section-title text-navy">{t('set_appearance')}</h3>
+            <p className="text-xs text-muted mt-0.5">
+              {t('set_appearance_sub')}
+            </p>
           </div>
 
           <div className="space-y-4">
@@ -201,9 +213,9 @@ export default function Settings() {
                       type="button"
                       aria-pressed={on}
                       onClick={(e) => setTheme(opt.id, e.currentTarget)}
-                      className={`h-8 px-4 rounded-md text-xs font-semibold transition-all ${
+                      className={`h-8 px-4 rounded-lg text-xs font-semibold transition-colors ${
                         on
-                          ? 'bg-[var(--cb-surface)] text-navy shadow-sm'
+                          ? 'bg-[var(--cb-surface)] text-navy'
                           : 'text-muted hover:text-navy'
                       }`}
                     >
@@ -229,7 +241,7 @@ export default function Settings() {
                       role="radio"
                       aria-checked={on}
                       onClick={() => setPalette(p.id)}
-                      className={`flex items-center gap-2 rounded-lg p-2 pr-3 text-[13px] font-semibold transition-all border ${
+                      className={`flex items-center gap-2 rounded-lg p-2 pr-3 text-xs font-semibold transition-colors border ${
                         on
                           ? 'bg-[var(--cb-surface)] border-navy'
                           : 'bg-[var(--cb-surface-2)] border-[var(--cb-line)] hover:border-[var(--cb-line-2)]'
@@ -237,7 +249,7 @@ export default function Settings() {
                     >
                       <span
                         aria-hidden="true"
-                        className="grid h-6 w-6 shrink-0 grid-cols-2 overflow-hidden rounded-md shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)]"
+                        className="grid h-6 w-6 shrink-0 grid-cols-2 overflow-hidden rounded-lg border border-[var(--cb-line)]"
                       >
                         {p.sw.map((hex) => (
                           <i key={hex} style={{ background: hex }} />
@@ -254,10 +266,7 @@ export default function Settings() {
 
         <div className="grid gap-5 sm:grid-cols-2">
           <Card>
-            <div className="flex items-center justify-between mb-5">
-              <h3 className="text-section-title text-navy">{t('set_identity')}</h3>
-              <InfoChip color="green">{t('status_active')}</InfoChip>
-            </div>
+            <h3 className="text-section-title text-navy mb-5">{t('set_identity')}</h3>
 
             <form onSubmit={handleSaveProfile} className="space-y-4">
               <Input
@@ -280,7 +289,7 @@ export default function Settings() {
                 label={t('set_reg_mobile_sms')}
                 type="text"
                 disabled
-                value={`+91 ${user?.phone || '—'}`}
+                value={`+91 ${user?.phone || '-'}`}
                 className="bg-[var(--cb-surface-2)] text-muted cursor-not-allowed tabular-nums"
               />
 
@@ -318,12 +327,9 @@ export default function Settings() {
             </form>
           </Card>
 
-          <div className="space-y-6">
+          <div className="space-y-5">
             <Card>
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-section-title text-navy">{t('set_reminders')}</h3>
-                <InfoChip color="indigo">{t('set_cron_active')}</InfoChip>
-              </div>
+              <h3 className="text-section-title text-navy mb-1">{t('set_reminders')}</h3>
               <p className="text-xs text-muted mb-5">
                 {t('set_reminders_sub')}
               </p>
@@ -401,13 +407,9 @@ export default function Settings() {
 
             <Card>
               <h3 className="text-section-title text-navy mb-1">{t('set_security')}</h3>
-              <p className="text-xs text-muted mb-3 leading-relaxed">
+              <p className="text-xs text-muted leading-relaxed">
                 {t('set_security_sub')}
               </p>
-              <div className="flex flex-wrap gap-2">
-                <InfoChip color="green">{t('set_sqlite')}</InfoChip>
-                <InfoChip color="muted">{t('set_encrypted')}</InfoChip>
-              </div>
             </Card>
           </div>
         </div>

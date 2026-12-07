@@ -26,7 +26,7 @@ function CustomForecastTooltip({ active, payload, label }) {
   if (active && payload && payload.length) {
     const row = payload[0].payload;
     return (
-      <div className="rounded-lg bg-[var(--cb-pill)] text-[var(--cb-on-pill)] px-3 py-2 shadow-lg text-xs min-w-[150px]">
+      <div className="rounded-lg bg-[var(--cb-pill)] text-[var(--cb-on-pill)] px-3 py-2 border border-[var(--cb-line)] shadow-card text-xs min-w-[150px]">
         <p className="font-semibold mb-1">{label}</p>
         <div className="space-y-1">
           <div className="flex items-center justify-between gap-4">
@@ -350,11 +350,11 @@ export default function Insights() {
           </div>
           <div className="flex items-center gap-4 text-xs font-medium shrink-0">
             <span className="flex items-center gap-1.5 text-muted">
-              <span className="w-2.5 h-2.5 rounded-sm inline-block" style={{ background: 'var(--cb-c2)' }} />
+              <span className="w-2 h-2 rounded-full inline-block" style={{ background: 'var(--cb-c2)' }} />
               {t('ins_sched_due')}
             </span>
             <span className="flex items-center gap-1.5 text-muted">
-              <span className="w-2.5 h-2.5 rounded-sm inline-block" style={{ background: 'var(--cb-c1)' }} />
+              <span className="w-2 h-2 rounded-full inline-block" style={{ background: 'var(--cb-c1)' }} />
               {t('ins_repaid_word')}
             </span>
           </div>
@@ -655,9 +655,9 @@ export default function Insights() {
             <button
               type="button"
               onClick={() => setRepayMode('extra')}
-              className={`flex-1 py-1.5 text-xs rounded-md transition-colors ${
+              className={`flex-1 py-1.5 text-xs rounded-lg transition-colors ${
                 repayMode === 'extra'
-                  ? 'bg-[var(--cb-surface)] text-navy font-semibold shadow-sm'
+                  ? 'bg-[var(--cb-surface)] text-navy font-semibold'
                   : 'text-muted font-medium hover:text-navy'
               }`}
             >
@@ -666,9 +666,9 @@ export default function Insights() {
             <button
               type="button"
               onClick={() => setRepayMode('lump_sum')}
-              className={`flex-1 py-1.5 text-xs rounded-md transition-colors ${
+              className={`flex-1 py-1.5 text-xs rounded-lg transition-colors ${
                 repayMode === 'lump_sum'
-                  ? 'bg-[var(--cb-surface)] text-navy font-semibold shadow-sm'
+                  ? 'bg-[var(--cb-surface)] text-navy font-semibold'
                   : 'text-muted font-medium hover:text-navy'
               }`}
             >
@@ -778,7 +778,7 @@ export default function Insights() {
         : 'var(--cb-up)';
 
   return (
-    <div className="space-y-5 pb-8 animate-fade-in">
+    <div className="space-y-5 pb-8">
       <PageHeader
         title={t('insights_title')}
         subtitle={t('insights_subtitle')}
@@ -786,7 +786,7 @@ export default function Insights() {
 
       <div className="flex flex-wrap items-center gap-2.5">
         {riskData?.status === 'ok' && (
-          <div className="inline-flex items-center gap-2 rounded-md border border-[var(--cb-line)] bg-[var(--cb-surface)] px-2.5 py-1 text-xs font-medium text-navy">
+          <div className="inline-flex items-center gap-2 rounded-lg border border-[var(--cb-line)] bg-[var(--cb-surface)] px-2.5 py-1 text-xs font-medium text-navy">
             <span
               className="w-1.5 h-1.5 rounded-full shrink-0"
               style={{ background: riskDotColor }}
@@ -800,7 +800,7 @@ export default function Insights() {
         )}
 
         {isAffordabilityMissing ? (
-          <div className="inline-flex flex-wrap items-center gap-2 rounded-md border border-[var(--cb-line)] bg-[var(--cb-surface)] px-3 py-1 text-xs text-muted">
+          <div className="inline-flex flex-wrap items-center gap-2 rounded-lg border border-[var(--cb-line)] bg-[var(--cb-surface)] px-3 py-1 text-xs text-muted">
             <span>{t('ins_afford_pending')}</span>
             <span aria-hidden="true">·</span>
             <button
@@ -812,7 +812,7 @@ export default function Insights() {
             </button>
           </div>
         ) : affordability?.has_loans ? (
-          <div className="inline-flex items-center gap-2 rounded-md border border-[var(--cb-line)] bg-[var(--cb-surface)] px-2.5 py-1 text-xs font-medium text-navy">
+          <div className="inline-flex items-center gap-2 rounded-lg border border-[var(--cb-line)] bg-[var(--cb-surface)] px-2.5 py-1 text-xs font-medium text-navy">
             <span
               className="w-1.5 h-1.5 rounded-full shrink-0"
               style={{ background: affordDotColor }}
@@ -825,7 +825,7 @@ export default function Insights() {
             </span>
           </div>
         ) : debt_free_countdown?.is_debt_free ? (
-          <div className="inline-flex items-center gap-2 rounded-md border border-[var(--cb-line)] bg-[var(--cb-surface)] px-2.5 py-1 text-xs font-medium text-navy">
+          <div className="inline-flex items-center gap-2 rounded-lg border border-[var(--cb-line)] bg-[var(--cb-surface)] px-2.5 py-1 text-xs font-medium text-navy">
             <span
               className="w-1.5 h-1.5 rounded-full shrink-0"
               style={{ background: 'var(--cb-up)' }}

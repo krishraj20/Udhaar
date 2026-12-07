@@ -49,10 +49,10 @@ export default function DesignPreview() {
   ];
 
   return (
-    <div className="space-y-10 pb-12 animate-fade-in">
+    <div className="space-y-8 pb-12">
       <PageHeader
         title="Design System Preview"
-        subtitle="All tokens and shared components for the Udhaar fintech shell."
+        subtitle="Color tokens and shared UI components used in Udhaar."
       >
         <Button variant="secondary" size="sm" onClick={() => setConfirmOpen(true)}>
           Open Confirm Dialog
@@ -82,14 +82,14 @@ export default function DesignPreview() {
       <Section title="Typography">
         <Card>
           <div className="space-y-3">
-            <p className="text-page-title text-navy">Page Title — Inter 28px Semibold</p>
-            <p className="text-section-title text-navy">Section Title — Inter 18px Semibold</p>
-            <p className="text-[15px] text-navy">Body Text — Inter 14–15px Regular with high contrast on white.</p>
-            <p className="text-sm text-muted">Muted supporting text — #5B6B7F</p>
+            <p className="text-page-title text-navy">Page Title: Inter 24px Semibold</p>
+            <p className="text-section-title text-navy">Section Title: Inter 16px Semibold</p>
+            <p className="text-sm text-navy">Body Text: Inter 14px Regular with high contrast on white.</p>
+            <p className="text-sm text-muted">Muted supporting text: #4B5563</p>
             <p className="text-xl font-semibold text-navy tabular-nums">
-              Tabular Currency — ₹1,25,000.50
+              Tabular Currency: ₹1,25,000.50
             </p>
-            <p className="font-hindi text-base text-navy">हिन्दी टेक्स्ट — Noto Sans Devanagari</p>
+            <p className="font-hindi text-base text-navy">हिन्दी टेक्स्ट: Noto Sans Devanagari</p>
           </div>
         </Card>
       </Section>
@@ -109,39 +109,13 @@ export default function DesignPreview() {
         </Card>
       </Section>
 
-      <Section title="Corbel Tile Surfaces">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          <Card tone="sky" className="!p-4">
-            <span className="text-xs font-semibold text-muted block">Sky Tile</span>
-            <p className="text-lg font-semibold text-navy mt-1">₹48,320</p>
-          </Card>
-          <Card tone="mint" className="!p-4">
-            <span className="text-xs font-semibold text-muted block">Mint Tile</span>
-            <p className="text-lg font-semibold text-navy mt-1">₹26,100</p>
-          </Card>
-          <Card tone="lemon" className="!p-4">
-            <span className="text-xs font-semibold text-muted block">Lemon Tile</span>
-            <p className="text-lg font-semibold text-navy mt-1">3,842</p>
-          </Card>
-          <Card tone="coral" className="!p-4">
-            <span className="text-xs font-semibold text-muted block">Coral Tile</span>
-            <p className="text-lg font-semibold text-navy mt-1">4.8%</p>
-          </Card>
-          <Card tone="ocean" className="!p-4">
-            <span className="text-xs font-semibold text-muted block">Ocean Card</span>
-            <p className="text-lg font-semibold text-navy mt-1">86 / 100</p>
-          </Card>
-        </div>
-      </Section>
-
       {/* StatCards */}
       <Section title="StatCard">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard tone="sky" label="Total Borrowed" value="₹1,25,000" sub="3 active loans" />
-          <StatCard tone="mint" label="Total Repaid" value="₹72,500" trend={12} />
-          <StatCard tone="lemon" label="Overdue Amount" value="₹3,650" trend={-4} />
+          <StatCard label="Total Borrowed" value="₹1,25,000" sub="3 active loans" />
+          <StatCard label="Total Repaid" value="₹72,500" trend={12} />
+          <StatCard label="Overdue Amount" value="₹3,650" trend={-4} />
           <StatCard
-            tone="coral"
             label="Today's Profit"
             value="₹2,480"
             sub="Sales: ₹4,100"
@@ -224,7 +198,7 @@ export default function DesignPreview() {
       {/* Table */}
       <Section title="Table">
         {selectedRowMsg && (
-          <div className="mb-3 px-4 py-2.5 rounded-btn bg-indigo-tint border border-indigo/20 text-indigo text-sm font-medium">
+          <div className="mb-3 px-4 py-2.5 rounded-lg bg-indigo-tint border border-indigo/20 text-indigo text-sm font-medium">
             {selectedRowMsg}
           </div>
         )}
@@ -292,7 +266,7 @@ function Section({ title, children }) {
 function Swatch({ name, hex, className }) {
   return (
     <div className="flex flex-col">
-      <div className={`h-14 rounded-card flex items-end p-2.5 text-xs font-medium tabular-nums ${className}`}>
+      <div className={`h-14 rounded-xl flex items-end p-2.5 text-xs font-medium tabular-nums ${className}`}>
         {hex}
       </div>
       <span className="mt-1.5 text-xs font-medium text-navy">{name}</span>

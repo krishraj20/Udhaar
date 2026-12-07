@@ -4,7 +4,6 @@ import { useLanguage } from '../context/LanguageContext';
 import PageHeader from '../components/PageHeader';
 import Card from '../components/Card';
 import Button from '../components/Button';
-import InfoChip from '../components/InfoChip';
 
 export default function Help() {
   const { t } = useLanguage();
@@ -20,14 +19,8 @@ export default function Help() {
   ];
 
   return (
-    <div className="space-y-6 pb-8 animate-fade-in max-w-4xl mx-auto">
+    <div className="space-y-6 pb-8 max-w-4xl mx-auto">
       <PageHeader title={t('help_title')} subtitle={t('help_subtitle')} />
-
-      <div className="flex flex-wrap items-center gap-2.5">
-        <InfoChip color="indigo">{t('help_support')}</InfoChip>
-        <InfoChip color="muted">{t('help_faq_badge')}</InfoChip>
-        <InfoChip color="green">{t('help_guides')}</InfoChip>
-      </div>
 
       <div className="space-y-3">
         {faqs.map((faq, idx) => {
@@ -42,7 +35,7 @@ export default function Help() {
               >
                 <div className="flex items-center gap-3">
                   <span
-                    className="shrink-0 w-7 h-7 rounded-md font-semibold text-xs flex items-center justify-center"
+                    className="shrink-0 w-7 h-7 rounded-lg font-semibold text-xs flex items-center justify-center"
                     style={{ background: 'var(--cb-primary-soft)', color: 'var(--cb-primary-ink)' }}
                   >
                     {idx + 1}

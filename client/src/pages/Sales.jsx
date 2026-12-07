@@ -6,7 +6,6 @@ import Card from '../components/Card';
 import StatCard from '../components/StatCard';
 import Input from '../components/Input';
 import Button from '../components/Button';
-import InfoChip from '../components/InfoChip';
 import EmptyState from '../components/EmptyState';
 import ConfirmModal from '../components/ConfirmModal';
 import LoadingSkeleton from '../components/LoadingSkeleton';
@@ -236,24 +235,21 @@ export default function Sales() {
     }
   };
 
-  const getCategoryLabel = (catId) => (catId ? t(`cat_${catId}`) || catId : '—');
+  const getCategoryLabel = (catId) => (catId ? t(`cat_${catId}`) || catId : '-');
 
   return (
-    <div className="space-y-6 pb-8 animate-fade-in">
+    <div className="space-y-5 pb-8">
       <PageHeader
         title={t('sales_title')}
         subtitle={t('sales_subtitle')}
       />
 
       <Card>
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
-          <div>
-            <h2 className="text-section-title text-navy">{t('sales_quick_title')}</h2>
-            <p className="text-xs text-muted mt-0.5">
-              {t('sales_quick_sub')}
-            </p>
-          </div>
-          {entryDate === todayStr && <InfoChip color="green">{t('sales_today_register')}</InfoChip>}
+        <div className="mb-5">
+          <h2 className="text-section-title text-navy">{t('sales_quick_title')}</h2>
+          <p className="text-xs text-muted mt-0.5">
+            {t('sales_quick_sub')}
+          </p>
         </div>
 
         {successMessage && (
@@ -391,7 +387,7 @@ export default function Sales() {
               {t('sales_entries_sub')}
             </p>
           </div>
-          <InfoChip color="muted">{t('sales_entries_count', { count: entries.length })}</InfoChip>
+          <span className="text-xs font-medium text-muted">{t('sales_entries_count', { count: entries.length })}</span>
         </div>
 
         {loading && entries.length === 0 ? (
@@ -405,7 +401,7 @@ export default function Sales() {
           />
         ) : (
           <div className="cb-scroll overflow-x-auto max-h-[540px]">
-            <table className="w-full text-[13.5px] border-collapse">
+            <table className="w-full text-sm border-collapse">
               <thead className="bg-[var(--cb-surface-2)] border-b border-[var(--cb-line)] sticky top-0 z-10">
                 <tr>
                   <th className="py-3 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wider">{t('sales_col_date')}</th>
@@ -500,7 +496,7 @@ export default function Sales() {
                             type="button"
                             disabled={inlineSaving}
                             onClick={saveInlineEdit}
-                            className="font-bold text-xs disabled:opacity-50"
+                            className="font-semibold text-xs disabled:opacity-50"
                             style={{ color: 'var(--cb-primary-ink)' }}
                           >
                             {inlineSaving ? t('common_saving') : t('common_save')}
@@ -523,7 +519,7 @@ export default function Sales() {
                       <td className="py-3 px-4 font-medium text-navy whitespace-nowrap tabular-nums">
                         {item.entry_date}
                         {item.entry_date === todayStr && (
-                          <span className="ml-2 px-1.5 py-0.5 rounded bg-indigo-tint text-indigo text-[10px] font-semibold">
+                          <span className="ml-2 px-1.5 py-0.5 rounded-lg bg-indigo-tint text-indigo text-xs font-semibold">
                             {t('common_today')}
                           </span>
                         )}
@@ -547,7 +543,7 @@ export default function Sales() {
                           {item.profit?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-muted max-w-xs truncate">{item.note || '—'}</td>
+                      <td className="py-3 px-4 text-muted max-w-xs truncate">{item.note || '-'}</td>
                       <td className="py-3 px-4 text-right whitespace-nowrap">
                         <button
                           type="button"

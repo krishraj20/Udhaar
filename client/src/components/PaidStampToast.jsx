@@ -28,10 +28,10 @@ export default function PaidStampToast({ payment, onClose }) {
     <div
       data-theme={theme}
       data-palette={palette}
-      className="cb fixed bottom-[92px] lg:bottom-5 left-4 right-4 sm:left-auto sm:right-6 z-[90] animate-slide-down pointer-events-none"
+      className="cb fixed bottom-[92px] lg:bottom-5 left-4 right-4 sm:left-auto sm:right-6 z-[90] pointer-events-none"
       role="alert"
     >
-      <div className="pointer-events-auto rounded-xl bg-[var(--cb-pill)] text-[var(--cb-on-pill)] shadow-lg p-3.5 pr-4 sm:min-w-[300px] max-w-sm ml-auto flex items-start gap-3">
+      <div className="pointer-events-auto rounded-xl bg-[var(--cb-pill)] text-[var(--cb-on-pill)] shadow-card border border-[var(--cb-line)] p-3.5 pr-4 sm:min-w-[300px] max-w-sm ml-auto flex items-start gap-3">
         <div className="w-8 h-8 rounded-lg bg-[var(--cb-up)] text-white flex items-center justify-center shrink-0 mt-0.5">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
@@ -63,7 +63,7 @@ export default function PaidStampToast({ payment, onClose }) {
 
         <button
           onClick={onClose}
-          className="shrink-0 opacity-70 hover:opacity-100 transition-opacity p-1 rounded-md"
+          className="shrink-0 opacity-70 hover:opacity-100 transition-opacity p-1 rounded-lg"
           aria-label={t('common_close')}
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

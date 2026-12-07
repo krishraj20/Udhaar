@@ -41,7 +41,7 @@ export default function Sidebar({ mobileOpen, onClose, onToggleMobile }) {
         role="dialog"
         aria-modal="true"
         aria-label={t('mobile_more')}
-        className="cb-float cb-scroll fixed inset-x-3 bottom-[calc(max(8px,env(safe-area-inset-bottom))+64px)] z-[60] mx-auto max-h-[calc(100dvh-110px)] max-w-[380px] overflow-y-auto rounded-xl p-2.5 animate-slide-down"
+        className="cb-float cb-scroll fixed inset-x-3 bottom-[calc(max(8px,env(safe-area-inset-bottom))+64px)] z-[60] mx-auto max-h-[calc(100dvh-110px)] max-w-[380px] overflow-y-auto rounded-xl p-2.5"
       >
         <div className="flex items-center justify-between px-2.5 pb-2 pt-1 border-b border-[var(--cb-line)]">
           <p className="text-sm font-semibold text-navy">{t('mobile_more')}</p>
@@ -63,7 +63,7 @@ export default function Sidebar({ mobileOpen, onClose, onToggleMobile }) {
           { key: 'Account', title: t('mobile_account') },
         ].map((group) => (
           <nav key={group.key} className="mt-1">
-            <p className="text-[var(--cb-faint)] px-2.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider">
+            <p className="text-[var(--cb-faint)] px-2.5 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider">
               {group.title}
             </p>
             <ul className="grid gap-0.5">
@@ -93,12 +93,12 @@ export default function Sidebar({ mobileOpen, onClose, onToggleMobile }) {
         <div className="mt-2 pt-2 border-t border-[var(--cb-line)] space-y-2 px-2.5 py-1">
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-navy">{t('header_language')}</span>
-            <div className="cb-well flex items-center rounded-md border border-[var(--cb-line)] p-0.5 text-xs font-medium">
+            <div className="cb-well flex items-center rounded-lg border border-[var(--cb-line)] p-0.5 text-xs font-medium">
               <button
                 type="button"
                 onClick={() => setLanguage('en')}
-                className={`px-2 py-0.5 rounded transition-colors ${
-                  language === 'en' ? 'bg-[var(--cb-surface)] text-navy shadow-sm font-semibold' : 'text-muted'
+                className={`px-2 py-0.5 rounded-lg transition-colors ${
+                  language === 'en' ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted'
                 }`}
               >
                 EN
@@ -106,8 +106,8 @@ export default function Sidebar({ mobileOpen, onClose, onToggleMobile }) {
               <button
                 type="button"
                 onClick={() => setLanguage('hi')}
-                className={`px-2 py-0.5 rounded transition-colors ${
-                  language === 'hi' ? 'bg-[var(--cb-surface)] text-navy shadow-sm font-semibold' : 'text-muted'
+                className={`px-2 py-0.5 rounded-lg transition-colors ${
+                  language === 'hi' ? 'bg-[var(--cb-surface)] text-navy font-semibold' : 'text-muted'
                 }`}
               >
                 हिं
@@ -120,7 +120,7 @@ export default function Sidebar({ mobileOpen, onClose, onToggleMobile }) {
             <button
               type="button"
               onClick={(e) => toggleTheme(e.currentTarget)}
-              className="px-3 py-1 rounded-md border border-[var(--cb-line-2)] bg-[var(--cb-surface)] text-xs font-medium text-navy"
+              className="px-3 py-1 rounded-lg border border-[var(--cb-line-2)] bg-[var(--cb-surface)] text-xs font-medium text-navy"
             >
               {theme === 'dark' ? t('mobile_switch_light') : t('mobile_switch_dark')}
             </button>
@@ -139,7 +139,7 @@ export default function Sidebar({ mobileOpen, onClose, onToggleMobile }) {
         <NavLink
           to="/dashboard"
           className={({ isActive }) =>
-            `flex flex-col items-center justify-center py-2 text-[11px] font-medium border-t-2 -mt-px transition-colors ${
+            `flex flex-col items-center justify-center py-2 text-xs font-medium border-t-2 -mt-px transition-colors ${
               isActive ? 'border-[var(--cb-primary)] text-navy font-semibold' : 'border-transparent text-muted'
             }`
           }
@@ -156,7 +156,7 @@ export default function Sidebar({ mobileOpen, onClose, onToggleMobile }) {
         <NavLink
           to="/loans"
           className={({ isActive }) =>
-            `flex flex-col items-center justify-center py-2 text-[11px] font-medium border-t-2 -mt-px transition-colors ${
+            `flex flex-col items-center justify-center py-2 text-xs font-medium border-t-2 -mt-px transition-colors ${
               isActive ? 'border-[var(--cb-primary)] text-navy font-semibold' : 'border-transparent text-muted'
             }`
           }
@@ -171,7 +171,7 @@ export default function Sidebar({ mobileOpen, onClose, onToggleMobile }) {
         <NavLink
           to="/sales"
           className={({ isActive }) =>
-            `flex flex-col items-center justify-center py-2 text-[11px] font-medium border-t-2 -mt-px transition-colors ${
+            `flex flex-col items-center justify-center py-2 text-xs font-medium border-t-2 -mt-px transition-colors ${
               isActive ? 'border-[var(--cb-primary)] text-navy font-semibold' : 'border-transparent text-muted'
             }`
           }
@@ -187,7 +187,7 @@ export default function Sidebar({ mobileOpen, onClose, onToggleMobile }) {
           type="button"
           onClick={onToggleMobile}
           aria-expanded={mobileOpen}
-          className={`flex flex-col items-center justify-center py-2 text-[11px] font-medium border-t-2 -mt-px transition-colors ${
+          className={`flex flex-col items-center justify-center py-2 text-xs font-medium border-t-2 -mt-px transition-colors ${
             isMoreRoute || mobileOpen ? 'border-[var(--cb-primary)] text-navy font-semibold' : 'border-transparent text-muted'
           }`}
         >

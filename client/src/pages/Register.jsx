@@ -5,7 +5,6 @@ import { useLanguage } from '../context/LanguageContext';
 import Card from '../components/Card';
 import Input from '../components/Input';
 import Button from '../components/Button';
-import InfoChip from '../components/InfoChip';
 
 export default function Register() {
   const { register } = useAuth();
@@ -98,11 +97,10 @@ export default function Register() {
   };
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center py-4 sm:py-8 animate-fade-in">
+    <div className="flex-1 flex flex-col items-center justify-center py-4 sm:py-8">
       <div className="w-full max-w-lg">
         <Card className="p-6 sm:p-8">
           <div className="text-center mb-6">
-            <InfoChip color="indigo" className="mb-3">{t('auth_reg_badge')}</InfoChip>
             <h1 className="text-page-title text-navy">{t('auth_reg_title')}</h1>
             <p className="text-sm text-muted mt-1">
               {t('auth_reg_sub')}
@@ -135,7 +133,7 @@ export default function Register() {
                 {t('auth_mobile_number')} <span className="text-red ml-0.5">*</span>
               </label>
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[15px] font-medium text-muted select-none">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-medium text-muted select-none">
                   +91
                 </span>
                 <input
@@ -147,8 +145,8 @@ export default function Register() {
                   value={formData.phone}
                   onChange={handleChange}
                   placeholder="98765 43210"
-                  className={`cb-input w-full pl-14 pr-4 h-11 text-[15px] tabular-nums ${
-                    fieldErrors.phone ? '!shadow-[inset_0_0_0_1.5px_var(--cb-down)]' : ''
+                  className={`cb-input w-full pl-14 pr-4 h-11 text-sm tabular-nums ${
+                    fieldErrors.phone ? '!border-[var(--cb-down)]' : ''
                   }`}
                 />
               </div>
@@ -169,7 +167,7 @@ export default function Register() {
                   name="shop_type"
                   value={formData.shop_type}
                   onChange={handleChange}
-                  className="cb-input w-full h-11 px-4 text-[15px]"
+                  className="cb-input w-full h-11 px-4 text-sm"
                 >
                   {shopTypes.map((st) => (
                     <option key={st} value={st}>
@@ -188,7 +186,7 @@ export default function Register() {
                   name="language"
                   value={formData.language}
                   onChange={handleChange}
-                  className="cb-input w-full h-11 px-4 text-[15px]"
+                  className="cb-input w-full h-11 px-4 text-sm"
                 >
                   <option value="en">English (English)</option>
                   <option value="hi">हिन्दी (Hindi)</option>
