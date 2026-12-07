@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: vendorloan-tracker-api
+    name: udhaar-api
     env: node
     plan: free
     buildCommand: npm install

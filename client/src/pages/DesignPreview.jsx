@@ -52,7 +52,7 @@ export default function DesignPreview() {
     <div className="space-y-10 pb-12 animate-fade-in">
       <PageHeader
         title="Design System Preview"
-        subtitle="All tokens and shared components for the VendorLoan Tracker fintech shell."
+        subtitle="All tokens and shared components for the Udhaar fintech shell."
       >
         <Button variant="secondary" size="sm" onClick={() => setConfirmOpen(true)}>
           Open Confirm Dialog
