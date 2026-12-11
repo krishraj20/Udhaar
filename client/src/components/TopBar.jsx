@@ -5,6 +5,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import NotificationBell from './NotificationBell';
 import Button from './Button';
+import BrandLogo from './BrandLogo';
 
 const primaryNav = [
   { to: '/dashboard', key: 'nav_dashboard' },
@@ -110,7 +111,14 @@ export default function TopBar({
     <header className="sticky top-0 z-30 bg-[var(--cb-surface)] border-b border-[var(--cb-line)]">
       <div className="max-w-7xl w-full mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         {/* Left: Business Identity + Active Page Context */}
-        <div className="flex items-center min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <Link
+            to="/"
+            className="shrink-0 rounded-lg focus-visible:outline-2"
+            aria-label={`${t('app_name')} - ${t('nav_home')}`}
+          >
+            <BrandLogo alt={t('app_name')} />
+          </Link>
           <Link
             to="/dashboard"
             className="flex flex-col min-w-0 rounded-lg focus-visible:outline-2"

@@ -6,6 +6,7 @@ import { useLanguage } from '../context/LanguageContext';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
 import Button from './Button';
+import BrandLogo from './BrandLogo';
 import AddLoanModal from './AddLoanModal';
 import RecordPaymentModal from './RecordPaymentModal';
 import AddSaleModal from './AddSaleModal';
@@ -51,9 +52,10 @@ function PublicHeader() {
         <Link
           to="/"
           onClick={() => setDrawerOpen(false)}
-          className="text-navy font-semibold tracking-tight text-base shrink-0"
+          className="flex items-center gap-2.5 text-navy font-semibold tracking-tight text-base shrink-0 rounded-lg focus-visible:outline-2"
         >
-          {t('app_name')}
+          <BrandLogo />
+          <span>{t('app_name')}</span>
         </Link>
 
         <nav
@@ -218,8 +220,12 @@ function PublicFooter() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
           <div>
-            <Link to="/" className="text-navy font-semibold tracking-tight text-base">
-              {t('app_name')}
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2.5 text-navy font-semibold tracking-tight text-base rounded-lg focus-visible:outline-2"
+            >
+              <BrandLogo size="sm" />
+              <span>{t('app_name')}</span>
             </Link>
             <p className="mt-2.5 text-xs text-muted leading-relaxed max-w-xs">
               {t('public_footer_tagline')}

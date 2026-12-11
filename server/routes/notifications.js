@@ -139,6 +139,8 @@ router.post('/test', async (req, res) => {
 
     const testMessage = `Hello ${user.name}! This is a test reminder from VendorLoan Tracker. Your notification channels are active and working properly.`;
     const channelsDelivered = [];
+    const channelLabels = [];
+    const failedChannels = [];
 
     // 1. In-App Notification
     run(
@@ -147,21 +149,32 @@ router.post('/test', async (req, res) => {
       [userId, testMessage]
     );
     channelsDelivered.push('in-app');
+    channelLabels.push('in-app');
 
     // 2. SMS if enabled
+    let smsMode = null;
     if (user.sms_enabled !== 0 && user.phone) {
       const smsProvider = getSMSProvider();
       const smsResult = await smsProvider.sendSMS({
         to: user.phone,
         message: `[VendorLoan Test] ${testMessage}`,
       });
+      smsMode = smsResult.provider;
 
       run(
         `INSERT INTO notifications (user_id, channel, type, message, status)
          VALUES (?, 'sms', 'test', ?, ?)`,
         [userId, testMessage, smsResult.success ? 'sent' : 'failed']
       );
-      channelsDelivered.push('sms');
+
+      if (smsResult.success) {
+        channelsDelivered.push('sms');
+        channelLabels.push(
+          smsResult.provider === 'mock' ? 'sms (mock console only)' : 'sms'
+        );
+      } else {
+        failedChannels.push(`sms (${smsResult.error || 'delivery failed'})`);
+      }
     }
 
     // 3. Email if enabled and email provided
@@ -188,13 +201,28 @@ router.post('/test', async (req, res) => {
          VALUES (?, 'email', 'test', ?, ?)`,
         [userId, testMessage, emailResult.success ? 'sent' : 'failed']
       );
-      channelsDelivered.push('email');
+
+      if (emailResult.success) {
+        channelsDelivered.push('email');
+        channelLabels.push(
+          emailResult.provider === 'mock' ? 'email (mock console only)' : 'email'
+        );
+      } else {
+        failedChannels.push(`email (${emailResult.error || 'SMTP delivery failed'})`);
+      }
+    }
+
+    const summaryParts = [`Test reminder dispatched via: ${channelLabels.join(', ')}`];
+    if (failedChannels.length > 0) {
+      summaryParts.push(`Failed: ${failedChannels.join(', ')}`);
     }
 
     return res.json({
       success: true,
-      message: `Test reminder dispatched via: ${channelsDelivered.join(', ')}`,
+      message: summaryParts.join('. '),
       channels: channelsDelivered,
+      failed_channels: failedChannels,
+      sms_mode: smsMode,
     });
   } catch (err) {
     console.error('Failed to send test notification:', err);

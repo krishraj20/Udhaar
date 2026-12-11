@@ -131,7 +131,11 @@ export default function Settings() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || t('common_unable_connect'));
-      setMsg(data.message);
+      if (data.failed_channels?.length > 0) {
+        setErr(data.message);
+      } else {
+        setMsg(data.message);
+      }
     } catch (error) {
       setErr(error.message || t('common_unable_connect'));
     } finally {

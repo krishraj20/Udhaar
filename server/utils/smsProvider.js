@@ -26,7 +26,15 @@ class TwilioSMSProvider {
   }
 
   async sendSMS({ to, message, loan_id, schedule_id }) {
-    if (!this.accountSid || !this.authToken || !this.fromNumber) {
+    const hasValidCreds =
+      this.accountSid &&
+      this.authToken &&
+      this.fromNumber &&
+      !this.accountSid.startsWith('your_') &&
+      !this.authToken.startsWith('your_') &&
+      !this.fromNumber.startsWith('your_');
+
+    if (!hasValidCreds) {
       console.warn('⚠️ Twilio credentials missing in .env. Falling back to MockSMSProvider.');
       const fallback = new MockSMSProvider();
       return fallback.sendSMS({ to, message, loan_id, schedule_id });

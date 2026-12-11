@@ -13,19 +13,20 @@ function getRelativeDateStr(offsetDays = 0) {
   return `${y}-${m}-${day}`;
 }
 
-function upsertVendor({ name, phone, email, shopType, passwordHash }) {
+function upsertVendor({ name, phone, email, shopType, passwordHash, createdAtOffsetDays = 0 }) {
   let user = queryOne('SELECT * FROM users WHERE phone = ?', [phone]);
+  const createdModifier = `${createdAtOffsetDays >= 0 ? '+' : ''}${createdAtOffsetDays} days`;
   if (!user) {
     run(
-      `INSERT INTO users (name, phone, password_hash, email, shop_type, language, email_enabled, sms_enabled, reminder_timing)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [name, phone, passwordHash, email, shopType, 'en', 1, 1, '3,1,0']
+      `INSERT INTO users (name, phone, password_hash, email, shop_type, language, email_enabled, sms_enabled, reminder_timing, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', ?))`,
+      [name, phone, passwordHash, email, shopType, 'en', 1, 1, '3,1,0', createdModifier]
     );
     user = queryOne('SELECT * FROM users WHERE phone = ?', [phone]);
   } else {
     run(
-      `UPDATE users SET password_hash = ?, name = ?, email = ?, shop_type = ?, email_enabled = 1, sms_enabled = 1 WHERE id = ?`,
-      [passwordHash, name, email, shopType, user.id]
+      `UPDATE users SET password_hash = ?, name = ?, email = ?, shop_type = ?, email_enabled = 1, sms_enabled = 1, created_at = datetime('now', ?) WHERE id = ?`,
+      [passwordHash, name, email, shopType, createdModifier, user.id]
     );
   }
   return user;
@@ -277,11 +278,203 @@ async function seedDemoData() {
     [riskyUser.id, riskyLoanA]
   );
 
+  // =========================================================================
+  // 3. PRESENTATION SHOWCASE VENDOR: Aarav Patel (Phone: 9876543212)
+  //    Designed to demonstrate every chart, loan state, risk driver,
+  //    6-month forecast bar, affordability band, and score metric in one login.
+  // =========================================================================
+  const showcaseUser = upsertVendor({
+    name: 'Aarav Patel',
+    phone: '9876543212',
+    email: 'aarav.demo@example.com',
+    shopType: 'Patel Kirana & General Store',
+    passwordHash,
+    createdAtOffsetDays: -105,
+  });
+  clearUserData(showcaseUser.id);
+  console.log(`  ✔ Prepared Showcase Vendor: ${showcaseUser.name} (${showcaseUser.phone})`);
+
+  // Loan 1 (CLOSED): SHG flat weekly loan completed across months -3..-1
+  const { loanId: scLoan1, schedule: scSched1 } = createLoanWithSchedule(showcaseUser.id, {
+    lender_name: 'Mahila Bachat Mandal SHG',
+    lender_type: 'SHG',
+    principal: 12000,
+    interest_rate: 10,
+    interest_type: 'flat',
+    start_date: getRelativeDateStr(-105),
+    tenure_count: 10,
+    frequency: 'weekly',
+    notes: 'Completed SHG festive inventory loan (fully settled on time).',
+  });
+  for (const inst of scSched1) {
+    run(
+      `INSERT INTO payments (loan_id, user_id, amount, payment_date, mode, reference_no, note)
+       VALUES (?, ?, ?, ?, 'UPI', ?, 'Settled SHG weekly installment on time')`,
+      [scLoan1, showcaseUser.id, inst.amount_due, inst.due_date, `UPI-MBM-${inst.installment_no}`]
+    );
+  }
+  recalculateLoanRepayments(scLoan1);
+
+  // Loan 2 (OVERDUE + PARTIAL): MFI flat weekly loan showing late + partial + overdue alert + next week due
+  const { loanId: scLoan2, schedule: scSched2 } = createLoanWithSchedule(showcaseUser.id, {
+    lender_name: 'Shree Ganesh Microfinance',
+    lender_type: 'MFI',
+    principal: 28000,
+    interest_rate: 16,
+    interest_type: 'flat',
+    start_date: getRelativeDateStr(-46),
+    tenure_count: 12,
+    frequency: 'weekly',
+    notes: 'Working capital for staples, cooking oil, and dry grocery stock.',
+  });
+  const scLoan2Payments = [
+    { amount: scSched2[0].amount_due, date: scSched2[0].due_date, mode: 'UPI', ref: 'UPI-SGM-101', note: 'Installment #1 paid on time' },
+    { amount: scSched2[1].amount_due, date: scSched2[1].due_date, mode: 'bank', ref: 'IMPS-SGM-102', note: 'Installment #2 paid on time' },
+    { amount: scSched2[2].amount_due, date: getRelativeDateStr(-22), mode: 'cash', ref: 'CASH-SGM-103', note: 'Installment #3 paid 3 days late' },
+    { amount: scSched2[3].amount_due, date: scSched2[3].due_date, mode: 'UPI', ref: 'UPI-SGM-104', note: 'Installment #4 paid on time' },
+    { amount: scSched2[4].amount_due, date: getRelativeDateStr(-7), mode: 'cash', ref: 'CASH-SGM-105', note: 'Installment #5 paid 4 days late' },
+    { amount: 1000, date: getRelativeDateStr(-2), mode: 'UPI', ref: 'UPI-SGM-106P', note: 'Partial payment toward installment #6' },
+  ];
+  for (const p of scLoan2Payments) {
+    run(
+      `INSERT INTO payments (loan_id, user_id, amount, payment_date, mode, reference_no, note)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [scLoan2, showcaseUser.id, p.amount, p.date, p.mode, p.ref, p.note]
+    );
+  }
+  recalculateLoanRepayments(scLoan2);
+
+  // Loan 3 (ACTIVE REDUCING MONTHLY): Bank loan spanning -2mo..+10mo for 6-month forecast & early-repay calculator
+  const { loanId: scLoan3, schedule: scSched3 } = createLoanWithSchedule(showcaseUser.id, {
+    lender_name: 'Janata Co-operative Bank',
+    lender_type: 'bank',
+    principal: 45000,
+    interest_rate: 14,
+    interest_type: 'reducing',
+    start_date: getRelativeDateStr(-65),
+    tenure_count: 12,
+    frequency: 'monthly',
+    notes: 'Shop refrigeration & billing counter upgrade (reducing balance EMI).',
+  });
+  for (let i = 0; i < 2; i++) {
+    run(
+      `INSERT INTO payments (loan_id, user_id, amount, payment_date, mode, reference_no, note)
+       VALUES (?, ?, ?, ?, 'bank', ?, ?)`,
+      [scLoan3, showcaseUser.id, scSched3[i].amount_due, scSched3[i].due_date, `NEFT-JCB-20${i + 1}`, `Monthly EMI #${i + 1} auto-debited on time`]
+    );
+  }
+  recalculateLoanRepayments(scLoan3);
+
+  // Loan 4 (ACTIVE WEEKLY WITH UPCOMING PARTIAL DUE): Moneylender credit due in +2 days
+  const { loanId: scLoan4, schedule: scSched4 } = createLoanWithSchedule(showcaseUser.id, {
+    lender_name: 'Kaveri Market Credit',
+    lender_type: 'moneylender',
+    principal: 10000,
+    interest_rate: 15,
+    interest_type: 'flat',
+    start_date: getRelativeDateStr(-19),
+    tenure_count: 10,
+    frequency: 'weekly',
+    notes: 'Short-term supplier bridge credit for beverage and snack cartons.',
+  });
+  const scLoan4Payments = [
+    { amount: scSched4[0].amount_due, date: scSched4[0].due_date, mode: 'cash', ref: 'CASH-KMC-301', note: 'Weekly due #1 paid on time' },
+    { amount: scSched4[1].amount_due, date: scSched4[1].due_date, mode: 'cash', ref: 'CASH-KMC-302', note: 'Weekly due #2 paid on time' },
+    { amount: 400, date: getRelativeDateStr(-1), mode: 'UPI', ref: 'UPI-KMC-303P', note: 'Advance partial payment for upcoming due #3' },
+  ];
+  for (const p of scLoan4Payments) {
+    run(
+      `INSERT INTO payments (loan_id, user_id, amount, payment_date, mode, reference_no, note)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [scLoan4, showcaseUser.id, p.amount, p.date, p.mode, p.ref, p.note]
+    );
+  }
+  recalculateLoanRepayments(scLoan4);
+
+  checkAndUpdateOverdue();
+
+  // 59 sales entries across -59..0 (skipping -30 as a monthly stock-audit off day so
+  // the last 30 days -29..0 show a full 30/30 streak and 30/30 consistency score):
+  // - Days -59..-31: steady baseline (avg profit ~₹2,100/day)
+  // - Days -27..-14: higher festive demand (avg profit ~₹2,350/day)
+  // - Days -13..0: moderated post-festive demand (avg profit ~₹1,700/day) -> ~28% dip, steady low volatility
+  const scPrev14Sales = [4550, 4800, 4450, 5050, 4700, 5150, 4900, 4500, 4750, 4400, 5000, 4650, 5100, 4750];
+  const scRecent14Sales = [3900, 3650, 4050, 3550, 3850, 4150, 3950, 3600, 3850, 3450, 4000, 3700, 4050, 3880];
+  const scCategoryCycle = [
+    { cat: 'stock', note: 'Wholesale grains, oil & packaged food restock' },
+    { cat: 'stock', note: 'Daily dairy, bread & beverage crates' },
+    { cat: 'transport', note: 'Tempo freight for market mandi supplies' },
+    { cat: 'stock', note: 'FMCG soaps, detergent & spice refills' },
+    { cat: 'wages', note: 'Shop assistant daily wage & evening shift' },
+    { cat: 'other', note: 'Carry bags, weighing roll & electricity bill' },
+    { cat: 'rent', note: 'Weekly shop space & cold storage share' },
+  ];
+
+  for (let offset = -59; offset <= 0; offset++) {
+    if (offset === -30) continue; // Monthly stock audit closed day (keeps 30/30 recent consistency)
+    const dateStr = getRelativeDateStr(offset);
+    let salesAmt;
+    let expenseAmt;
+
+    if (offset >= -13) {
+      const idx = offset + 13;
+      salesAmt = scRecent14Sales[idx];
+      expenseAmt = 2050 + (idx % 4) * 70;
+    } else if (offset >= -27) {
+      const idx = offset + 27;
+      salesAmt = scPrev14Sales[idx];
+      expenseAmt = 2280 + (idx % 4) * 75;
+    } else {
+      const wave = [0, 200, -130, 280, -90, 360, 140][Math.abs(offset) % 7];
+      salesAmt = 4250 + wave;
+      expenseAmt = 2120 + (Math.abs(offset) % 3) * 85;
+    }
+
+    const catInfo = scCategoryCycle[Math.abs(offset) % scCategoryCycle.length];
+    run(
+      `INSERT INTO sales (user_id, entry_date, sales_amount, expense_amount, expense_category, note)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [showcaseUser.id, dateStr, salesAmt, expenseAmt, catInfo.cat, catInfo.note]
+    );
+  }
+
+  // Notifications covering overdue, upcoming_3d (unread), and due_today (read)
+  const scOverdueBalance = Math.max(0, Math.round((scSched2[5].amount_due - 1000) * 100) / 100);
+  const scUpcomingBalance = Math.max(0, Math.round((scSched4[2].amount_due - 400) * 100) / 100);
+  run(
+    `INSERT INTO notifications (user_id, loan_id, channel, type, message, status, is_read, sent_at)
+     VALUES (?, ?, 'in-app', 'overdue', ?, 'sent', 0, datetime('now', '-1 hours'))`,
+    [
+      showcaseUser.id,
+      scLoan2,
+      `Overdue alert: ₹${scOverdueBalance.toLocaleString('en-IN')} remaining on Shree Ganesh Microfinance installment #6 (4 days late).`,
+    ]
+  );
+  run(
+    `INSERT INTO notifications (user_id, loan_id, channel, type, message, status, is_read, sent_at)
+     VALUES (?, ?, 'in-app', 'upcoming_3d', ?, 'sent', 0, datetime('now', '-3 hours'))`,
+    [
+      showcaseUser.id,
+      scLoan4,
+      `Upcoming due in 2 days: Kaveri Market Credit installment #3 has ₹${scUpcomingBalance.toLocaleString('en-IN')} left after your ₹400 advance.`,
+    ]
+  );
+  run(
+    `INSERT INTO notifications (user_id, loan_id, channel, type, message, status, is_read, sent_at)
+     VALUES (?, ?, 'in-app', 'due_today', ?, 'sent', 1, datetime('now', '-4 days'))`,
+    [
+      showcaseUser.id,
+      scLoan3,
+      `Payment received: Janata Co-operative Bank EMI #2 of ₹${Math.round(scSched3[1].amount_due).toLocaleString('en-IN')} cleared on time.`,
+    ]
+  );
+
   save();
 
   // Verify computed AI risk reports
   const safeReport = riskReport(safeUser.id);
   const riskyReport = riskReport(riskyUser.id);
+  const showcaseReport = riskReport(showcaseUser.id);
 
   console.log('\n======================================================');
   console.log('🎉 DUAL-VENDOR DEMO SEED COMPLETED!');
@@ -298,6 +491,13 @@ async function seedDemoData() {
   console.log(`   AI Risk:  ${riskyReport.percent}% (${riskyReport.level})`);
   console.log(`   Reasons:  ${riskyReport.reasons.join(' | ')}`);
   console.log(`   Features: ratio=${riskyReport.features.ratio}, late=${riskyReport.features.late_count}, avg_late=${riskyReport.features.avg_late_days}, trend=${riskyReport.features.sales_trend}, cv=${riskyReport.features.sales_cv}, loans=${riskyReport.features.active_loans}`);
+  console.log('------------------------------------------------------');
+  console.log('3) PRESENTATION SHOWCASE VENDOR:');
+  console.log(`   Name:     ${showcaseUser.name} (${showcaseUser.shop_type})`);
+  console.log(`   Phone:    ${showcaseUser.phone}  |  Password: ${demoPassword}`);
+  console.log(`   AI Risk:  ${showcaseReport.percent}% (${showcaseReport.level})`);
+  console.log(`   Reasons:  ${showcaseReport.reasons.join(' | ')}`);
+  console.log(`   Features: ratio=${showcaseReport.features.ratio}, late=${showcaseReport.features.late_count}, avg_late=${showcaseReport.features.avg_late_days}, trend=${showcaseReport.features.sales_trend}, cv=${showcaseReport.features.sales_cv}, loans=${showcaseReport.features.active_loans}`);
   console.log('======================================================\n');
 }
 
